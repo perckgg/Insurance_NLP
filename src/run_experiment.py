@@ -1,17 +1,17 @@
-"""Main CLI Runner for the 3-Configuration Insurance NLP Mini-Experiment.
+"""Controlled CLI Runner for the Insurance NLP Experiment (6 Configurations).
 
-Usage examples:
-  # 1. Verify available models on your GEMINI_API_KEY:
-  python -m src.run_experiment --list-models
+Configurations:
+  0     : Closed-Book LLM (no policy context; tests parametric knowledge only)
+  A     : Naive RAG (fixed 500-char PDF chunks + Dense Top-5, unified prompt, decision-first)
+  B     : Structure-Aware Hybrid RAG (structured MD + BM25/Dense RRF Top-5, unified prompt, decision-first)
+  B_COT : Structure-Aware Hybrid RAG (same Top-5 & unified prompt as B, reasoning-first schema ablation)
+  FC    : Full-Context LLM (entire ~34K-char policy MD in prompt, unified prompt, reasoning-first)
+  C     : Non-RAG Neuro-Symbolic (leak-free LLM Structured Extraction + frozen Python Deterministic Rule Engine)
 
-  # 2. Run offline deterministic unit check on Rule Engine (0 API calls):
+Usage:
   python -m src.run_experiment --self-test
-
-  # 3. Run full 3-configuration experiment on 25 benchmark claims (~75 LLM calls, ~6 mins on Free Tier):
-  python -m src.run_experiment --configs A B C
-
-  # 4. Run on a small subset (e.g. first 3 claims) to smoke-test API key quickly:
-  python -m src.run_experiment --limit 3
+  python -m src.run_experiment --configs 0 A B B_COT FC C --benchmark data/claims_benchmark.jsonl --output-dir results/v2_dev_gemini
+  python -m src.run_experiment --configs 0 A B B_COT FC C --benchmark data/claims_heldout.jsonl --output-dir results/v2_heldout_gemini
 """
 
 from __future__ import annotations
@@ -30,6 +30,7 @@ from google import genai
 from google.genai import types
 
 from src.metrics import (
+    CONFIG_ORDER,
     compute_config_metrics,
     format_latex_summary,
     format_markdown_summary,
@@ -44,7 +45,11 @@ from src.retrieval import (
     load_or_create_policy_embeddings,
 )
 from src.rule_engine import evaluate_claim_rules
-from src.schemas import ClaimExtractionSchema, RAGDecisionOutput
+from src.schemas import (
+    ClaimExtractionSchema,
+    RAGDecisionOutput,
+    RAGDecisionReasoningFirst,
+)
 
 
 PROJECT_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -57,56 +62,56 @@ DEFAULT_BENCHMARK_PATH = DATA_DIR / "claims_benchmark.jsonl"
 DEFAULT_EMBED_CACHE = DATA_DIR / "policy_embeddings.npz"
 
 
-PROMPT_CONFIG_A = """Bạn là chuyên viên xét duyệt bồi thường bảo hiểm vật chất xe ô tô.
-Dựa trên các đoạn trích Quy tắc bảo hiểm được truy xuất dưới đây, hãy đưa ra phán quyết cho hồ sơ yêu cầu bồi thường gồm 1 trong 3 nhãn:
-- APPROVE: Hồ sơ thuộc phạm vi bảo hiểm, đủ điều kiện hợp lệ và chi phí sửa chữa vượt mức khấu trừ.
-- DENY: Hồ sơ vi phạm điều khoản loại trừ, quá thời hạn nộp hồ sơ, hoặc chi phí thiệt hại nhỏ hơn hoặc bằng mức khấu trừ.
-- NEED_REVIEW: Hồ sơ thiếu thông tin/chứng từ bắt buộc hoặc chưa giám định xác minh xong, cần chuyển thẩm định viên.
+# Controlled unified prompt shared identically by Configs A, B, B_COT, and FC
+# (eliminates prompt-quality confounding across retrieval & full-context baselines).
+PROMPT_RAG_UNIFIED = """Bạn là Chuyên gia Thẩm định Bồi thường Bảo hiểm Xe cơ giới.
+Nhiệm vụ của bạn là đối chiếu [Thông tin đơn bảo hiểm] và [Tường trình sự cố] với văn bản Quy tắc bảo hiểm được cung cấp dưới đây để đưa ra phán quyết chính xác.
 
-=== CÁC ĐOẠN TRÍCH QUY TẮC BẢO HIỂM TRUY XUẤT ĐƯỢC ===
+QUY TẮC XÉT DUYỆT:
+1. Chỉ căn cứ vào nội dung các Điều, Khoản và Phụ lục trong văn bản quy tắc bên dưới; kiểm tra kỹ phạm vi bảo hiểm, điều khoản loại trừ, thời hạn yêu cầu bồi thường, mức khấu trừ cơ bản/phụ lục và chế tài giảm trừ.
+2. Phân loại hồ sơ vào đúng 1 trong 3 nhãn:
+   - DENY: Vi phạm điều khoản loại trừ, quá thời hạn theo quy tắc, vượt giới hạn số lần bồi thường của phụ lục, hoặc số tiền bồi thường sau giảm trừ không vượt quá mức khấu trừ áp dụng.
+   - NEED_REVIEW: Thiếu thông tin hoặc chứng từ pháp lý bắt buộc (giấy tờ xe/GPLX, xác nhận cơ quan chức năng khi quy tắc yêu cầu, báo giá sửa chữa, chưa giám định hiện trường/kỹ thuật, hoặc chưa đối soát tình trạng đóng phí).
+   - APPROVE: Thuộc phạm vi bảo hiểm, đầy đủ điều kiện pháp lý và chứng từ hợp lệ, không vi phạm loại trừ và số tiền bồi thường thực nhận sau giảm trừ và khấu trừ lớn hơn 0 VNĐ.
+3. Trong trường `cited_clauses`, liệt kê chính xác số Điều, Khoản hoặc mã Phụ lục quyết định phán quyết theo định dạng chuẩn ("Khoản <số> Điều <số>", "Điều <số>", hoặc "Phụ lục <mã>").
+
+=== VĂN BẢN QUY TẮC BẢO HIỂM ===
 {context}
 
 === HỒ SƠ YÊU CẦU BỒI THƯỜNG ===
 [Thông tin đơn bảo hiểm]: {policy_info}
 [Tường trình sự cố]: {narrative}
 
-Hãy trả về kết quả JSON theo đúng schema quy định."""
+Hãy phân tích cẩn trọng và xuất JSON theo đúng schema quy định."""
 
 
-PROMPT_CONFIG_B = """Bạn là Chuyên gia Thẩm định Bồi thường Bảo hiểm Xe cơ giới.
-Nhiệm vụ của bạn là đối chiếu chặt chẽ [Thông tin đơn bảo hiểm] và [Tường trình sự cố] với các Điều, Khoản và Phụ lục Quy tắc bảo hiểm được truy xuất dưới đây để đưa ra phán quyết chính xác.
+# Config 0 (Closed-Book): exact same decision rubric as PROMPT_RAG_UNIFIED, without any policy context.
+PROMPT_CLOSED_BOOK = """Bạn là Chuyên gia Thẩm định Bồi thường Bảo hiểm Xe cơ giới tại Việt Nam.
+Dựa trên kiến thức sẵn có của bạn về Quy tắc Bảo hiểm tự nguyện vật chất xe ô tô (Bảo Việt), hãy đối chiếu [Thông tin đơn bảo hiểm] và [Tường trình sự cố] dưới đây để đưa ra phán quyết.
 
-QUY TẮC XÉT DUYỆT BẮT BUỘC:
-1. Chỉ căn cứ vào nội dung các Điều, Khoản và Phụ lục xuất hiện trong phần văn bản truy xuất bên dưới; kiểm tra kỹ mọi điều kiện tham chiếu chéo giữa phạm vi bảo hiểm, các khoản loại trừ, thời hạn yêu cầu bồi thường, mức khấu trừ, chế tài giảm trừ và điều kiện riêng của từng Phụ lục bổ sung.
-2. Phân biệt rõ 3 nhãn phán quyết:
-   - DENY: Hồ sơ vi phạm điều khoản loại trừ, quá thời hạn nộp hồ sơ theo quy tắc, vượt giới hạn số lần bồi thường của phụ lục, hoặc tổng chi phí thiệt hại nhỏ hơn hoặc bằng mức khấu trừ áp dụng.
-   - NEED_REVIEW: Hồ sơ thiếu thông tin/chứng từ pháp lý bắt buộc (chưa cung cấp GPLX/đăng kiểm, thiếu xác nhận của Công an khi quy tắc bắt buộc, chưa có báo giá chi phí sửa chữa, tự ý sửa xe xong trước khi giám định làm mất hiện trường, chưa đối soát được phí đóng phân kỳ, hoặc chưa tháo rã giám định kỹ thuật khi lời khai chưa rõ ràng).
-   - APPROVE: Hồ sơ thuộc phạm vi bảo hiểm, đủ điều kiện pháp lý và chứng từ hợp lệ, không vi phạm điều khoản loại trừ và số tiền bồi thường thực nhận sau giảm trừ/khấu trừ lớn hơn 0 VNĐ.
-3. Trong trường `cited_clauses`, CHỈ liệt kê đúng số Khoản + số Điều hoặc mã Phụ lục thực sự quyết định phán quyết của hồ sơ này theo định dạng chuẩn (ví dụ định dạng: "Khoản <số> Điều <số>", "Điều <số>", hoặc "Phụ lục <mã>"). Tuyệt đối không trích dẫn các điều khoản không liên quan tới vụ việc.
-
-=== ĐIỀU KHOẢN & PHỤ LỤC QUY TẮC BẢO HIỂM TRUY XUẤT ĐƯỢC ===
-{context}
+QUY TẮC XÉT DUYỆT:
+1. Kiểm tra phạm vi bảo hiểm, các điều khoản loại trừ, thời hạn yêu cầu bồi thường, mức khấu trừ cơ bản/phụ lục và chế tài giảm trừ.
+2. Phân loại hồ sơ vào đúng 1 trong 3 nhãn:
+   - DENY: Vi phạm điều khoản loại trừ, quá thời hạn theo quy tắc, vượt giới hạn số lần bồi thường của phụ lục, hoặc số tiền bồi thường sau giảm trừ không vượt quá mức khấu trừ áp dụng.
+   - NEED_REVIEW: Thiếu thông tin hoặc chứng từ pháp lý bắt buộc (giấy tờ xe/GPLX, xác nhận cơ quan chức năng khi quy tắc yêu cầu, báo giá sửa chữa, chưa giám định hiện trường/kỹ thuật, hoặc chưa đối soát tình trạng đóng phí).
+   - APPROVE: Thuộc phạm vi bảo hiểm, đầy đủ điều kiện pháp lý và chứng từ hợp lệ, không vi phạm loại trừ và số tiền bồi thường thực nhận sau giảm trừ và khấu trừ lớn hơn 0 VNĐ.
+3. Trong trường `cited_clauses`, liệt kê chính xác số Điều, Khoản hoặc mã Phụ lục quyết định phán quyết theo định dạng chuẩn ("Khoản <số> Điều <số>", "Điều <số>", hoặc "Phụ lục <mã>").
 
 === HỒ SƠ YÊU CẦU BỒI THƯỜNG ===
 [Thông tin đơn bảo hiểm]: {policy_info}
 [Tường trình sự cố]: {narrative}
 
-Hãy phân tích cẩn trọng và xuất JSON theo đúng schema."""
+Hãy phân tích cẩn trọng và xuất JSON theo đúng schema quy định."""
 
 
+# Config C (Non-RAG): clean, leak-free factual extraction prompt with ZERO test-case hints.
 PROMPT_CONFIG_C_EXTRACTION = """Bạn là hệ thống Trích xuất Thông tin Nghiệp vụ Bảo hiểm (Insurance Information Extraction).
-Hãy đọc kỹ [Thông tin đơn bảo hiểm] và [Tường trình sự cố] bên dưới để trích xuất dữ liệu thực tế có cấu trúc JSON theo schema `ClaimExtractionSchema`.
+Hãy đọc [Thông tin đơn bảo hiểm] và [Tường trình sự cố] bên dưới và trích xuất các dữ kiện thực tế theo đúng schema `ClaimExtractionSchema`.
 
-NGUYÊN TẮC TRÍCH XUẤT NGHIÊM NGẶT (ZERO HALLUCINATION):
-1. CHỈ trích xuất dữ kiện và con số thô từ văn bản, KHÔNG tự suy diễn thông tin không được nêu. Nếu thông tin đang thiếu, chưa nộp chứng từ xác nhận, chưa tháo máy giám định hoặc chưa có báo giá sửa chữa, BẮT BUỘC gán `null` hoặc trạng thái thiếu tương ứng (`MISSING_UNVERIFIED`, `MISSING_REQUIRED_POLICE_CONFIRMATION`, `NO_ONSCENE_ADJUSTER_AND_NO_POLICE_REPORT`, `PENDING_TECHNICAL_INSPECTION`).
-2. Lưu ý phân biệt loại rủi ro (`peril_type`):
-   - Nếu săm/lốp bị nổ hoặc rách ĐỒNG THỜI cùng với hư hỏng thân vỏ/gầm/càng xe trong cùng một vụ đâm va tai nạn -> gán `COLLISION_OR_EXTERNAL_IMPACT`.
-   - Chỉ gán `STANDALONE_TIRE_DAMAGE` khi CHỈ hỏng riêng săm/lốp mà các bộ phận khác của xe nguyên vẹn.
-3. Lưu ý hạng Giấy phép lái xe (`driver_license_status`) & Đăng kiểm (`vehicle_inspection_status`):
-   - Bằng B1 chỉ được lái xe con đến 9 chỗ hoặc xe tải dưới 3.500 kg không kinh doanh; nếu dùng bằng B1 lái xe tải 5.000 kg -> gán `INVALID_OR_EXPIRED_OR_WRONG_CLASS`.
-   - Nếu xe mới mua 100% (có hóa đơn/biển tạm) đang đi đăng kiểm lần đầu -> gán `vehicle_inspection_status = NEW_VEHICLE_WAITING_FIRST_INSPECTION` và trích xuất số ngày kể từ ngày hiệu lực bảo hiểm vào `days_since_policy_start_for_new_car`.
-4. Lưu ý hiện trường (`supporting_evidence_status`):
-   - Nếu chủ xe tự gọi cứu hộ rời hiện trường ngay trong đêm mà KHÔNG gọi giám định viên ra hiện trường lúc tai nạn và KHÔNG có xác nhận của Công an -> gán `NO_ONSCENE_ADJUSTER_AND_NO_POLICE_REPORT`.
+NGUYÊN TẮC TRÍCH XUẤT:
+1. Chỉ trích xuất các dữ kiện và con số thô có trong văn bản; tuyệt đối không tự suy đoán thông tin không được nêu và không tự tính toán phần trăm hay số tiền bồi thường.
+2. Nếu một thông tin hoặc chứng từ bắt buộc đang thiếu, chưa nộp hoặc chưa được giám định/đối soát xác nhận, hãy gán `null` hoặc giá trị trạng thái thiếu tương ứng trong schema.
+3. Gán chính xác giá trị enum và kiểu dữ liệu theo mô tả từng trường trong schema.
 
 === DỮ LIỆU ĐẦU VÀO ===
 [Thông tin đơn bảo hiểm]: {policy_info}
@@ -198,16 +203,18 @@ def load_benchmark(path: pathlib.Path, limit: int | None = None) -> list[dict[st
 
 
 def run_self_test() -> None:
-    """Offline sanity test verifying chunkers, metrics, and Rule Engine across representative cases."""
+    """Offline sanity test verifying chunkers, schemas, metrics, and frozen Rule Engine (0 API calls)."""
     print("=== RUNNING OFFLINE SELF-TEST (0 API CALLS) ===")
     naive_chunks = build_naive_pdf_chunks(DEFAULT_PDF_PATH, chunk_size=500, overlap=50)
     struct_chunks = build_structured_md_chunks(DEFAULT_MD_PATH)
     claims = load_benchmark(DEFAULT_BENCHMARK_PATH)
-    print(f"1. Naive PDF chunks (~500 chars): {len(naive_chunks)} chunks")
-    print(f"2. Structure-Aware MD chunks    : {len(struct_chunks)} chunks")
-    print(f"3. Benchmark claims loaded      : {len(claims)} claims")
+    n_fields = len(ClaimExtractionSchema.model_fields)
+    print(f"1. Naive PDF chunks (~500 chars) : {len(naive_chunks)} chunks")
+    print(f"2. Structure-Aware MD chunks     : {len(struct_chunks)} chunks")
+    print(f"3. Dev benchmark claims loaded   : {len(claims)} claims")
+    print(f"4. ClaimExtractionSchema fields  : {n_fields} fields")
+    assert n_fields == 19, f"Expected 19 fields, found {n_fields}"
 
-    # Test deterministic Rule Engine on 4 tricky scenarios
     test_cases = [
         (
             "Valid Hydrostatic Lock with 03-BVVC & NO restart -> APPROVE",
@@ -308,10 +315,10 @@ def resolve_api_key() -> str | None:
 
 
 def list_available_models(client: genai.Client) -> None:
-    print("=== AVAILABLE GEMINI MODELS ON CURRENT API KEY ===")
+    print("=== AVAILABLE GEMINI/GEMMA MODELS ON CURRENT API KEY ===")
     for m in client.models.list():
         name = getattr(m, "name", "")
-        if "gemini" in name.lower() or "embed" in name.lower():
+        if any(k in name.lower() for k in ("gemini", "gemma", "embed")):
             print(f" - {name}")
 
 
@@ -322,24 +329,35 @@ def main() -> None:
         sys.stderr.reconfigure(encoding="utf-8", line_buffering=True)
 
     parser = argparse.ArgumentParser(
-        description="Run 3-Configuration NLP Mini-Experiment for Vietnamese Motor Insurance Claims"
+        description="Run Controlled 6-Configuration NLP Experiment for Vietnamese Motor Insurance Claims"
     )
     parser.add_argument(
         "--configs",
         nargs="+",
-        default=["A", "B", "C"],
-        choices=["A", "B", "C"],
-        help="Configurations to run (default: A B C)",
+        default=["0", "A", "B", "B_COT", "FC", "C"],
+        choices=CONFIG_ORDER,
+        help="Configurations to run (default: 0 A B B_COT FC C)",
+    )
+    parser.add_argument(
+        "--benchmark",
+        default=str(DEFAULT_BENCHMARK_PATH),
+        help="Path to claims JSONL file (default: data/claims_benchmark.jsonl)",
+    )
+    parser.add_argument(
+        "--top-k",
+        type=int,
+        default=5,
+        help="Controlled top-k chunks for BOTH Config A and Config B/B_COT (default: 5)",
     )
     parser.add_argument(
         "--model",
         default=os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"),
-        help="Primary Gemini model ID (default: gemini-3.5-flash-lite)",
+        help="Primary model ID (default: gemini-3.5-flash-lite)",
     )
     parser.add_argument(
         "--fallback-model",
         default=os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"),
-        help="Fallback Gemini model ID if primary returns 404 (default: gemini-3.8-flash)",
+        help="Fallback model ID if primary returns 404",
     )
     parser.add_argument(
         "--embed-model",
@@ -349,8 +367,8 @@ def main() -> None:
     parser.add_argument(
         "--sleep",
         type=float,
-        default=4.5,
-        help="Delay in seconds between LLM requests to respect Free Tier ~15 RPM (default: 4.5)",
+        default=2.0,
+        help="Delay in seconds between LLM requests (default: 2.0)",
     )
     parser.add_argument(
         "--limit",
@@ -371,7 +389,7 @@ def main() -> None:
     parser.add_argument(
         "--list-models",
         action="store_true",
-        help="List available Gemini models for GEMINI_API_KEY and exit",
+        help="List available Gemini/Gemma models for GEMINI_API_KEY and exit",
     )
     parser.add_argument(
         "--output-dir",
@@ -393,8 +411,7 @@ def main() -> None:
     api_key = resolve_api_key()
     if not api_key:
         print(
-            "ERROR: GEMINI_API_KEY not found in environment or .env / .env.txt.\n"
-            "Set it in PowerShell or place GEMINI_API_KEY=... in .env.txt.",
+            "ERROR: GEMINI_API_KEY not found in environment or .env / .env.txt.",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -407,22 +424,27 @@ def main() -> None:
 
     out_dir = pathlib.Path(args.output_dir).resolve() if args.output_dir else RESULTS_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    claims = load_benchmark(DEFAULT_BENCHMARK_PATH, limit=args.limit)
-    print(f"Loaded {len(claims)} benchmark claims from {DEFAULT_BENCHMARK_PATH.name}")
 
-    # Build chunks & load/cache embeddings if Config A or B is selected
+    benchmark_path = pathlib.Path(args.benchmark)
+    if not benchmark_path.is_absolute():
+        benchmark_path = (PROJECT_ROOT / benchmark_path).resolve()
+    claims = load_benchmark(benchmark_path, limit=args.limit)
+    print(f"Loaded {len(claims)} claims from {benchmark_path.name} (top_k={args.top_k})")
+
+    full_policy_md = DEFAULT_MD_PATH.read_text(encoding="utf-8").strip()
+
     dense_retriever: DenseRetriever | None = None
     hybrid_retriever: HybridStructureRetriever | None = None
-    claim_query_vecs: np.ndarray | None = None
+    narrative_query_vecs: np.ndarray | None = None
+    embed_latency_per_claim = 0.0
 
-    if "A" in args.configs or "B" in args.configs:
+    needs_retrieval = any(c in args.configs for c in ("A", "B", "B_COT"))
+    if needs_retrieval:
         naive_chunks = build_naive_pdf_chunks(DEFAULT_PDF_PATH, chunk_size=500, overlap=50)
         struct_chunks = build_structured_md_chunks(DEFAULT_MD_PATH)
         print(
-            f"Policy chunks prepared -> Config A (Naive PDF): {len(naive_chunks)} | "
-            f"Config B (Structured MD): {len(struct_chunks)}"
+            f"Policy chunks -> Naive PDF: {len(naive_chunks)} | Structured MD: {len(struct_chunks)}"
         )
-        t_emb = time.perf_counter()
         naive_vecs, struct_vecs = load_or_create_policy_embeddings(
             client=client,
             cache_path=DEFAULT_EMBED_CACHE,
@@ -430,32 +452,25 @@ def main() -> None:
             structured_chunks=struct_chunks,
             embed_model=args.embed_model,
         )
-        print(
-            f"Policy embeddings ready ({DEFAULT_EMBED_CACHE.name}) in {time.perf_counter() - t_emb:.2f}s"
-        )
         dense_retriever = DenseRetriever(naive_chunks, naive_vecs)
         hybrid_retriever = HybridStructureRetriever(struct_chunks, struct_vecs)
 
-        # Batch-embed claim narratives (clean incident queries without header boilerplate for Config B)
-        # and full query strings (for Naive Config A)
-        full_query_texts = [f"{c['policy_info']}\n{c['narrative']}" for c in claims]
+        # Controlled query: BOTH Config A and Config B receive the exact same claim narrative query!
         narrative_query_texts = [c["narrative"] for c in claims]
         t_q = time.perf_counter()
-        claim_query_vecs = embed_texts_gemini(
-            client=client,
-            texts=full_query_texts,
-            embed_model=args.embed_model,
-        )
         narrative_query_vecs = embed_texts_gemini(
             client=client,
             texts=narrative_query_texts,
             embed_model=args.embed_model,
         )
-        embed_latency_per_claim = (time.perf_counter() - t_q) / max(1, 2 * len(claims))
-    else:
-        claim_query_vecs = None
-        narrative_query_vecs = None
-        embed_latency_per_claim = 0.0
+        embed_latency_per_claim = (time.perf_counter() - t_q) / max(1, len(claims))
+
+        # Cache claim query embeddings alongside outputs for offline Retriever ablation!
+        np.savez_compressed(
+            str(out_dir / "query_embeddings.npz"),
+            claim_ids=np.array([c["id"] for c in claims]),
+            query_vecs=narrative_query_vecs,
+        )
 
     checkpoint_path = out_dir / "checkpoint_predictions.jsonl"
     existing_records: dict[tuple[str, str], dict[str, Any]] = {}
@@ -483,18 +498,34 @@ def main() -> None:
                 )
                 continue
 
-            query_str = f"{claim['policy_info']}\n{claim['narrative']}"
             extra_payload: dict[str, Any] = {}
 
-            if cfg == "A":
-                assert dense_retriever is not None and claim_query_vecs is not None
-                t_ret0 = time.perf_counter()
-                top_chunks = dense_retriever.retrieve(claim_query_vecs[idx], top_k=4)
-                ret_sec = time.perf_counter() - t_ret0
-                context_str = "\n\n---\n\n".join(
-                    f"[{c.chunk_id}] {c.text}" for c in top_chunks
+            if cfg == "0":
+                prompt = PROMPT_CLOSED_BOOK.format(
+                    policy_info=claim["policy_info"],
+                    narrative=claim["narrative"],
                 )
-                prompt = PROMPT_CONFIG_A.format(
+                parsed, llm_sec, used_model = call_gemini_structured(
+                    client=client,
+                    model_name=args.model,
+                    fallback_model=args.fallback_model,
+                    prompt=prompt,
+                    schema_cls=RAGDecisionReasoningFirst,
+                    thinking_level=args.thinking_level,
+                )
+                pred_label = parsed.decision
+                cited_clauses = parsed.cited_clauses
+                reasoning = parsed.reasoning
+                total_latency = llm_sec
+                extra_payload["retrieved_chunks"] = []
+
+            elif cfg == "A":
+                assert dense_retriever is not None and narrative_query_vecs is not None
+                t_ret0 = time.perf_counter()
+                top_chunks = dense_retriever.retrieve(narrative_query_vecs[idx], top_k=args.top_k)
+                ret_sec = time.perf_counter() - t_ret0
+                context_str = "\n\n---\n\n".join(f"[{c.chunk_id}] {c.text}" for c in top_chunks)
+                prompt = PROMPT_RAG_UNIFIED.format(
                     context=context_str,
                     policy_info=claim["policy_info"],
                     narrative=claim["narrative"],
@@ -513,20 +544,39 @@ def main() -> None:
                 total_latency = embed_latency_per_claim + ret_sec + llm_sec
                 extra_payload["retrieved_chunks"] = [c.chunk_id for c in top_chunks]
 
-            elif cfg == "B":
+            elif cfg in ("B", "B_COT"):
                 assert hybrid_retriever is not None and narrative_query_vecs is not None
                 t_ret0 = time.perf_counter()
                 top_chunks = hybrid_retriever.retrieve(
                     query_text=claim["narrative"],
                     query_vec=narrative_query_vecs[idx],
-                    top_k=7,
+                    top_k=args.top_k,
                 )
                 ret_sec = time.perf_counter() - t_ret0
-                context_str = "\n\n====================\n\n".join(
-                    c.text for c in top_chunks
-                )
-                prompt = PROMPT_CONFIG_B.format(
+                context_str = "\n\n====================\n\n".join(c.text for c in top_chunks)
+                prompt = PROMPT_RAG_UNIFIED.format(
                     context=context_str,
+                    policy_info=claim["policy_info"],
+                    narrative=claim["narrative"],
+                )
+                schema_cls = RAGDecisionOutput if cfg == "B" else RAGDecisionReasoningFirst
+                parsed, llm_sec, used_model = call_gemini_structured(
+                    client=client,
+                    model_name=args.model,
+                    fallback_model=args.fallback_model,
+                    prompt=prompt,
+                    schema_cls=schema_cls,
+                    thinking_level=args.thinking_level,
+                )
+                pred_label = parsed.decision
+                cited_clauses = parsed.cited_clauses
+                reasoning = parsed.reasoning
+                total_latency = embed_latency_per_claim + ret_sec + llm_sec
+                extra_payload["retrieved_chunks"] = [c.chunk_id for c in top_chunks]
+
+            elif cfg == "FC":
+                prompt = PROMPT_RAG_UNIFIED.format(
+                    context=full_policy_md,
                     policy_info=claim["policy_info"],
                     narrative=claim["narrative"],
                 )
@@ -535,14 +585,14 @@ def main() -> None:
                     model_name=args.model,
                     fallback_model=args.fallback_model,
                     prompt=prompt,
-                    schema_cls=RAGDecisionOutput,
+                    schema_cls=RAGDecisionReasoningFirst,
                     thinking_level=args.thinking_level,
                 )
                 pred_label = parsed.decision
                 cited_clauses = parsed.cited_clauses
                 reasoning = parsed.reasoning
-                total_latency = embed_latency_per_claim + ret_sec + llm_sec
-                extra_payload["retrieved_chunks"] = [c.title for c in top_chunks]
+                total_latency = llm_sec
+                extra_payload["retrieved_chunks"] = ["FULL_POLICY_MD"]
 
             elif cfg == "C":
                 prompt = PROMPT_CONFIG_C_EXTRACTION.format(
@@ -602,9 +652,9 @@ def main() -> None:
                 f"[{cfg}] {cid} ({status_icon}) -> Pred: {pred_label:11s} | Gold: {claim['expected_label']:11s} | "
                 f"CiteOK: {str(cit_ok):5s} | {total_latency:.2f}s | {cited_clauses}"
             )
-            time.sleep(args.sleep)
+            if args.sleep > 0:
+                time.sleep(args.sleep)
 
-    # Compute & export metrics
     summary_by_cfg: dict[str, dict[str, Any]] = {}
     for cfg, recs in all_results_by_cfg.items():
         summary_by_cfg[cfg] = compute_config_metrics(recs)
@@ -615,7 +665,6 @@ def main() -> None:
     print("\n==================== SUMMARY METRICS ====================")
     print(md_table)
 
-    # Save full JSON, CSV, Markdown, and LaTeX outputs
     (out_dir / "experiment_summary.json").write_text(
         json.dumps(
             {"metrics": summary_by_cfg, "predictions": all_results_by_cfg},
@@ -627,7 +676,6 @@ def main() -> None:
     (out_dir / "summary_table.md").write_text(md_table + "\n", encoding="utf-8")
     (out_dir / "summary_table.tex").write_text(latex_table + "\n", encoding="utf-8")
 
-    # Export flat CSV for manual Citation Accuracy audit & Error Analysis
     csv_path = out_dir / "detailed_predictions.csv"
     with csv_path.open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f)
