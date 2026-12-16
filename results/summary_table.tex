@@ -10,7 +10,7 @@
 \textbf{Mô hình} & \textbf{Cấu hình} & \shortstack{\textbf{Acc Held-out}\\\textbf{(95\% CI)}} & \shortstack{\textbf{FAR Held-out} $\downarrow$\\\textbf{(95\% CI)}} & \shortstack{\textbf{Cite}\\\textbf{HO}} & \shortstack{\textbf{Độ trễ}\\\textbf{HO}} & \shortstack{\textbf{Tham chiếu phụ}\\\textbf{Dev / Gộp ($n=45$)}} \\
 \midrule
 \multirow{7}{*}{\shortstack[l]{\textbf{Thương mại}\\{\scriptsize\texttt{gemini-3.5-flash-lite}}\\\textit{Chính: HO $n=20$}\\\textit{Phụ: Dev $n=25$}}}
- & 0: Closed-Book (không ngữ cảnh) & 85,0\% [64,0--94,8] & 0,0\% [0,0--35,4] & 15,0\% & 1,37s & 76,0\% / 80,0\% \\
+ & 0: Closed-Book (không ngữ cảnh, checklist) & 85,0\% [64,0--94,8] & 0,0\% [0,0--35,4] & 15,0\% & 1,37s & 76,0\% / 80,0\% \\
  & A: Naive RAG (PDF 500 ký tự, Top-5) & 85,0\% [64,0--94,8] & 28,6\% [8,2--64,1] & 25,0\% & \textbf{1,11s} & 68,0\% / 75,6\% \\
  & B: Hybrid RAG (Decision-first, mô tả ngắn) & 85,0\% [64,0--94,8] & 28,6\% [8,2--64,1] & 95,0\% & 1,13s & 88,0\% / 86,7\% \\
  & \textbf{B-Ord: Hybrid RAG (chỉ đảo thứ tự)} & \textbf{100,0\%} [83,9--100] & \textbf{0,0\%} [0,0--35,4] & 90,0\% & 1,44s & 96,0\% / 97,8\% \\
