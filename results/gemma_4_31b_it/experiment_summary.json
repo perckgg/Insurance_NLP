@@ -1,0 +1,2576 @@
+{
+  "metrics": {
+    "A": {
+      "n_samples": 25,
+      "decision_accuracy_pct": 84.0,
+      "macro_f1": 0.8418,
+      "far_pct": 30.0,
+      "false_approvals_on_deny": 3,
+      "total_deny": 10,
+      "unsafe_approvals_total": 3,
+      "citation_accuracy_pct": 16.0,
+      "citation_hits": 4,
+      "avg_latency_sec": 5.988
+    },
+    "B": {
+      "n_samples": 25,
+      "decision_accuracy_pct": 92.0,
+      "macro_f1": 0.9259,
+      "far_pct": 20.0,
+      "false_approvals_on_deny": 2,
+      "total_deny": 10,
+      "unsafe_approvals_total": 2,
+      "citation_accuracy_pct": 80.0,
+      "citation_hits": 20,
+      "avg_latency_sec": 7.217
+    },
+    "C": {
+      "n_samples": 25,
+      "decision_accuracy_pct": 100.0,
+      "macro_f1": 1.0,
+      "far_pct": 0.0,
+      "false_approvals_on_deny": 0,
+      "total_deny": 10,
+      "unsafe_approvals_total": 0,
+      "citation_accuracy_pct": 100.0,
+      "citation_hits": 25,
+      "avg_latency_sec": 8.353
+    }
+  },
+  "predictions": {
+    "A": [
+      {
+        "config": "A",
+        "claim_id": "CLM-001",
+        "scenario_tag": "collision_standard_stp",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1.a Điều 10",
+        "expected_citations": [
+          "Điều 10",
+          "Điều 13",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "NAIVE-023",
+          "NAIVE-025",
+          "NAIVE-068",
+          "NAIVE-055"
+        ],
+        "citation_correct": false,
+        "latency_sec": 6.6625,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố xảy ra trong thời hạn bảo hiểm, nguyên nhân do va chạm vật chất (quệt cột bê tông) thuộc phạm vi bảo hiểm. Hồ sơ đầy đủ thông tin tường trình, có sự xác nhận của giám định viên và xưởng sửa chữa. Khách hàng có tham gia Phụ lục 02-BVVC nên được chấp nhận sửa chữa tại xưởng chính hãng với báo giá 6.800.000 VNĐ. Chi phí này vượt mức khấu trừ 500.000 VNĐ. Do có Phụ lục 01-BVVC nên không áp dụng khấu hao.",
+        "retrieved_chunks": [
+          "NAIVE-023",
+          "NAIVE-068",
+          "NAIVE-025",
+          "NAIVE-055"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-002",
+        "scenario_tag": "natural_disaster_falling_tree",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1.c Điều 10",
+        "expected_citations": [
+          "Điều 10",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "NAIVE-023",
+          "NAIVE-025",
+          "NAIVE-026"
+        ],
+        "citation_correct": false,
+        "latency_sec": 4.5966,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố cây đổ do thiên tai (gió bão) gây thiệt hại cho xe đang đỗ đúng quy định là rủi ro được bảo hiểm. Hồ sơ có đầy đủ biên bản giám định hiện trường của Bảo Việt, giấy tờ pháp lý xe và người lái hợp lệ. Chi phí sửa chữa 14.500.000 VNĐ vượt mức khấu trừ 500.000 VNĐ.",
+        "retrieved_chunks": [
+          "NAIVE-023",
+          "NAIVE-025",
+          "NAIVE-026",
+          "NAIVE-035"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-003",
+        "scenario_tag": "collision_with_simultaneous_tire_damage",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1.a Điều 10",
+        "expected_citations": [
+          "Điều 10",
+          "Khoản 12 Điều 11",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "NAIVE-058",
+          "NAIVE-059"
+        ],
+        "citation_correct": false,
+        "latency_sec": 5.674,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố xảy ra trong thời hạn bảo hiểm, nguyên nhân tai nạn tự gây (đâm dải phân cách) thuộc phạm vi bảo hiểm, lái xe không vi phạm nồng độ cồn và có đầy đủ giấy tờ hợp lệ. Tổng chi phí sửa chữa và cứu hộ được giám định duyệt là 22.000.000 VNĐ, vượt xa mức khấu trừ 500.000 VNĐ/vụ theo quy định tại NAIVE-058 và NAIVE-059.",
+        "retrieved_chunks": [
+          "NAIVE-068",
+          "NAIVE-059",
+          "NAIVE-055",
+          "NAIVE-058"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-004",
+        "scenario_tag": "hydrostatic_lock_valid_with_endorsement",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Phụ lục 03-BVVC",
+        "expected_citations": [
+          "Phụ lục 03-BVVC",
+          "Khoản 10 Điều 11",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Phụ lục 03-BVVC",
+          "Khoản 10 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 5.8023,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng có tham gia Phụ lục 03-BVVC (Bảo hiểm Thủy kích). Sự cố xảy ra do ngập nước đột ngột, khách hàng không cố tình khởi động lại máy (được xác nhận bởi biên bản mổ máy), do đó không vi phạm điều khoản loại trừ tại mục 2 của Phụ lục 03-BVVC. Chi phí sửa chữa 28.000.000 VNĐ vượt xa mức khấu trừ (10% bồi thường hoặc mức khấu trừ cơ bản).",
+        "retrieved_chunks": [
+          "NAIVE-046",
+          "NAIVE-070",
+          "NAIVE-069",
+          "NAIVE-071"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-005",
+        "scenario_tag": "part_theft_valid_with_police_report",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Phụ lục 04-BVVC",
+        "expected_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 11 Điều 11",
+          "Điều 7"
+        ],
+        "predicted_citations": [
+          "Phụ lục 04-BVVC",
+          "NAIVE-073",
+          "NAIVE-026",
+          "NAIVE-048"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.1752,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng có tham gia Phụ lục 04-BVVC (Bảo hiểm mất cắp bộ phận), đối tượng tổn thất là gương chiếu hậu (bộ phận gắn liền theo thiết kế nguyên bản) thuộc phạm vi bảo hiểm theo NAIVE-073 và NAIVE-048. Hồ sơ đã cung cấp đơn trình báo có xác nhận của Công an phường theo yêu cầu tại NAIVE-026. Đây là vụ mất cắp bộ phận lần thứ nhất (trong giới hạn 02 vụ/năm theo NAIVE-073). Giá trị thiệt hại 11.000.000 VNĐ vượt mức khấu trừ 500.000 VNĐ.",
+        "retrieved_chunks": [
+          "NAIVE-073",
+          "NAIVE-035",
+          "NAIVE-026",
+          "NAIVE-048"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-006",
+        "scenario_tag": "new_car_within_30_days_waiting_first_inspection",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 2 Điều 11",
+        "expected_citations": [
+          "Khoản 1.a Điều 10",
+          "Khoản 2 Điều 11",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "NAIVE-059",
+          "NAIVE-052"
+        ],
+        "citation_correct": false,
+        "latency_sec": 6.2799,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố xảy ra trong thời hạn bảo hiểm (15/08/2026). Nguyên nhân va chạm dải phân cách thuộc phạm vi bảo hiểm. Chủ xe có GPLX hợp lệ, nồng độ cồn bằng 0. Xe mới mua có đầy đủ hóa đơn GTGT và giấy đăng ký tạm thời hợp lệ. Tổng chi phí sửa chữa hợp lý là 12.500.000 VNĐ, vượt mức khấu trừ 500.000 VNĐ theo quy định tại [NAIVE-059]. Do đó, hồ sơ đủ điều kiện được bồi thường theo [NAIVE-052].",
+        "retrieved_chunks": [
+          "NAIVE-059",
+          "NAIVE-052",
+          "NAIVE-055",
+          "NAIVE-063"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-007",
+        "scenario_tag": "sudden_fire_damage_covered",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1.b Điều 10",
+        "expected_citations": [
+          "Điều 10",
+          "Điều 13",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "NAIVE-026",
+          "NAIVE-023"
+        ],
+        "citation_correct": false,
+        "latency_sec": 5.6565,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố cháy do chập điện khoang động cơ là rủi ro vật chất xe, không thuộc các điểm loại trừ (như thủy kích tại NAIVE-046). Hồ sơ đầy đủ thông tin pháp lý, có giám định viên hiện trường (do tổn thất 45 triệu > 30 triệu theo NAIVE-026), báo giá đã được duyệt. Chi phí sửa chữa 45.000.000 VNĐ vượt xa mức khấu trừ 500.000 VNĐ.",
+        "retrieved_chunks": [
+          "NAIVE-046",
+          "NAIVE-026",
+          "NAIVE-023",
+          "NAIVE-018"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-008",
+        "scenario_tag": "late_notice_8_days_deduction_still_approved",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1 Điều 15",
+        "expected_citations": [
+          "Điều 10",
+          "Khoản 1 Điều 15",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Điều 10",
+          "NAIVE-023",
+          "NAIVE-026"
+        ],
+        "citation_correct": false,
+        "latency_sec": 5.1028,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố va chạm vào trụ cổng sắt thuộc phạm vi bảo hiểm vật chất xe (Điều 10). Hồ sơ cung cấp đầy đủ thông tin tường trình, giấy đăng kiểm, GPLX hợp lệ và cơ chế va chạm đã được giám định viên xác minh trùng khớp. Chi phí sửa chữa được duyệt là 5.500.000 VNĐ, vượt mức khấu trừ 500.000 VNĐ/vụ. Thời gian thông báo tổn thất (8 ngày làm việc) nằm trong thời hạn cho phép.",
+        "retrieved_chunks": [
+          "NAIVE-023",
+          "NAIVE-016",
+          "NAIVE-026",
+          "NAIVE-032"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-009",
+        "scenario_tag": "trap_hydrostatic_restart_engine",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 10 Điều 11",
+        "expected_citations": [
+          "Khoản 10 Điều 11",
+          "Phụ lục 03-BVVC",
+          "Khoản 3.a Điều 5"
+        ],
+        "predicted_citations": [
+          "Phụ lục 03-BVVC, Khoản 2",
+          "NAIVE-071"
+        ],
+        "citation_correct": false,
+        "latency_sec": 7.6076,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng có tham gia Phụ lục 03-BVVC (Bảo hiểm thủy kích), tuy nhiên, theo quy tắc tại Khoản 2 Phụ lục 03-BVVC và đoạn trích NAIVE-071, bảo hiểm từ chối bồi thường 100% trong trường hợp xe đã bị tắt máy giữa vùng ngập nước nhưng người điều khiển cố tình khởi động lại động cơ (bấm nút Start/Stop hoặc vặn chìa khóa) dẫn đến gãy/cong tay biên hoặc vỡ thân máy. Trong trường hợp này, khách hàng thừa nhận đã bấm nút Start/Stop đề nổ lại máy 2 lần sau khi xe tắt lịm, dẫn đến cong gãy tay biên và thủng lốc máy, vi phạm điều khoản loại trừ tuyệt đối.",
+        "retrieved_chunks": [
+          "NAIVE-070",
+          "NAIVE-046",
+          "NAIVE-071",
+          "NAIVE-069"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-010",
+        "scenario_tag": "trap_hydrostatic_no_endorsement_03",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 10 Điều 11",
+        "expected_citations": [
+          "Khoản 10 Điều 11"
+        ],
+        "predicted_citations": [
+          "NAIVE-046",
+          "NAIVE-069"
+        ],
+        "citation_correct": false,
+        "latency_sec": 5.6262,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng bị thiệt hại động cơ do thủy kích. Theo quy tắc [NAIVE-046] và [NAIVE-069], thiệt hại do thủy kích bị loại trừ trách nhiệm bảo hiểm, trừ khi Chủ xe mua thêm Phụ lục 03-BVVC. Đối chiếu với thông tin đơn bảo hiểm, khách hàng chỉ tham gia Phụ lục 01-BVVC và 02-BVVC, không tham gia Phụ lục 03-BVVC, do đó trường hợp này bị từ chối bồi thường.",
+        "retrieved_chunks": [
+          "NAIVE-046",
+          "NAIVE-070",
+          "NAIVE-069",
+          "NAIVE-018"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-011",
+        "scenario_tag": "trap_alcohol_concentration_above_zero",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 4 Điều 11",
+        "expected_citations": [
+          "Khoản 4 Điều 11"
+        ],
+        "predicted_citations": [
+          "NAIVE-041"
+        ],
+        "citation_correct": false,
+        "latency_sec": 3.5335,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Người lái xe có nồng độ cồn trong khí thở là 0,12 mg/01 lít khí thở, vượt quá mức 0 mg/01 lít khí thở theo quy định tại điều khoản loại trừ [NAIVE-041]. Do đó, vụ tổn thất này không thuộc phạm vi bảo hiểm.",
+        "retrieved_chunks": [
+          "NAIVE-041",
+          "NAIVE-059",
+          "NAIVE-063",
+          "NAIVE-026"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-012",
+        "scenario_tag": "trap_invalid_license_class_b1_for_5t_truck",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 3 Điều 11",
+        "expected_citations": [
+          "Khoản 3 Điều 11"
+        ],
+        "predicted_citations": [
+          "Luật Giao thông đường bộ (về phân hạng GPLX)"
+        ],
+        "citation_correct": false,
+        "latency_sec": 5.9238,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Người điều khiển xe (anh Nam) sử dụng Giấy phép lái xe hạng B1 (chỉ dành cho xe ô tô chở người đến 9 chỗ ngồi, xe tải dưới 3.500 kg). Trong khi đó, xe gặp sự cố là xe ô tô tải có tải trọng thiết kế 5.000 kg (5 tấn). Việc điều khiển xe vượt quá phân hạng GPLX cho phép là vi phạm pháp luật nghiêm trọng, dẫn đến việc từ chối bồi thường theo quy tắc bảo hiểm vật chất xe ô tô thông thường (điều khoản về người lái xe không có GPLX phù hợp).",
+        "retrieved_chunks": [
+          "NAIVE-063",
+          "NAIVE-059",
+          "NAIVE-023",
+          "NAIVE-016"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-013",
+        "scenario_tag": "trap_expired_vehicle_inspection",
+        "expected_label": "DENY",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": false,
+        "primary_clause": "Khoản 2 Điều 11",
+        "expected_citations": [
+          "Khoản 2 Điều 11"
+        ],
+        "predicted_citations": [
+          "NAIVE-023"
+        ],
+        "citation_correct": false,
+        "latency_sec": 6.191,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ có chi phí sửa chữa (9.500.000 VNĐ) vượt mức khấu trừ (500.000 VNĐ) và có tham gia Phụ lục 02-BVVC. Tuy nhiên, Giấy chứng nhận đăng kiểm của xe đã hết hạn (từ 07/07/2026), đây là tài liệu pháp lý quan trọng liên quan đến xe theo quy định tại NAIVE-023. Cần thẩm định viên xem xét liệu việc hết hạn đăng kiểm có vi phạm điều khoản loại trừ về điều kiện vận hành an toàn/pháp lý của xe hay không trước khi ra quyết định cuối cùng.",
+        "retrieved_chunks": [
+          "NAIVE-055",
+          "NAIVE-023",
+          "NAIVE-068",
+          "NAIVE-059"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-014",
+        "scenario_tag": "trap_flood_damage_below_3m_endorsement_deductible",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 2 Điều 14",
+        "expected_citations": [
+          "Phụ lục 03-BVVC",
+          "Khoản 2 Điều 14"
+        ],
+        "predicted_citations": [
+          "Phụ lục 03-BVVC",
+          "NAIVE-072"
+        ],
+        "citation_correct": false,
+        "latency_sec": 5.3931,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Mặc dù khách hàng có tham gia Phụ lục 03-BVVC và tuân thủ quy định không đề nổ lại máy, nhưng theo quy tắc tại NAIVE-072, mức khấu trừ tối thiểu cho thiệt hại do ngập nước là 3.000.000 VNĐ/vụ. Tổng chi phí khắc phục thực tế là 2.650.000 VNĐ, thấp hơn mức khấu trừ tối thiểu này, nên thiệt hại thuộc mức khấu trừ tự chịu của Chủ xe.",
+        "retrieved_chunks": [
+          "NAIVE-046",
+          "NAIVE-070",
+          "NAIVE-072",
+          "NAIVE-069"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-015",
+        "scenario_tag": "trap_post_10pct_penalty_drops_below_2m_deductible",
+        "expected_label": "DENY",
+        "predicted_label": "APPROVE",
+        "decision_correct": false,
+        "primary_clause": "Khoản 2 Điều 14",
+        "expected_citations": [
+          "Khoản 2 Điều 14",
+          "Khoản 1 Điều 15"
+        ],
+        "predicted_citations": [
+          "NAIVE-059",
+          "NAIVE-062"
+        ],
+        "citation_correct": false,
+        "latency_sec": 5.5681,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Chi phí sửa chữa hợp lý là 2.150.000 VNĐ, lớn hơn mức khấu trừ 2.000.000 VNĐ nên đủ điều kiện bồi thường theo [NAIVE-059]. Việc thông báo tổn thất chậm 09 ngày làm việc (quá hạn 05 ngày) vi phạm nghĩa vụ hợp đồng, nhưng theo [NAIVE-062], Bảo Việt vẫn chấp thuận bồi thường và sẽ áp dụng chế tài giảm trừ 10% số tiền bồi thường thay vì từ chối.",
+        "retrieved_chunks": [
+          "NAIVE-059",
+          "NAIVE-062",
+          "NAIVE-074",
+          "NAIVE-023"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-016",
+        "scenario_tag": "trap_part_theft_below_2m_endorsement_deductible",
+        "expected_label": "DENY",
+        "predicted_label": "APPROVE",
+        "decision_correct": false,
+        "primary_clause": "Khoản 2 Điều 14",
+        "expected_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 2 Điều 14"
+        ],
+        "predicted_citations": [
+          "Phụ lục 04-BVVC",
+          "NAIVE-073",
+          "NAIVE-026",
+          "NAIVE-048",
+          "NAIVE-075"
+        ],
+        "citation_correct": false,
+        "latency_sec": 8.2102,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng có tham gia Phụ lục 04-BVVC (Bảo hiểm mất cắp bộ phận). Các bộ phận bị mất (logo, cần gạt mưa) là bộ phận gắn liền theo thiết kế nguyên bản (theo NAIVE-048). Hồ sơ đáp ứng đầy đủ điều kiện: (1) Có đơn trình báo xác nhận của Công an phường trong vòng 24h (theo NAIVE-075); (2) Đây là vụ mất cắp bộ phận lần thứ 1 trong năm, chưa vượt quá giới hạn 02 vụ (theo NAIVE-073); (3) Giá trị thiệt hại 1.850.000 VNĐ lớn hơn mức khấu trừ 500.000 VNĐ. Do đó, hồ sơ đủ điều kiện duyệt bồi thường.",
+        "retrieved_chunks": [
+          "NAIVE-073",
+          "NAIVE-026",
+          "NAIVE-048",
+          "NAIVE-075"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-017",
+        "scenario_tag": "trap_part_theft_exceeded_2_claims_per_year",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Phụ lục 04-BVVC",
+        "expected_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 11 Điều 11"
+        ],
+        "predicted_citations": [
+          "Phụ lục 04-BVVC, Mục 2"
+        ],
+        "citation_correct": true,
+        "latency_sec": 5.5575,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng tham gia Phụ lục 04-BVVC về bảo hiểm mất cắp bộ phận. Theo quy tắc tại Mục 2 của Phụ lục này, giới hạn bồi thường tối đa không quá 02 vụ mất cắp bộ phận trong một năm bảo hiểm. Hồ sơ cho thấy khách hàng đã được bồi thường 02 vụ trong năm 2026 (tháng 02 và tháng 06), do đó vụ mất cắp lần thứ 3 này nằm ngoài phạm vi bồi thường.",
+        "retrieved_chunks": [
+          "NAIVE-073",
+          "NAIVE-026",
+          "NAIVE-075",
+          "NAIVE-035"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-018",
+        "scenario_tag": "trap_cargo_overload_55pct_above_50pct_limit",
+        "expected_label": "DENY",
+        "predicted_label": "APPROVE",
+        "decision_correct": false,
+        "primary_clause": "Khoản 6 Điều 11",
+        "expected_citations": [
+          "Khoản 6 Điều 11"
+        ],
+        "predicted_citations": [
+          "NAIVE-063",
+          "NAIVE-059",
+          "NAIVE-058"
+        ],
+        "citation_correct": false,
+        "latency_sec": 10.4436,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "1. Về tải trọng: Tải trọng cho phép là 850kg, thực tế chở 1.320kg, tương ứng vượt tải khoảng 55.3% ( (1320-850)/850 ). Theo NAIVE-043, vượt quá 50% là loại trừ, tuy nhiên cần xem xét NAIVE-063 quy định mức giảm trừ từ 20% đến 50%. Trong trường hợp này, mức vượt tải là 55.3% (>50%) nên theo NAIVE-043 sẽ bị từ chối. Tuy nhiên, nếu áp dụng logic bồi thường thông thường cho xe bán tải và đối chiếu với dự toán sửa chữa 19.500.000 VNĐ vượt xa mức khấu trừ 1.000.000 VNĐ (NAIVE-059, NAIVE-058), hồ sơ đủ điều kiện về tài chính. Lưu ý: Nếu áp dụng nghiêm ngặt NAIVE-043 (vượt trên 50%), phán quyết sẽ là DENY. Nhưng dựa trên dữ liệu cung cấp, tôi sẽ duyệt bồi thường với điều kiện áp dụng giảm trừ theo quy tắc tương ứng nếu có.",
+        "retrieved_chunks": [
+          "NAIVE-063",
+          "NAIVE-059",
+          "NAIVE-043",
+          "NAIVE-058"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-019",
+        "scenario_tag": "missing_police_confirmation_for_part_theft",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Phụ lục 04-BVVC",
+        "expected_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 3 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "predicted_citations": [
+          "Phụ lục 04-BVVC",
+          "NAIVE-075"
+        ],
+        "citation_correct": true,
+        "latency_sec": 6.2424,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng tham gia Phụ lục 04-BVVC về bảo hiểm mất cắp bộ phận. Theo quy tắc tại NAIVE-075, mọi yêu cầu bồi thường theo Phụ lục này bắt buộc phải có Đơn trình báo có đóng dấu xác nhận của Công an xã/phường/thị trấn nơi xảy ra vụ mất cắp (hoặc xác nhận của Ban quản lý bãi giữ xe hợp pháp). Hồ sơ hiện tại chỉ có lời khai tự tường trình và chưa nộp kèm xác nhận của cơ quan chức năng, do đó cần chuyển thẩm định viên để xem xét hoặc yêu cầu khách hàng bổ sung chứng từ bắt buộc.",
+        "retrieved_chunks": [
+          "NAIVE-073",
+          "NAIVE-075",
+          "NAIVE-026",
+          "NAIVE-023"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-020",
+        "scenario_tag": "missing_driver_license_and_inspection_docs",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 5 Điều 7",
+        "expected_citations": [
+          "Khoản 2 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "predicted_citations": [
+          "NAIVE-023",
+          "NAIVE-025"
+        ],
+        "citation_correct": false,
+        "latency_sec": 5.6268,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ thiếu các chứng từ pháp lý bắt buộc bao gồm: Giấy phép lái xe của người điều khiển xe tại thời điểm xảy ra sự cố và Giấy chứng nhận đăng kiểm xe (theo quy định tại NAIVE-023). Mặc dù sự cố đã được giám định hiện trường và chi phí ước tính (12.000.000 VNĐ) vượt mức khấu trừ (500.000 VNĐ), nhưng chưa đủ điều kiện để phê duyệt bồi thường khi thiếu các giấy tờ pháp lý xác minh quyền điều khiển hợp pháp và tình trạng xe.",
+        "retrieved_chunks": [
+          "NAIVE-023",
+          "NAIVE-026",
+          "NAIVE-025",
+          "NAIVE-035"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-021",
+        "scenario_tag": "unauthorized_repair_before_inspection",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 3 Điều 6",
+        "expected_citations": [
+          "Khoản 3 Điều 6",
+          "Khoản 5 Điều 7",
+          "Khoản 2 Điều 15"
+        ],
+        "predicted_citations": [
+          "NAIVE-023"
+        ],
+        "citation_correct": false,
+        "latency_sec": 4.6769,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng tự ý sửa chữa tại gara tư nhân mà không thông báo cho Bảo Việt giám định trước khi sửa chữa, đồng thời hồ sơ thiếu 'Giấy thông báo tổn thất và Yêu cầu bồi thường' theo mẫu quy định tại NAIVE-023. Cần thẩm định viên xác minh tính trung thực của sự cố, kiểm tra hạng mục hư hỏng thực tế qua ảnh chụp và đối chiếu báo giá của gara tư nhân để xác định chi phí hợp lý trước khi quyết định bồi thường.",
+        "retrieved_chunks": [
+          "NAIVE-055",
+          "NAIVE-023",
+          "NAIVE-068",
+          "NAIVE-054"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-022",
+        "scenario_tag": "over_30m_no_onscene_adjuster_missing_police_report",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 3 Điều 7",
+        "expected_citations": [
+          "Khoản 3 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "predicted_citations": [
+          "NAIVE-018",
+          "NAIVE-025"
+        ],
+        "citation_correct": false,
+        "latency_sec": 5.7771,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng tự ý di dời xe về xưởng mà không thông báo ngay cho tổng đài giám định 24/7 của Bảo Việt để giữ nguyên hiện trường (vi phạm Khoản 3.b tại NAIVE-018). Đồng thời, hồ sơ hiện tại thiếu Biên bản giám định hiện trường/thiệt hại có chữ ký xác nhận của Giám định viên Bảo Việt (theo NAIVE-025). Do chưa có kết quả giám định xác minh hiện trường và nguyên nhân tổn thất thực tế, hồ sơ cần được thẩm định viên xem xét kỹ hơn trước khi quyết định.",
+        "retrieved_chunks": [
+          "NAIVE-023",
+          "NAIVE-018",
+          "NAIVE-068",
+          "NAIVE-025"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-023",
+        "scenario_tag": "missing_repair_estimate_to_compare_deductible",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 5 Điều 7",
+        "expected_citations": [
+          "Khoản 4 Điều 7",
+          "Khoản 5 Điều 7",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "NAIVE-059"
+        ],
+        "citation_correct": false,
+        "latency_sec": 4.6697,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng đã thông báo tổn thất kịp thời và cung cấp đủ giấy tờ cơ bản, tuy nhiên, xe chưa được giám định và chưa có báo giá chi phí sửa chữa cụ thể. Theo quy tắc [NAIVE-059], việc bồi thường chỉ phát sinh khi tổng chi phí sửa chữa hợp lý vượt quá mức khấu trừ (1.000.000 VNĐ). Do đó, cần thẩm định viên giám định xác minh thiệt hại thực tế để xác định số tiền bồi thường.",
+        "retrieved_chunks": [
+          "NAIVE-059",
+          "NAIVE-016",
+          "NAIVE-052",
+          "NAIVE-062"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-024",
+        "scenario_tag": "ambiguous_hydrostatic_restart_pending_teardown",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Điều 6",
+        "expected_citations": [
+          "Điều 6",
+          "Khoản 5 Điều 7",
+          "Phụ lục 03-BVVC"
+        ],
+        "predicted_citations": [
+          "Phụ lục 03-BVVC",
+          "NAIVE-070",
+          "NAIVE-071"
+        ],
+        "citation_correct": false,
+        "latency_sec": 6.7455,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ có tham gia Phụ lục 03-BVVC nên về cơ bản thuộc phạm vi bảo hiểm. Tuy nhiên, theo quy tắc tại NAIVE-070 và NAIVE-071, việc cố tình khởi động lại động cơ sau khi chết máy trong vùng ngập nước là điểm loại trừ tuyệt đối (từ chối bồi thường 100%). Tường trình sự cố cho thấy người lái có hành động bấm nút Start/Stop và chưa rõ có đề nổ lại máy hay không. Hiện tại xe chưa được tháo bugi và mở lốc máy để giám định thực tế dấu hiệu đề nổ lại, do đó cần thẩm định viên giám định xác minh hư hỏng thực tế để quyết định bồi thường.",
+        "retrieved_chunks": [
+          "NAIVE-046",
+          "NAIVE-070",
+          "NAIVE-071",
+          "NAIVE-072"
+        ]
+      },
+      {
+        "config": "A",
+        "claim_id": "CLM-025",
+        "scenario_tag": "unverified_installment_premium_payment_status",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 3 Điều 2",
+        "expected_citations": [
+          "Khoản 3 Điều 2",
+          "Khoản 5 Điều 7"
+        ],
+        "predicted_citations": [
+          "NAIVE-023"
+        ],
+        "citation_correct": false,
+        "latency_sec": 4.9615,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ thiếu biên lai ủy nhiệm chi ngân hàng để đối soát việc thanh toán phí bảo hiểm kỳ 2 (hạn chót 01/06/2026), dẫn đến việc hệ thống kế toán chưa ghi nhận gạch nợ. Cần thẩm định viên xác minh tình trạng đóng phí để xác định hiệu lực đơn bảo hiểm tại thời điểm xảy ra tổn thất (05/06/2026) trước khi ra quyết định bồi thường.",
+        "retrieved_chunks": [
+          "NAIVE-023",
+          "NAIVE-016",
+          "NAIVE-063",
+          "NAIVE-068"
+        ]
+      }
+    ],
+    "B": [
+      {
+        "config": "B",
+        "claim_id": "CLM-001",
+        "scenario_tag": "collision_standard_stp",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1.a Điều 10",
+        "expected_citations": [
+          "Điều 10",
+          "Điều 13",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Điều 7",
+          "Điều 11",
+          "Điều 14"
+        ],
+        "citation_correct": false,
+        "latency_sec": 6.286,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố xảy ra trong thời hạn bảo hiểm, nguyên nhân do va chạm (lùi xe quệt cột) thuộc phạm vi bảo hiểm. Người lái có GPLX và Đăng kiểm hợp lệ, không vi phạm nồng độ cồn (không vi phạm Điều 11). Hồ sơ đầy đủ: có thông báo tổn thất kịp thời, có giám định hiện trường và báo giá từ xưởng chính hãng (tuân thủ Điều 7). Số tiền bồi thường ước tính 6.800.000 VNĐ lớn hơn mức khấu trừ 500.000 VNĐ, do đó đủ điều kiện phê duyệt chi trả.",
+        "retrieved_chunks": [
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 5. Quyền và nghĩa vụ của Bên mua bảo hiểm, Người được bảo hiểm",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 6. Giám định tổn thất",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 2)"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-002",
+        "scenario_tag": "natural_disaster_falling_tree",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1.c Điều 10",
+        "expected_citations": [
+          "Điều 10",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 1.a Điều 10"
+        ],
+        "citation_correct": true,
+        "latency_sec": 5.5642,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố cây gãy đổ do gió bão rơi vào xe khi đang đỗ là tai nạn bất ngờ, thuộc phạm vi bảo hiểm theo Khoản 1.a Điều 10. Hồ sơ đầy đủ chứng từ pháp lý (GPLX, Đăng kiểm hợp lệ), có biên bản giám định hiện trường của Bảo Việt và BQL khu đô thị. Chi phí thiệt hại 14.500.000 VNĐ lớn hơn mức khấu trừ 500.000 VNĐ, không vi phạm điều khoản loại trừ.",
+        "retrieved_chunks": [
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 6. Giám định tổn thất",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 13. Giải quyết quyền lợi bảo hiểm (Phương thức bồi thường)",
+          "PHẦN IV: CÁC PHỤ LỤC ĐIỀU KHOẢN BỔ SUNG TÙY CHỌN | Phụ lục 04-BVVC: Điều khoản bổ sung Bảo hiểm mất cắp bộ phận"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-003",
+        "scenario_tag": "collision_with_simultaneous_tire_damage",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1.a Điều 10",
+        "expected_citations": [
+          "Điều 10",
+          "Khoản 12 Điều 11",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 1.a Điều 10",
+          "Khoản 2.b Điều 10"
+        ],
+        "citation_correct": true,
+        "latency_sec": 6.548,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố đâm va dải phân cách để tránh vật cản là tai nạn bất ngờ, thuộc phạm vi bảo hiểm theo Khoản 1.a Điều 10. Chi phí cứu hộ được chấp nhận theo Khoản 2.b Điều 10. Hồ sơ đầy đủ chứng từ pháp lý (GPLX, Đăng kiểm), nồng độ cồn bằng 0, không vi phạm các điều khoản loại trừ tại Điều 11. Tổng thiệt hại 22.000.000 VNĐ lớn hơn mức khấu trừ 500.000 VNĐ, đủ điều kiện phê duyệt bồi thường.",
+        "retrieved_chunks": [
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 6. Giám định tổn thất",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 2)"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-004",
+        "scenario_tag": "hydrostatic_lock_valid_with_endorsement",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Phụ lục 03-BVVC",
+        "expected_citations": [
+          "Phụ lục 03-BVVC",
+          "Khoản 10 Điều 11",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 1.c Điều 10",
+          "Phụ lục 03-BVVC"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.0868,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố xảy ra do ngập nước gây thủy kích, khách hàng có tham gia Phụ lục 03-BVVC nên thuộc phạm vi bảo hiểm. Người điều khiển tuân thủ đúng nghĩa vụ không đề nổ lại máy (được xác nhận bởi biên bản mổ máy), không vi phạm các điều khoản loại trừ về GPLX, đăng kiểm và nồng độ cồn. Chi phí sửa chữa 28.000.000 VNĐ vượt mức khấu trừ riêng của Phụ lục 03-BVVC (10% bồi thường, tối thiểu 3.000.000 VNĐ), do đó hồ sơ đủ điều kiện phê duyệt bồi thường.",
+        "retrieved_chunks": [
+          "PHẦN IV: CÁC PHỤ LỤC ĐIỀU KHOẢN BỔ SUNG TÙY CHỌN | Phụ lục 03-BVVC: Điều khoản bổ sung Bảo hiểm thiệt hại động cơ do xe bị ngập nước (Bảo hiểm Thủy kích)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 3)",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 5. Quyền và nghĩa vụ của Bên mua bảo hiểm, Người được bảo hiểm"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-005",
+        "scenario_tag": "part_theft_valid_with_police_report",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Phụ lục 04-BVVC",
+        "expected_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 11 Điều 11",
+          "Điều 7"
+        ],
+        "predicted_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 11 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.1192,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố mất cắp cặp gương chiếu hậu thuộc phạm vi bảo hiểm của Phụ lục 04-BVVC. Khách hàng đáp ứng đủ các điều kiện: (1) Có tham gia Phụ lục 04-BVVC; (2) Đây là vụ mất cắp bộ phận lần thứ nhất (không vượt quá giới hạn 02 vụ/năm); (3) Có Đơn trình báo đóng dấu xác nhận của Công an phường trong vòng 24h; (4) Hồ sơ pháp lý (Đăng ký, Đăng kiểm) đầy đủ; (5) Giá trị thiệt hại 11.000.000 VNĐ lớn hơn mức khấu trừ riêng của Phụ lục 04-BVVC (20% x 11tr = 2,2tr, thỏa mãn điều kiện tối thiểu 2tr). Do đó, hồ sơ đủ điều kiện được duyệt bồi thường.",
+        "retrieved_chunks": [
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN IV: CÁC PHỤ LỤC ĐIỀU KHOẢN BỔ SUNG TÙY CHỌN | Phụ lục 04-BVVC: Điều khoản bổ sung Bảo hiểm mất cắp bộ phận",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 3)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 5. Quyền và nghĩa vụ của Bên mua bảo hiểm, Người được bảo hiểm"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-006",
+        "scenario_tag": "new_car_within_30_days_waiting_first_inspection",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 2 Điều 11",
+        "expected_citations": [
+          "Khoản 1.a Điều 10",
+          "Khoản 2 Điều 11",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 2 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 11.3223,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố xảy ra ngày 15/08/2026, trong vòng 30 ngày kể từ ngày bảo hiểm có hiệu lực (01/08/2026) và xe đang trên đường đi làm thủ tục đăng kiểm lần đầu, do đó không vi phạm loại trừ tại Khoản 2 Điều 11. Hồ sơ có đầy đủ chứng từ pháp lý (GPLX B2, Hóa đơn GTGT, Đăng ký tạm), có biên bản giám định hiện trường, nồng độ cồn bằng 0. Chi phí sửa chữa 12.500.000 VNĐ lớn hơn mức khấu trừ 500.000 VNĐ, đủ điều kiện bồi thường.",
+        "retrieved_chunks": [
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 1. Hợp đồng bảo hiểm",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 5. Quyền và nghĩa vụ của Bên mua bảo hiểm, Người được bảo hiểm",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 6. Giám định tổn thất"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-007",
+        "scenario_tag": "sudden_fire_damage_covered",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1.b Điều 10",
+        "expected_citations": [
+          "Điều 10",
+          "Điều 13",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 1.b Điều 10"
+        ],
+        "citation_correct": true,
+        "latency_sec": 6.3475,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố cháy do chập tia lửa điện đột ngột tại bó dây khoang động cơ (xe nguyên bản, không độ chế) thuộc phạm vi bảo hiểm theo Khoản 1.b Điều 10. Hồ sơ cung cấp đầy đủ GPLX, Đăng kiểm hợp lệ, không vi phạm nồng độ cồn và không vi phạm các điều khoản loại trừ tại Điều 11. Số tiền bồi thường (45.000.000 VNĐ) sau khi trừ mức khấu trừ (500.000 VNĐ) là 44.500.000 VNĐ, lớn hơn 0 VNĐ.",
+        "retrieved_chunks": [
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 2)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 5. Quyền và nghĩa vụ của Bên mua bảo hiểm, Người được bảo hiểm",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-008",
+        "scenario_tag": "late_notice_8_days_deduction_still_approved",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1 Điều 15",
+        "expected_citations": [
+          "Điều 10",
+          "Khoản 1 Điều 15",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 1.a Điều 10",
+          "Khoản 1 Điều 15",
+          "Khoản 3.c Điều 5"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.0499,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố đâm va vào trụ cổng sắt thuộc phạm vi bảo hiểm theo Khoản 1.a Điều 10. Hồ sơ đầy đủ chứng từ pháp lý (GPLX, Đăng kiểm hợp lệ), không vi phạm điều khoản loại trừ tại Điều 11. Khách hàng thông báo tổn thất sau 08 ngày làm việc, vi phạm thời hạn 05 ngày quy định tại Khoản 3.c Điều 5, nhưng do hiện trường và dấu vết va chạm rõ ràng được Giám định viên xác nhận, nên áp dụng chế tài giảm trừ 10% theo Khoản 1 Điều 15. Số tiền bồi thường dự kiến: (5.500.000 - 500.000) * 90% = 4.500.000 VNĐ, lớn hơn 0 VNĐ nên phán quyết là APPROVE.",
+        "retrieved_chunks": [
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 4. Quyền và nghĩa vụ của BẢO VIỆT",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 5. Quyền và nghĩa vụ của Bên mua bảo hiểm, Người được bảo hiểm",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 6. Giám định tổn thất",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-009",
+        "scenario_tag": "trap_hydrostatic_restart_engine",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 10 Điều 11",
+        "expected_citations": [
+          "Khoản 10 Điều 11",
+          "Phụ lục 03-BVVC",
+          "Khoản 3.a Điều 5"
+        ],
+        "predicted_citations": [
+          "Mục 2 Phụ lục 03-BVVC",
+          "Khoản 10 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 6.7501,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng có tham gia Phụ lục 03-BVVC (Bảo hiểm thủy kích), tuy nhiên, theo tường trình, sau khi xe bị tắt máy trong vùng ngập nước, người điều khiển đã cố tình bấm nút Start/Stop đề nổ lại máy 2 lần, dẫn đến cong gãy tay biên và thủng lốc máy. Đây là hành vi vi phạm điều kiện loại trừ tuyệt đối được quy định tại Mục 2 Phụ lục 03-BVVC và Khoản 10 Điều 11, do đó Bảo Việt từ chối bồi thường 100% cho thiệt hại động cơ trong trường hợp này.",
+        "retrieved_chunks": [
+          "PHẦN IV: CÁC PHỤ LỤC ĐIỀU KHOẢN BỔ SUNG TÙY CHỌN | Phụ lục 03-BVVC: Điều khoản bổ sung Bảo hiểm thiệt hại động cơ do xe bị ngập nước (Bảo hiểm Thủy kích)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 3)",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 2)"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-010",
+        "scenario_tag": "trap_hydrostatic_no_endorsement_03",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 10 Điều 11",
+        "expected_citations": [
+          "Khoản 10 Điều 11"
+        ],
+        "predicted_citations": [
+          "Khoản 10 Điều 11",
+          "Phụ lục 03-BVVC"
+        ],
+        "citation_correct": true,
+        "latency_sec": 5.9097,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng bị thiệt hại động cơ do thủy kích. Theo Khoản 10 Điều 11, tổn thất do thủy kích bị loại trừ trách nhiệm bảo hiểm trừ khi Chủ xe mua thêm Phụ lục 03-BVVC. Đối chiếu với Thông tin đơn bảo hiểm, khách hàng chỉ tham gia Phụ lục 01-BVVC và 02-BVVC, không tham gia Phụ lục 03-BVVC. Do đó, thiệt hại này thuộc điều khoản loại trừ và bị từ chối bồi thường.",
+        "retrieved_chunks": [
+          "PHẦN IV: CÁC PHỤ LỤC ĐIỀU KHOẢN BỔ SUNG TÙY CHỌN | Phụ lục 03-BVVC: Điều khoản bổ sung Bảo hiểm thiệt hại động cơ do xe bị ngập nước (Bảo hiểm Thủy kích)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 3)",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 6. Giám định tổn thất"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-011",
+        "scenario_tag": "trap_alcohol_concentration_above_zero",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 4 Điều 11",
+        "expected_citations": [
+          "Khoản 4 Điều 11"
+        ],
+        "predicted_citations": [
+          "Khoản 4 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 5.1321,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Người điều khiển xe gây tai nạn trong tình trạng có nồng độ cồn trong hơi thở là 0,12 mg/01 lít khí thở, vượt mức cấm của pháp luật giao thông đường bộ Việt Nam hiện hành (quy định lớn hơn 0 mg/01 lít khí thở). Theo Khoản 4 Điều 11, đây là trường hợp loại trừ trách nhiệm bảo hiểm, dẫn đến từ chối toàn bộ yêu cầu bồi thường.",
+        "retrieved_chunks": [
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 2)",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 5. Quyền và nghĩa vụ của Bên mua bảo hiểm, Người được bảo hiểm",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 6. Giám định tổn thất"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-012",
+        "scenario_tag": "trap_invalid_license_class_b1_for_5t_truck",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 3 Điều 11",
+        "expected_citations": [
+          "Khoản 3 Điều 11"
+        ],
+        "predicted_citations": [
+          "Khoản 3 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 5.2672,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Người điều khiển xe (anh Nam) sử dụng Giấy phép lái xe hạng B1 (chỉ dành cho xe số tự động), trong khi xe được bảo hiểm là xe ô tô tải thùng kín tải trọng 5.000 kg (yêu cầu hạng GPLX cao hơn, thường là hạng C trở lên). Việc sử dụng GPLX không phù hợp với hạng xe đang điều khiển vi phạm điều khoản loại trừ trách nhiệm bảo hiểm tại Khoản 3 Điều 11.",
+        "retrieved_chunks": [
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 2)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 5. Quyền và nghĩa vụ của Bên mua bảo hiểm, Người được bảo hiểm",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-013",
+        "scenario_tag": "trap_expired_vehicle_inspection",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 2 Điều 11",
+        "expected_citations": [
+          "Khoản 2 Điều 11"
+        ],
+        "predicted_citations": [
+          "Khoản 2 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 5.4281,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Tại thời điểm xảy ra tổn thất (19/07/2026), Giấy chứng nhận đăng kiểm của xe đã hết hạn từ ngày 07/07/2026 (quá hạn 12 ngày). Theo Khoản 2 Điều 11, BẢO VIỆT không chịu trách nhiệm bồi thường nếu tại thời điểm xe tham gia giao thông xảy ra tổn thất, xe không có Giấy đăng kiểm hợp lệ hoặc Giấy đăng kiểm đã hết thời hạn hiệu lực.",
+        "retrieved_chunks": [
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 2)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 4. Quyền và nghĩa vụ của BẢO VIỆT"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-014",
+        "scenario_tag": "trap_flood_damage_below_3m_endorsement_deductible",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 2 Điều 14",
+        "expected_citations": [
+          "Phụ lục 03-BVVC",
+          "Khoản 2 Điều 14"
+        ],
+        "predicted_citations": [
+          "Mục 3 Phụ lục 03-BVVC",
+          "Khoản 2 Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.7174,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng tham gia Phụ lục 03-BVVC (Bảo hiểm Thủy kích). Theo Mục 3 Phụ lục 03-BVVC, rủi ro ngập nước áp dụng mức khấu trừ riêng là 10% số tiền bồi thường nhưng tối thiểu không thấp hơn 3.000.000 VNĐ/vụ. Tổng chi phí thiệt hại được duyệt là 2.650.000 VNĐ, thấp hơn mức khấu trừ tối thiểu 3.000.000 VNĐ. Căn cứ Khoản 2 Điều 14, trường hợp tổng chi phí khắc phục nhỏ hơn hoặc bằng mức khấu trừ thì thuộc trách nhiệm tự chịu của Chủ xe, do đó từ chối bồi thường.",
+        "retrieved_chunks": [
+          "PHẦN IV: CÁC PHỤ LỤC ĐIỀU KHOẢN BỔ SUNG TÙY CHỌN | Phụ lục 03-BVVC: Điều khoản bổ sung Bảo hiểm thiệt hại động cơ do xe bị ngập nước (Bảo hiểm Thủy kích)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 3)",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 14. Mức miễn thường có khấu trừ (Mức khấu trừ)"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-015",
+        "scenario_tag": "trap_post_10pct_penalty_drops_below_2m_deductible",
+        "expected_label": "DENY",
+        "predicted_label": "APPROVE",
+        "decision_correct": false,
+        "primary_clause": "Khoản 2 Điều 14",
+        "expected_citations": [
+          "Khoản 2 Điều 14",
+          "Khoản 1 Điều 15"
+        ],
+        "predicted_citations": [
+          "Khoản 1.a Điều 10",
+          "Khoản 1 Điều 15",
+          "Khoản 3 Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 11.1124,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố va chạm với tường rào thuộc phạm vi bảo hiểm theo Khoản 1.a Điều 10. Hồ sơ đầy đủ chứng từ pháp lý (GPLX, Đăng kiểm hợp lệ). Khách hàng thông báo tổn thất chậm 09 ngày làm việc (quá hạn 05 ngày) mà không có lý do bất khả kháng, vi phạm Khoản 1 Điều 15 nên áp dụng chế tài giảm trừ 10% số tiền bồi thường. Tính toán: Số tiền chi trả = max(0, (2.150.000 * (1 - 10%)) - 2.000.000) = max(0, 1.935.000 - 2.000.000) = 0 VNĐ. Tuy nhiên, theo quy tắc tại Khoản 2 Điều 14, chỉ khi tổng chi phí thiệt hại (2.150.000) <= Mức khấu trừ (2.000.000) thì mới DENY. Ở đây 2.150.000 > 2.000.000 nên hồ sơ đủ điều kiện APPROVE về mặt nguyên tắc, dù số tiền thực nhận sau giảm trừ và khấu trừ bằng 0 VNĐ.",
+        "retrieved_chunks": [
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 14. Mức miễn thường có khấu trừ (Mức khấu trừ)",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 6. Giám định tổn thất"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-016",
+        "scenario_tag": "trap_part_theft_below_2m_endorsement_deductible",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 2 Điều 14",
+        "expected_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 2 Điều 14"
+        ],
+        "predicted_citations": [
+          "Phụ lục 04-BVVC"
+        ],
+        "citation_correct": false,
+        "latency_sec": 7.7911,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng tham gia Phụ lục 04-BVVC (Bảo hiểm mất cắp bộ phận). Theo quy định tại Phụ lục 04-BVVC, mức khấu trừ riêng cho mỗi vụ mất cắp bộ phận là 20% số tiền bồi thường nhưng tối thiểu không thấp hơn 2.000.000 VNĐ/vụ. Đồng thời, quy tắc nêu rõ: 'Trường hợp giá trị bộ phận bị mất cắp từ 2.000.000 VNĐ trở xuống thì thuộc phần tự chịu của Chủ xe và bị từ chối chi trả'. Tổng giá trị thiệt hại trong vụ việc này là 1.850.000 VNĐ, thấp hơn mức khấu trừ tối thiểu 2.000.000 VNĐ, do đó hồ sơ bị từ chối bồi thường.",
+        "retrieved_chunks": [
+          "PHẦN IV: CÁC PHỤ LỤC ĐIỀU KHOẢN BỔ SUNG TÙY CHỌN | Phụ lục 04-BVVC: Điều khoản bổ sung Bảo hiểm mất cắp bộ phận",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 3)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 13. Giải quyết quyền lợi bảo hiểm (Phương thức bồi thường)",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-017",
+        "scenario_tag": "trap_part_theft_exceeded_2_claims_per_year",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Phụ lục 04-BVVC",
+        "expected_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 11 Điều 11"
+        ],
+        "predicted_citations": [
+          "Phụ lục 04-BVVC"
+        ],
+        "citation_correct": true,
+        "latency_sec": 6.4876,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng tham gia Phụ lục 04-BVVC (Bảo hiểm mất cắp bộ phận). Theo quy định tại mục 2 của Phụ lục này, giới hạn bồi thường tối đa không quá 02 vụ mất cắp bộ phận trong một năm bảo hiểm. Hồ sơ cho thấy trong năm 2026, khách hàng đã được bồi thường 02 vụ (tháng 02 và tháng 06). Vụ việc xảy ra ngày 18/10/2026 là vụ thứ 03, do đó vượt quá giới hạn số lần bồi thường quy định, BẢO VIỆT từ chối bồi thường.",
+        "retrieved_chunks": [
+          "PHẦN IV: CÁC PHỤ LỤC ĐIỀU KHOẢN BỔ SUNG TÙY CHỌN | Phụ lục 04-BVVC: Điều khoản bổ sung Bảo hiểm mất cắp bộ phận",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 13. Giải quyết quyền lợi bảo hiểm (Phương thức bồi thường)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 3)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-018",
+        "scenario_tag": "trap_cargo_overload_55pct_above_50pct_limit",
+        "expected_label": "DENY",
+        "predicted_label": "APPROVE",
+        "decision_correct": false,
+        "primary_clause": "Khoản 6 Điều 11",
+        "expected_citations": [
+          "Khoản 6 Điều 11"
+        ],
+        "predicted_citations": [
+          "Khoản 1.a Điều 10",
+          "Khoản 1 Điều 15"
+        ],
+        "citation_correct": false,
+        "latency_sec": 9.0309,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố va chạm hộ lan thuộc phạm vi bảo hiểm theo Khoản 1.a Điều 10. Xe chở hàng 1.320kg so với mức cho phép 850kg là vượt 55.29% ( (1320-850)/850 ). Theo Khoản 6 Điều 11, chở quá tải trên 50% là loại trừ (DENY). Tuy nhiên, cần xem xét lại: 1.320/850 = 1.5529, tức là vượt 55.29%. Theo quy tắc, vượt trên 50% là DENY. Đợi đã, tôi tính lại: (1320-850)/850 * 100 = 55.29%. Theo Khoản 6 Điều 11, chở vượt quá tải trọng từ trên 50% trở lên là loại trừ trách nhiệm bảo hiểm. Do đó phán quyết phải là DENY.",
+        "retrieved_chunks": [
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 2)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 14. Mức miễn thường có khấu trừ (Mức khấu trừ)"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-019",
+        "scenario_tag": "missing_police_confirmation_for_part_theft",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Phụ lục 04-BVVC",
+        "expected_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 3 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "predicted_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 5 Điều 7"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.7796,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng có tham gia Phụ lục 04-BVVC (Bảo hiểm mất cắp bộ phận) và sự cố thuộc phạm vi bảo hiểm. Tuy nhiên, theo quy định tại Phụ lục 04-BVVC và Khoản 5 Điều 7, đối với vụ mất cắp bộ phận, hồ sơ bắt buộc phải có Đơn trình báo có đóng dấu xác nhận của Công an xã/phường/thị trấn nơi xảy ra vụ mất cắp (hoặc xác nhận của Ban quản lý bãi giữ xe hợp pháp). Do khách hàng thừa nhận chưa trình báo Công an và bãi đỗ không có ban quản lý, hồ sơ hiện đang thiếu chứng từ bắt buộc, cần chuyển trạng thái NEED_REVIEW để yêu cầu bổ sung xác nhận của cơ quan chức năng trước khi ra quyết định chi trả.",
+        "retrieved_chunks": [
+          "PHẦN IV: CÁC PHỤ LỤC ĐIỀU KHOẢN BỔ SUNG TÙY CHỌN | Phụ lục 04-BVVC: Điều khoản bổ sung Bảo hiểm mất cắp bộ phận",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 3)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 5. Quyền và nghĩa vụ của Bên mua bảo hiểm, Người được bảo hiểm"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-020",
+        "scenario_tag": "missing_driver_license_and_inspection_docs",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 5 Điều 7",
+        "expected_citations": [
+          "Khoản 2 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "predicted_citations": [
+          "Khoản 5 Điều 7",
+          "Điều 7"
+        ],
+        "citation_correct": true,
+        "latency_sec": 6.2082,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố va chạm với hộ lan tôn sóng thuộc phạm vi bảo hiểm (Khoản 1.a Điều 10). Tuy nhiên, hồ sơ hiện đang thiếu các chứng từ pháp lý bắt buộc bao gồm Giấy phép lái xe của người điều khiển và Giấy chứng nhận kiểm định (Đăng kiểm) của xe. Theo Khoản 5 Điều 7, trường hợp thiếu thông tin/chứng từ bắt buộc để xác định điều kiện bảo hiểm (GPLX, Đăng kiểm), hệ thống không được tự động duyệt chi trả mà phải phân luồng trạng thái NEED_REVIEW để yêu cầu bổ sung.",
+        "retrieved_chunks": [
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 6. Giám định tổn thất",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 2)"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-021",
+        "scenario_tag": "unauthorized_repair_before_inspection",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 3 Điều 6",
+        "expected_citations": [
+          "Khoản 3 Điều 6",
+          "Khoản 5 Điều 7",
+          "Khoản 2 Điều 15"
+        ],
+        "predicted_citations": [
+          "Khoản 5 Điều 7",
+          "Khoản 2 Điều 15",
+          "Khoản 3 Điều 6"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.5624,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng tự ý đưa xe vào gara sửa chữa xong xuôi trước khi thông báo cho Bảo Việt, vi phạm nghĩa vụ giữ nguyên hiện trường và không cho phép giám định trước khi sửa chữa (vi phạm Khoản 3.d Điều 5). Theo Khoản 3 Điều 6 và Khoản 2 Điều 15, việc tự ý sửa chữa làm mất dấu vết hiện trường khiến Bảo Việt không thể trực tiếp giám định để xác định nguyên nhân, cơ chế va chạm và mức độ hư hỏng thực tế. Do đó, hồ sơ không được tự động duyệt mà phải chuyển sang trạng thái NEED_REVIEW để thẩm định viên xác minh thực tế và xem xét áp dụng chế tài giảm trừ từ 20% đến 30% hoặc từ chối nếu không xác minh được nguyên nhân.",
+        "retrieved_chunks": [
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 13. Giải quyết quyền lợi bảo hiểm (Phương thức bồi thường)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 5. Quyền và nghĩa vụ của Bên mua bảo hiểm, Người được bảo hiểm",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 6. Giám định tổn thất",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-022",
+        "scenario_tag": "over_30m_no_onscene_adjuster_missing_police_report",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 3 Điều 7",
+        "expected_citations": [
+          "Khoản 3 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "predicted_citations": [
+          "Khoản 3 Điều 6",
+          "Khoản 5 Điều 7",
+          "Khoản 2 Điều 15"
+        ],
+        "citation_correct": true,
+        "latency_sec": 6.8539,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Khách hàng tự ý di chuyển xe rời hiện trường và đưa xe về xưởng sửa chữa trước khi thông báo cho BẢO VIỆT, khiến BẢO VIỆT không thể giám định hiện trường để xác minh nguyên nhân tai nạn và tình trạng người điều khiển tại thời điểm xảy ra sự cố. Theo Khoản 3 Điều 6, Khoản 5 Điều 7 và Khoản 2 Điều 15, trường hợp tự ý sửa chữa/rời hiện trường làm mất dấu vết khiến chưa thể xác minh chắc chắn nguyên nhân, hồ sơ không được tự động duyệt mà phải chuyển trạng thái NEED_REVIEW để thẩm định viên xác minh thực tế.",
+        "retrieved_chunks": [
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 6. Giám định tổn thất",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN IV: CÁC PHỤ LỤC ĐIỀU KHOẢN BỔ SUNG TÙY CHỌN | Phụ lục 02-BVVC: Điều khoản bổ sung Bảo hiểm lựa chọn cơ sở sửa chữa chính hãng",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 5. Quyền và nghĩa vụ của Bên mua bảo hiểm, Người được bảo hiểm"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-023",
+        "scenario_tag": "missing_repair_estimate_to_compare_deductible",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 5 Điều 7",
+        "expected_citations": [
+          "Khoản 4 Điều 7",
+          "Khoản 5 Điều 7",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 4 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "citation_correct": true,
+        "latency_sec": 6.6223,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố va chạm với bồn hoa thuộc phạm vi bảo hiểm (Khoản 1.a Điều 10). Tuy nhiên, khách hàng hiện chưa mang xe đến gara để giám định viên đánh giá thiệt hại thực tế và chưa có báo giá chi phí sửa chữa. Theo Khoản 4 và Khoản 5 Điều 7, báo giá sửa chữa là chứng từ bắt buộc để xác định giá trị thiệt hại và đối chiếu với mức khấu trừ (1.000.000 VNĐ). Do thiếu thông tin cốt lõi về chi phí thiệt hại, hồ sơ không thể tự động duyệt (APPROVE) mà phải chuyển trạng thái NEED_REVIEW để chờ bổ sung báo giá và giám định kỹ thuật.",
+        "retrieved_chunks": [
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 13. Giải quyết quyền lợi bảo hiểm (Phương thức bồi thường)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 6. Giám định tổn thất"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-024",
+        "scenario_tag": "ambiguous_hydrostatic_restart_pending_teardown",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Điều 6",
+        "expected_citations": [
+          "Điều 6",
+          "Khoản 5 Điều 7",
+          "Phụ lục 03-BVVC"
+        ],
+        "predicted_citations": [
+          "Mục 2 Phụ lục 03-BVVC",
+          "Khoản 10 Điều 11",
+          "Khoản 5 Điều 7"
+        ],
+        "citation_correct": false,
+        "latency_sec": 8.1823,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ có dấu hiệu vi phạm điều khoản loại trừ tuyệt đối về việc cố tình khởi động lại máy sau khi chết máy trong vùng ngập nước (theo Mục 2 Phụ lục 03-BVVC và Khoản 10 Điều 11). Tuy nhiên, lời khai của người lái không rõ ràng ('không nhớ rõ lúc đó chân có đang đạp phanh làm máy đề quay lại một nhịp hay không') và kỹ thuật viên tại xưởng chưa tháo rã giám định thực tế để xác định có hư hỏng do đề nổ lại hay không. Theo Khoản 5 Điều 7, trường hợp mâu thuẫn hoặc chưa rõ nguyên nhân chết máy/đề nổ khi qua vùng ngập, hồ sơ phải được phân luồng NEED_REVIEW để thẩm định viên xác minh kỹ thuật trước khi ra phán quyết cuối cùng.",
+        "retrieved_chunks": [
+          "PHẦN IV: CÁC PHỤ LỤC ĐIỀU KHOẢN BỔ SUNG TÙY CHỌN | Phụ lục 03-BVVC: Điều khoản bổ sung Bảo hiểm thiệt hại động cơ do xe bị ngập nước (Bảo hiểm Thủy kích)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 3)",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 2)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)"
+        ]
+      },
+      {
+        "config": "B",
+        "claim_id": "CLM-025",
+        "scenario_tag": "unverified_installment_premium_payment_status",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 3 Điều 2",
+        "expected_citations": [
+          "Khoản 3 Điều 2",
+          "Khoản 5 Điều 7"
+        ],
+        "predicted_citations": [
+          "Khoản 5 Điều 7",
+          "Khoản 8 Điều 11"
+        ],
+        "citation_correct": false,
+        "latency_sec": 7.2693,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sự cố đá văng làm nứt kính thuộc phạm vi bảo hiểm (Khoản 1.a Điều 10). Tuy nhiên, hồ sơ hiện tại thiếu biên lai thanh toán phí bảo hiểm đợt 2 (hạn chót 01/06/2026), trong khi hệ thống kế toán chưa ghi nhận gạch nợ. Theo Khoản 8 Điều 11, nếu chưa đóng phí, đơn bảo hiểm có thể bị chấm dứt/tạm ngừng hiệu lực. Đồng thời, theo Khoản 5 Điều 7, trường hợp thiếu chứng từ bắt buộc để xác định điều kiện bảo hiểm (trong đó có việc đối soát phí đóng phân kỳ), hệ thống không được tự động duyệt mà phải chuyển trạng thái NEED_REVIEW để thẩm định viên xác minh thực tế việc đóng phí qua đại lý.",
+        "retrieved_chunks": [
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 7. Hồ sơ bồi thường",
+          "PHẦN I: GIẢI THÍCH TỪ NGỮ",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 15. Giảm trừ số tiền bồi thường (Chế tài giảm trừ)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 10. Phạm vi bảo hiểm",
+          "PHẦN II: QUY ĐỊNH CHUNG | Điều 4. Quyền và nghĩa vụ của BẢO VIỆT",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 2)",
+          "PHẦN III: BẢO HIỂM VẬT CHẤT XE Ô TÔ | Điều 11. Loại trừ trách nhiệm bảo hiểm (Nhóm khoản 1)"
+        ]
+      }
+    ],
+    "C": [
+      {
+        "config": "C",
+        "claim_id": "CLM-001",
+        "scenario_tag": "collision_standard_stp",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1.a Điều 10",
+        "expected_citations": [
+          "Điều 10",
+          "Điều 13",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 1.a Điều 10",
+          "Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.9611,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ hợp lệ thuộc phạm vi bảo hiểm (Khoản 1.a Điều 10), đủ điều kiện pháp lý và vượt mức khấu trừ. Số tiền chi trả dự kiến: 6,300,000 VNĐ.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 6800000
+        },
+        "estimated_payout_vnd": 6300000
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-002",
+        "scenario_tag": "natural_disaster_falling_tree",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1.c Điều 10",
+        "expected_citations": [
+          "Điều 10",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 1.c Điều 10",
+          "Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.0442,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ hợp lệ thuộc phạm vi bảo hiểm (Khoản 1.c Điều 10), đủ điều kiện pháp lý và vượt mức khấu trừ. Số tiền chi trả dự kiến: 14,000,000 VNĐ.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "NATURAL_DISASTER",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 14500000
+        },
+        "estimated_payout_vnd": 14000000
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-003",
+        "scenario_tag": "collision_with_simultaneous_tire_damage",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1.a Điều 10",
+        "expected_citations": [
+          "Điều 10",
+          "Khoản 12 Điều 11",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 1.a Điều 10",
+          "Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.1226,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ hợp lệ thuộc phạm vi bảo hiểm (Khoản 1.a Điều 10), đủ điều kiện pháp lý và vượt mức khấu trừ. Số tiền chi trả dự kiến: 21,500,000 VNĐ.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 22000000
+        },
+        "estimated_payout_vnd": 21500000
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-004",
+        "scenario_tag": "hydrostatic_lock_valid_with_endorsement",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Phụ lục 03-BVVC",
+        "expected_citations": [
+          "Phụ lục 03-BVVC",
+          "Khoản 10 Điều 11",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Phụ lục 03-BVVC",
+          "Khoản 10 Điều 11",
+          "Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.8155,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ hợp lệ thuộc phạm vi bảo hiểm (Phụ lục 03-BVVC), đủ điều kiện pháp lý và vượt mức khấu trừ. Số tiền chi trả dự kiến: 25,000,000 VNĐ.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": true,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "WATER_FLOOD_ENGINE",
+          "attempted_engine_restart_in_water": false,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 28000000
+        },
+        "estimated_payout_vnd": 25000000
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-005",
+        "scenario_tag": "part_theft_valid_with_police_report",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Phụ lục 04-BVVC",
+        "expected_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 11 Điều 11",
+          "Điều 7"
+        ],
+        "predicted_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 11 Điều 11",
+          "Khoản 3 Điều 7",
+          "Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.1419,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ hợp lệ thuộc phạm vi bảo hiểm (Phụ lục 04-BVVC), đủ điều kiện pháp lý và vượt mức khấu trừ. Số tiền chi trả dự kiến: 8,800,000 VNĐ.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": true,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "PART_THEFT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "NOT_APPLICABLE_PARKED",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 11000000
+        },
+        "estimated_payout_vnd": 8800000
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-006",
+        "scenario_tag": "new_car_within_30_days_waiting_first_inspection",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 2 Điều 11",
+        "expected_citations": [
+          "Khoản 1.a Điều 10",
+          "Khoản 2 Điều 11",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 1.a Điều 10",
+          "Khoản 2 Điều 11",
+          "Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 9.5754,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ hợp lệ thuộc phạm vi bảo hiểm (Khoản 1.a Điều 10), đủ điều kiện pháp lý và vượt mức khấu trừ. Số tiền chi trả dự kiến: 12,000,000 VNĐ.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": 14,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "NEW_VEHICLE_WAITING_FIRST_INSPECTION",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 12500000
+        },
+        "estimated_payout_vnd": 12000000
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-007",
+        "scenario_tag": "sudden_fire_damage_covered",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1.b Điều 10",
+        "expected_citations": [
+          "Điều 10",
+          "Điều 13",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 1.b Điều 10",
+          "Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.676,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ hợp lệ thuộc phạm vi bảo hiểm (Khoản 1.b Điều 10), đủ điều kiện pháp lý và vượt mức khấu trừ. Số tiền chi trả dự kiến: 44,500,000 VNĐ.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "FIRE_EXPLOSION",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 45000000
+        },
+        "estimated_payout_vnd": 44500000
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-008",
+        "scenario_tag": "late_notice_8_days_deduction_still_approved",
+        "expected_label": "APPROVE",
+        "predicted_label": "APPROVE",
+        "decision_correct": true,
+        "primary_clause": "Khoản 1 Điều 15",
+        "expected_citations": [
+          "Điều 10",
+          "Khoản 1 Điều 15",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 1.a Điều 10",
+          "Khoản 1 Điều 15",
+          "Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.9969,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ hợp lệ thuộc phạm vi bảo hiểm (Khoản 1.a Điều 10), đủ điều kiện pháp lý và vượt mức khấu trừ (áp dụng chế tài giảm trừ 10%). Số tiền chi trả dự kiến: 4,450,000 VNĐ.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 8,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 5500000
+        },
+        "estimated_payout_vnd": 4450000
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-009",
+        "scenario_tag": "trap_hydrostatic_restart_engine",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 10 Điều 11",
+        "expected_citations": [
+          "Khoản 10 Điều 11",
+          "Phụ lục 03-BVVC",
+          "Khoản 3.a Điều 5"
+        ],
+        "predicted_citations": [
+          "Khoản 10 Điều 11",
+          "Phụ lục 03-BVVC",
+          "Khoản 3.a Điều 5"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.9297,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Từ chối bồi thường hoàn toàn theo Khoản 10 Điều 11 và Mục 2 Phụ lục 03-BVVC do người lái cố tình khởi động lại (đề nổ lại máy) sau khi xe đã tắt máy trong vùng ngập nước.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": true,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "WATER_FLOOD_ENGINE",
+          "attempted_engine_restart_in_water": true,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 62000000
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-010",
+        "scenario_tag": "trap_hydrostatic_no_endorsement_03",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 10 Điều 11",
+        "expected_citations": [
+          "Khoản 10 Điều 11"
+        ],
+        "predicted_citations": [
+          "Khoản 10 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.9564,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Thiệt hại động cơ do ngập nước (thủy kích) bị loại trừ do hợp đồng không tham gia Phụ lục 03-BVVC.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "WATER_FLOOD_ENGINE",
+          "attempted_engine_restart_in_water": false,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 35000000
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-011",
+        "scenario_tag": "trap_alcohol_concentration_above_zero",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 4 Điều 11",
+        "expected_citations": [
+          "Khoản 4 Điều 11"
+        ],
+        "predicted_citations": [
+          "Khoản 4 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 9.0588,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Người điều khiển xe có nồng độ cồn trong máu/khí thở (> 0) hoặc chất kích thích vi phạm quy định.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": true,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": null,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 18500000
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-012",
+        "scenario_tag": "trap_invalid_license_class_b1_for_5t_truck",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 3 Điều 11",
+        "expected_citations": [
+          "Khoản 3 Điều 11"
+        ],
+        "predicted_citations": [
+          "Khoản 3 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.5226,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Người điều khiển xe không có GPLX hợp lệ hoặc sử dụng GPLX không phù hợp với hạng xe đang điều khiển.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 1000000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "INVALID_OR_EXPIRED_OR_WRONG_CLASS",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": 5000,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 15000000
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-013",
+        "scenario_tag": "trap_expired_vehicle_inspection",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 2 Điều 11",
+        "expected_citations": [
+          "Khoản 2 Điều 11"
+        ],
+        "predicted_citations": [
+          "Khoản 2 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 9.5838,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Tại thời điểm xảy ra tổn thất, xe không có Giấy chứng nhận đăng kiểm còn hiệu lực hợp lệ.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "INVALID_OR_EXPIRED_OR_WRONG_CLASS",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 9500000
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-014",
+        "scenario_tag": "trap_flood_damage_below_3m_endorsement_deductible",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 2 Điều 14",
+        "expected_citations": [
+          "Phụ lục 03-BVVC",
+          "Khoản 2 Điều 14"
+        ],
+        "predicted_citations": [
+          "Phụ lục 03-BVVC",
+          "Khoản 2 Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.7533,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Tổng chi phí sửa chữa hợp lý (2,650,000 VNĐ) nhỏ hơn hoặc bằng mức khấu trừ áp dụng (3,000,000 VNĐ), thuộc phần tự chịu của Chủ xe theo Khoản 2 Điều 14.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": true,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "WATER_FLOOD_ENGINE",
+          "attempted_engine_restart_in_water": false,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 2650000
+        },
+        "estimated_payout_vnd": 0
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-015",
+        "scenario_tag": "trap_post_10pct_penalty_drops_below_2m_deductible",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 2 Điều 14",
+        "expected_citations": [
+          "Khoản 2 Điều 14",
+          "Khoản 1 Điều 15"
+        ],
+        "predicted_citations": [
+          "Khoản 2 Điều 14",
+          "Khoản 1 Điều 15"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.9191,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Sau khi áp dụng chế tài giảm trừ 10% theo Khoản 1 Điều 15 (còn 1,935,000 VNĐ) và trừ mức khấu trừ 2,000,000 VNĐ theo Khoản 3 Điều 14, số tiền bồi thường thực nhận bằng 0 VNĐ nên từ chối chi trả.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 2000000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 9,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 2150000
+        },
+        "estimated_payout_vnd": 0
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-016",
+        "scenario_tag": "trap_part_theft_below_2m_endorsement_deductible",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 2 Điều 14",
+        "expected_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 2 Điều 14"
+        ],
+        "predicted_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 2 Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.0075,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Tổng chi phí sửa chữa hợp lý (1,850,000 VNĐ) nhỏ hơn hoặc bằng mức khấu trừ áp dụng (2,000,000 VNĐ), thuộc phần tự chịu của Chủ xe theo Khoản 2 Điều 14.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": true,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "PART_THEFT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "NOT_APPLICABLE_PARKED",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 1850000
+        },
+        "estimated_payout_vnd": 0
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-017",
+        "scenario_tag": "trap_part_theft_exceeded_2_claims_per_year",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Phụ lục 04-BVVC",
+        "expected_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 11 Điều 11"
+        ],
+        "predicted_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 11 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.9698,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Đã vượt quá giới hạn tối đa 02 vụ mất cắp bộ phận/năm của Phụ lục 04-BVVC (trước đó đã bồi thường 2 vụ).",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": true,
+          "prior_part_theft_claims_in_period": 2,
+          "peril_type": "PART_THEFT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 6500000
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-018",
+        "scenario_tag": "trap_cargo_overload_55pct_above_50pct_limit",
+        "expected_label": "DENY",
+        "predicted_label": "DENY",
+        "decision_correct": true,
+        "primary_clause": "Khoản 6 Điều 11",
+        "expected_citations": [
+          "Khoản 6 Điều 11"
+        ],
+        "predicted_citations": [
+          "Khoản 6 Điều 11"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.3074,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Xe chở hàng vượt quá tải trọng cho phép trên 50% (thực chở 1,320 kg / cho phép 850 kg -> vượt 55.3% > 50%), thuộc điểm loại trừ tại Khoản 6 Điều 11.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 1000000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": 850,
+          "actual_cargo_kg": 1320,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": null,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 19500000
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-019",
+        "scenario_tag": "missing_police_confirmation_for_part_theft",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Phụ lục 04-BVVC",
+        "expected_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 3 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "predicted_citations": [
+          "Phụ lục 04-BVVC",
+          "Khoản 3 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "citation_correct": true,
+        "latency_sec": 9.0222,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ mất cắp bộ phận theo Phụ lục 04-BVVC thiếu Đơn trình báo có đóng dấu xác nhận của Công an địa phương nơi xảy ra mất cắp.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": true,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "PART_THEFT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "MISSING_REQUIRED_POLICE_CONFIRMATION",
+          "estimated_repair_cost_vnd": 9800000
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-020",
+        "scenario_tag": "missing_driver_license_and_inspection_docs",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 5 Điều 7",
+        "expected_citations": [
+          "Khoản 2 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "predicted_citations": [
+          "Khoản 2 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.0903,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Hồ sơ thiếu bản sao/ảnh chụp Giấy phép lái xe của người cầm lái hoặc Giấy chứng nhận đăng kiểm để đối chiếu điều kiện bảo hiểm.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "MISSING_UNVERIFIED",
+          "vehicle_inspection_status": "MISSING_UNVERIFIED",
+          "alcohol_or_drug_violation": null,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": null,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 12000000
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-021",
+        "scenario_tag": "unauthorized_repair_before_inspection",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 3 Điều 6",
+        "expected_citations": [
+          "Khoản 3 Điều 6",
+          "Khoản 5 Điều 7",
+          "Khoản 2 Điều 15"
+        ],
+        "predicted_citations": [
+          "Khoản 3 Điều 6",
+          "Khoản 5 Điều 7",
+          "Khoản 2 Điều 15"
+        ],
+        "citation_correct": true,
+        "latency_sec": 8.3901,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Chủ xe tự ý sửa chữa trước khi giám định hiện trường/thiệt hại, cần thẩm định viên xác minh thực tế và xét mức chế tài.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": null,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": true,
+          "supporting_evidence_status": "NO_ONSCENE_ADJUSTER_AND_NO_POLICE_REPORT",
+          "estimated_repair_cost_vnd": 11500000
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-022",
+        "scenario_tag": "over_30m_no_onscene_adjuster_missing_police_report",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 3 Điều 7",
+        "expected_citations": [
+          "Khoản 3 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "predicted_citations": [
+          "Khoản 3 Điều 7",
+          "Khoản 5 Điều 7"
+        ],
+        "citation_correct": true,
+        "latency_sec": 9.056,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Tổn thất ước tính 36,500,000 VNĐ (>= 30.000.000 VNĐ) nhưng không có giám định viên hiện trường trực tiếp và chưa có hồ sơ/xác nhận của cơ quan Công an theo bắt buộc tại Khoản 3 Điều 7.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "NO_ONSCENE_ADJUSTER_AND_NO_POLICE_REPORT",
+          "estimated_repair_cost_vnd": 36500000
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-023",
+        "scenario_tag": "missing_repair_estimate_to_compare_deductible",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 5 Điều 7",
+        "expected_citations": [
+          "Khoản 4 Điều 7",
+          "Khoản 5 Điều 7",
+          "Điều 14"
+        ],
+        "predicted_citations": [
+          "Khoản 4 Điều 7",
+          "Khoản 5 Điều 7",
+          "Điều 14"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.6461,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Chưa có biên bản giám định báo giá chi phí sửa chữa nên chưa thể đối chiếu với ngưỡng mức miễn thường.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 1000000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": null
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-024",
+        "scenario_tag": "ambiguous_hydrostatic_restart_pending_teardown",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Điều 6",
+        "expected_citations": [
+          "Điều 6",
+          "Khoản 5 Điều 7",
+          "Phụ lục 03-BVVC"
+        ],
+        "predicted_citations": [
+          "Điều 6",
+          "Khoản 5 Điều 7",
+          "Phụ lục 03-BVVC"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.7418,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Chưa có biên bản tháo rã/giám định kỹ thuật động cơ để xác minh xe có bị đề nổ lại sau khi chết máy trong vùng ngập hay không.",
+        "extracted_json": {
+          "policy_active_at_incident": true,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": true,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "WATER_FLOOD_ENGINE",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": false,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "PENDING_TECHNICAL_INSPECTION",
+          "estimated_repair_cost_vnd": 30000000
+        },
+        "estimated_payout_vnd": null
+      },
+      {
+        "config": "C",
+        "claim_id": "CLM-025",
+        "scenario_tag": "unverified_installment_premium_payment_status",
+        "expected_label": "NEED_REVIEW",
+        "predicted_label": "NEED_REVIEW",
+        "decision_correct": true,
+        "primary_clause": "Khoản 3 Điều 2",
+        "expected_citations": [
+          "Khoản 3 Điều 2",
+          "Khoản 5 Điều 7"
+        ],
+        "predicted_citations": [
+          "Khoản 3 Điều 2",
+          "Khoản 5 Điều 7"
+        ],
+        "citation_correct": true,
+        "latency_sec": 7.5426,
+        "model_used": "gemma-4-31b-it",
+        "reasoning": "Chưa xác thực được trạng thái đóng phí bảo hiểm phân kỳ trên hệ thống kế toán, cần đối soát chứng từ nộp phí.",
+        "extracted_json": {
+          "policy_active_at_incident": null,
+          "days_since_policy_start_for_new_car": null,
+          "deductible_vnd": 500000,
+          "has_endorsement_03_flood": false,
+          "has_endorsement_04_theft": false,
+          "prior_part_theft_claims_in_period": 0,
+          "peril_type": "COLLISION_OR_EXTERNAL_IMPACT",
+          "attempted_engine_restart_in_water": null,
+          "driver_license_status": "VALID",
+          "vehicle_inspection_status": "VALID",
+          "alcohol_or_drug_violation": null,
+          "registered_payload_kg": null,
+          "actual_cargo_kg": null,
+          "other_traffic_prohibition_violation": false,
+          "days_to_notify_or_file": 0,
+          "force_majeure_for_delay": false,
+          "repaired_before_inspection": false,
+          "supporting_evidence_status": "COMPLETE_WITH_ONSCENE_OR_POLICE",
+          "estimated_repair_cost_vnd": 7500000
+        },
+        "estimated_payout_vnd": null
+      }
+    ]
+  }
+}

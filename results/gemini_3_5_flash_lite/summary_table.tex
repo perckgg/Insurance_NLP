@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption{Kết quả thực nghiệm định lượng so sánh 3 cấu hình NLP trên tập kiểm thử 25 hồ sơ bồi thường xe ô tô (\texttt{gemini-3.5-flash-lite}, \texttt{temperature = 0.0})}
+\label{tab:experiment_results}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Cấu hình hệ thống} & \textbf{Decision Acc} & \textbf{Macro-F1} & \textbf{FAR} $\downarrow$ & \textbf{Citation Acc} & \textbf{Latency} \\
+\midrule
+Cấu hình A: Naive RAG (500-char + Dense) & 88,0\% (22/25) & 0,888 & 30,0\% (3/10) & 12,0\% (3/25) & \textbf{1,17s} \\
+Cấu hình B: Structure-Aware Hybrid RAG & 92,0\% (23/25) & 0,926 & 20,0\% (2/10) & 92,0\% (23/25) & 1,37s \\
+\textbf{Cấu hình C: LLM Extraction + Rule Engine} & \textbf{100,0\% (25/25)} & \textbf{1,000} & \textbf{0,0\% (0/10)} & \textbf{100,0\% (25/25)} & 1,29s \\
+\bottomrule
+\end{tabular}
+\end{table}

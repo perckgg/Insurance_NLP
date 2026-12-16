@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering
+\caption{Kết quả thực nghiệm so sánh 3 cấu hình NLP trên 25 hồ sơ bồi thường xe ô tô}
+\label{tab:experiment_results}
+\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Cấu hình hệ thống} & \textbf{Acc (\%)} & \textbf{Macro-F1} & \textbf{FAR (\%)} $\downarrow$ & \textbf{Citation (\%)} & \textbf{Latency (s)} \\
+\midrule
+Cấu hình A: Naive RAG (Baseline) & 84.0 & 0.842 & 30.0 & 16.0 & 5.99 \\
+Cấu hình B: Structure-Aware Hybrid RAG & 92.0 & 0.926 & 20.0 & 80.0 & 7.22 \\
+Cấu hình C: LLM Extraction + Rule Engine & \textbf{100.0} & \textbf{1.000} & \textbf{0.0} & \textbf{100.0} & 8.35 \\
+\bottomrule
+\end{tabular}
+\end{table}

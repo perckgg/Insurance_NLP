@@ -1,0 +1,496 @@
+\documentclass[11pt,a4paper]{article}
+
+% ==================== PACKAGES ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[top=2.2cm,bottom=1.95cm,left=2.0cm,right=2.0cm,headheight=28pt,headsep=10pt,footskip=22pt]{geometry}
+\usepackage{times}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{lastpage}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!65!black,citecolor=blue!65!black,urlcolor=blue!65!black]{hyperref}
+
+% ==================== LAYOUT TUNING ====================
+\setstretch{1.10}
+\setlength{\parskip}{4pt}
+\setlist[itemize]{topsep=2pt,itemsep=2pt,leftmargin=1.4em}
+\setlist[enumerate]{topsep=2pt,itemsep=2.5pt,leftmargin=1.5em}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\addto\captionsvietnamese{\renewcommand{\refname}{Tài liệu tham khảo}}
+
+% ==================== HEADER / FOOTER ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \begin{tabular}{@{}r@{\hspace{2.2mm}}l@{}}
+    \raisebox{-0.32\height}{\includegraphics[width=7.6mm,height=7.6mm]{figures/hcmut.png}} &
+    \begin{tabular}{@{}l@{}}
+      \textbf{\scriptsize Trường Đại học Bách Khoa -- ĐHQG TP.HCM}\\
+      {\scriptsize Khoa Khoa học và Kỹ thuật Máy tính}
+    \end{tabular}
+  \end{tabular}%
+}
+\fancyhead[R]{%
+  \begin{tabular}{@{}r@{}}
+    \textbf{\scriptsize Cách tiếp cận hiện đại trong xử lý ngôn ngữ tự nhiên}\\
+    {\scriptsize GVHD: TS.\ Nguyễn Đức Dũng \,$|$\, HVTH: Nguyễn Văn Hoàng Khang}
+  \end{tabular}%
+}
+\fancyfoot[L]{\scriptsize Báo cáo Khảo sát: Ứng dụng Xử lý Ngôn ngữ Tự nhiên trong Ngành Bảo hiểm}
+\fancyfoot[R]{\scriptsize Trang \thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{title}
+\newpage
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!45!black,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=5.5pt,bottom=5.5pt]
+\noindent\small\textbf{Tóm tắt nội dung.} Ngành bảo hiểm vận hành dựa trên khối lượng khổng lồ văn bản phi cấu trúc và bán cấu trúc như quy tắc sản phẩm, phụ lục sửa đổi bổ sung, bản tường trình sự cố tự do, biên bản giám định và hóa đơn sửa chữa. Báo cáo này trình bày toàn diện quá trình tìm hiểu, lựa chọn, phân tích sâu và kiểm chứng thực nghiệm bài toán \textit{Tự động hóa xử lý bồi thường và trích xuất điều khoản hợp đồng bảo hiểm} theo cấu trúc 6 phần: (1) phát biểu hình thức bài toán và các ràng buộc nghiệp vụ; (2) tổng quan các cách tiếp cận qua ba thế hệ kỹ thuật NLP; (3) phân tích, chọn lựa hướng tiếp cận \textbf{RAG kết hợp kiến trúc lai Neuro-Symbolic (LLM Extraction + Deterministic Rule Engine)} phù hợp với năng lực kỹ sư phần mềm bảo hiểm và điều kiện phần cứng không GPU của học viên; (4) phân tích chi tiết mô hình toán học của bài báo nền tảng Lewis và cộng sự (NeurIPS 2020) cùng thiết kế JSON Schema và thuật toán Deterministic Rule Engine 3 pha; (5) thực nghiệm kiểm chứng tính trung thực các luận điểm của bài báo gốc trên văn bản \textit{Quy tắc Bảo hiểm tự nguyện xe ô tô} tiếng Việt và 25 hồ sơ kiểm thử qua 150 lượt chạy trên hai họ mô hình (\texttt{gemini-3.5-flash-lite} và \texttt{gemma-4-31b-it}); và (6) tổng kết cùng 5 định hướng nghiên cứu mở.
+\end{tcolorbox}
+
+% ======================================================================
+% MỤC 1: PHÁT BIỂU BÀI TOÁN
+% ======================================================================
+\section{Phát biểu bài toán}
+
+\subsection{Bối cảnh dữ liệu phi cấu trúc và điểm nghẽn thực tiễn trong ngành bảo hiểm}
+Khác với lĩnh vực ngân hàng hay chứng khoán vốn sớm được chuẩn hóa xoay quanh các dòng giao dịch dạng bảng, chuỗi giá trị cốt lõi của ngành bảo hiểm --- từ thẩm định cấp đơn, quản trị hợp đồng đến giải quyết bồi thường --- đặt nền tảng chủ yếu trên văn bản tự nhiên phi cấu trúc và bán cấu trúc \cite{mckinsey2023claimsai,swissre2024genai}. Một bộ hồ sơ bảo hiểm xe cơ giới điển hình tại Việt Nam bao hàm sự giao thoa phức tạp giữa ba tầng ngôn ngữ khác biệt: (i) \textit{ngôn ngữ pháp lý chuẩn mực} trong cuốn Quy tắc bảo hiểm dài 15--40 trang kèm hệ thống Phụ lục điều khoản bổ sung; (ii) \textit{dữ liệu bán cấu trúc} trên Giấy chứng nhận bảo hiểm, sổ đăng kiểm, giấy phép lái xe và báo giá nhiều cột của xưởng sửa chữa; và (iii) \textit{ngôn ngữ đời thường tự do} trong bản tường trình sự cố của khách hàng chứa nhiều phương ngữ, từ viết tắt và cách diễn đạt cảm tính.
+
+Quy trình đọc hiểu và đối chiếu hồ sơ thủ công tạo ra hai điểm nghẽn lớn. Ở phía người mua bảo hiểm, cấu trúc tham chiếu chéo chằng chịt giữa phạm vi bảo hiểm, các điểm loại trừ, mức miễn thường có khấu trừ và chế tài giảm trừ khiến khách hàng rất khó tự kiểm tra quyền lợi; nhiều tranh chấp phát sinh do nhầm lẫn giữa mức khấu trừ cơ bản in trên mặt đơn với mức khấu trừ riêng quy định sâu trong phụ lục (như phụ lục thủy kích hoặc mất cắp bộ phận). Ở phía doanh nghiệp bảo hiểm, thẩm định viên phải kiểm tra chéo hàng chục điều kiện ràng buộc cho từng vụ việc, kéo dài thời gian chi trả của cả những hồ sơ đơn giản, làm tăng chi phí giải quyết bồi thường và dễ phát sinh sai sót chủ quan khi lượng hồ sơ tăng đột biến sau mưa bão, ngập lụt đô thị.
+
+\subsection{Định nghĩa hình thức hai bài toán NLP cốt lõi và ràng buộc miền}
+Dưới góc nhìn kỹ thuật phần mềm và Xử lý Ngôn ngữ Tự nhiên, bài toán tổng thể được phân rã thành hai bài toán con gắn kết chặt chẽ:
+
+\begin{enumerate}
+    \item \textbf{Bài toán 1 -- Hiểu hợp đồng và Hỏi đáp có trích dẫn điều khoản:} Cho tập văn bản quy tắc và phụ lục hợp đồng tổ chức phân cấp $\mathcal{D} = \{c_1, c_2, \dots, c_M\}$ (Chương -- Điều -- Khoản -- Phụ lục) và truy vấn tình huống $q$ bằng ngôn ngữ tự nhiên. Cần xây dựng ánh xạ:
+    \begin{equation}
+        f_{\text{QA}} : (q, \mathcal{D}) \longmapsto (a, \mathcal{C}_{\text{cite}}), \qquad \mathcal{C}_{\text{cite}} \subseteq \mathcal{D}
+    \end{equation}
+    trong đó $a$ là lời giải thích quyền lợi dễ hiểu cho khách hàng và $\mathcal{C}_{\text{cite}}$ là tập các số Điều, Khoản, Phụ lục căn cứ được trích dẫn chính xác \cite{feng2015insuranceqa,lewis2020rag}. Ràng buộc pháp lý tại Việt Nam (ví dụ Khoản 5 Điều 4 Quy tắc Bảo Việt) yêu cầu mọi thông báo từ chối bồi thường phải viện dẫn đúng điều khoản hợp đồng, tức tuyệt đối không chấp nhận việc trích dẫn sai hoặc tự bịa điều khoản.
+    \item \textbf{Bài toán 2 -- Phân luồng bồi thường và Trích xuất thông tin có cấu trúc:} Cho thông tin đơn bảo hiểm $P$ (thời hạn hiệu lực, tình trạng đóng phí, mức khấu trừ, các mã phụ lục tham gia) và tường trình sự cố tự do $T$. Hệ thống cần trích xuất bản ghi dữ kiện có cấu trúc $\mathbf{z} \in \mathcal{S}$ (cho phép giá trị khuyết \texttt{null} khi thiếu chứng từ) và phân loại hồ sơ vào một trong ba nhãn quyết định $\mathcal{Y} = \{\texttt{APPROVE}, \texttt{DENY}, \texttt{NEED\_REVIEW}\}$:
+    \begin{equation}
+        f_{\text{claim}} : (P, T, \mathcal{D}) \longmapsto \big(\mathbf{z},\; \hat{y} \in \mathcal{Y},\; \mathcal{C}_{\text{cite}},\; \hat{v}_{\text{payout}} \in \mathbb{R}_{\ge 0}\big)
+    \end{equation}
+    Mục tiêu tối ưu là tối đa hóa tỷ lệ hồ sơ hợp lệ được xử lý tự động xuyên suốt (\textit{Straight-Through Processing -- STP}) \cite{lemonade2023aijim}, chuyển chính xác các hồ sơ thiếu chứng từ sang thẩm định viên con người, đồng thời kiểm soát rủi ro tài chính cốt lõi bằng ràng buộc nghiêm ngặt: tỷ lệ duyệt chi nhầm hồ sơ vi phạm loại trừ (\textit{False Approval Rate -- FAR}) phải tiệm cận $0\%$ và công thức tính tiền chi trả $\hat{v}_{\text{payout}}$ phải nhất quán, kiểm toán được từng bước.
+\end{enumerate}
+
+% ======================================================================
+% MỤC 2: CÁC CÁCH TIẾP CẬN GIẢI QUYẾT BÀI TOÁN
+% ======================================================================
+\section{Các cách tiếp cận giải quyết bài toán}
+
+Lịch sử ứng dụng NLP trong bài toán hợp đồng và bồi thường bảo hiểm phát triển qua ba thế hệ kỹ thuật chính, mỗi thế hệ giải quyết điểm nghẽn của thế hệ trước nhưng đồng thời làm nảy sinh những giới hạn mới.
+
+\subsection{Thế hệ 1: Tiếp cận dựa trên luật (Rule-based) và Học máy truyền thống}
+Trong giai đoạn số hóa đầu tiên, hệ thống sử dụng \textbf{Regex} và từ điển thuật ngữ chuyên ngành để bóc tách mã hợp đồng, biển kiểm soát, ngày tai nạn và số tiền thiệt hại. Đối với tác vụ phân loại độ phức tạp hồ sơ và sàng lọc nghi vấn trục lợi từ tường trình tự do, hướng tiếp cận phổ biến là biểu diễn \textbf{TF-IDF} kết hợp các bộ phân lớp truyền thống như Naive Bayes, Support Vector Machines (SVM), Random Forest hoặc XGBoost.
+
+Ưu điểm của Thế hệ 1 là tốc độ thực thi tức thời trên CPU và tính minh bạch cao đối với mẫu biểu cố định. Tuy nhiên, nhóm phương pháp này gặp ba giới hạn chí mạng: (i) \textit{khoảng cách từ vựng} --- không hiểu sự đồng nghĩa giữa ngôn ngữ đời thường (\textit{``xe sặc nước tắt lịm''}) và thuật ngữ pháp lý (\textit{``thủy kích động cơ''}); (ii) \textit{thất bại trước câu phủ định} --- dễ gắn nhầm cờ loại trừ cho câu \textit{``tuyệt đối không đề nổ lại máy''} chỉ vì chứa cụm từ \textit{``đề nổ lại máy''}; và (iii) \textit{vỡ quy trình bóc tách} khi các xưởng sửa chữa hoặc sản phẩm bảo hiểm thay đổi bố cục biểu mẫu.
+
+\subsection{Thế hệ 2: Mô hình ngôn ngữ tiền huấn luyện (PLMs) và Document AI}
+Kiến trúc \textbf{Transformer} với cơ chế \textit{Multi-Head Self-Attention} \cite{vaswani2017attention} cùng mô hình \textbf{BERT} \cite{devlin2019bert} đã khắc phục hạn chế ngữ cảnh của Thế hệ 1, tạo bước tiến lớn trên bộ dữ liệu hỏi đáp bảo hiểm mở \textbf{InsuranceQA} \cite{feng2015insuranceqa}. Để nắm bắt ngữ nghĩa pháp lý -- tài chính chuyên hẹp (như \textit{``ẩn tỳ''}, \textit{``khấu hao''}, \textit{``miễn thường có khấu trừ''}), nhiều mô hình chuyên biệt theo miền đã ra đời như \textbf{FinBERT} \cite{araci2019finbert} và \textbf{LEGAL-BERT} \cite{chalkidis2020legalbert}, nâng cao độ chính xác của bài toán nhận diện thực thể pháp lý (Legal NER) và phân loại điều khoản loại trừ.
+
+Song hành với PLMs thuần văn bản là nhánh \textbf{Document AI đa phương thức} tiêu biểu với \textbf{LayoutLM} \cite{xu2020layoutlm} và \textbf{LayoutLMv3} \cite{huang2022layoutlmv3}. Các mô hình này kết hợp đồng thời văn bản, tọa độ khung bao 2D $(x_0, y_0, x_1, y_1)$ và đặc trưng hình ảnh vào chung không gian Self-Attention, bảo toàn cấu trúc hàng -- cột của bảng quyền lợi bảo hiểm và hóa đơn gara nhiều cột. Tuy vậy, Thế hệ 2 vẫn bị giới hạn bởi cửa sổ ngữ cảnh ngắn (thường 512 tokens, không đọc trọn bộ quy tắc 15--40 trang), chi phí gán nhãn dữ liệu rất cao, và buộc phải huấn luyện lại (fine-tune) mỗi khi doanh nghiệp cập nhật sản phẩm hoặc phụ lục mới.
+
+\subsection{Thế hệ 3: Mô hình ngôn ngữ lớn (LLMs), RAG và Kiến trúc lai Neuro-Symbolic}
+Sự xuất hiện của các \textbf{Mô hình ngôn ngữ lớn (LLMs)} với cửa sổ ngữ cảnh rộng, năng lực học trong ngữ cảnh (\textit{zero-shot / in-context learning}) và hỗ trợ xuất JSON có cấu trúc đã định hình lại hoàn toàn bài toán \cite{mckinsey2023claimsai,swissre2024genai}. Ở thế hệ này nổi lên ba hướng triển khai cụ thể:
+\begin{itemize}
+    \item \textbf{Naive RAG + LLM:} Áp dụng cơ chế \textbf{RAG} (\textit{Retrieval-Augmented Generation}) của Lewis và cộng sự \cite{lewis2020rag} bằng cách chia đoạn độ dài cố định kết hợp truy xuất vector (\textit{Dense Retrieval}), sau đó để LLM trả lời hoặc phán quyết trực tiếp.
+    \item \textbf{Hybrid RAG theo cấu trúc + LLM:} Nâng cấp tầng truy xuất bằng cách chia đoạn theo cấu trúc văn bản (Chương/Điều/Phụ lục) kết hợp tìm kiếm lai giữa \textbf{BM25} \cite{robertson2009bm25} và Dense Embedding qua \textbf{Reciprocal Rank Fusion (RRF)} \cite{cormack2009rrf}, giúp bắt chính xác mã phụ lục và bảo toàn tiêu đề điều khoản cha.
+    \item \textbf{Kiến trúc lai Neuro-Symbolic (LLM Extraction + Deterministic Rule Engine):} Lấy cảm hứng từ các hệ thống STP công nghiệp như \textit{AI Jim} của Lemonade \cite{lemonade2023aijim} và khuyến nghị quản trị rủi ro AI của Swiss Re \cite{swissre2024genai}, tách bạch hoàn toàn vai trò của LLM (chỉ làm bộ trích xuất JSON có cấu trúc theo nguyên tắc \texttt{null}-safe) khỏi tầng thực thi luật nghiệp vụ và tính toán tài chính của \textbf{Deterministic Rule Engine}.
+\end{itemize}
+
+Bảng~\ref{tab:literature_comparison} tổng hợp và đối chiếu 7 nhóm phương pháp tiêu biểu xuyên suốt ba thế hệ theo năm tiêu chí đánh giá.
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp đối chiếu các cách tiếp cận NLP giải quyết bài toán hợp đồng và bồi thường bảo hiểm}
+\label{tab:literature_comparison}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\textwidth}{L{2.55cm} L{2.45cm} L{2.55cm} Y Y}
+\toprule
+\textbf{Nhóm phương pháp} & \textbf{Bài toán bảo hiểm} & \textbf{Mô hình tiêu biểu} & \textbf{Điểm mạnh cốt lõi} & \textbf{Giới hạn thực tế} \\
+\midrule
+1. Rule-based \& Regex (Thế hệ 1) & Bóc tách mã đơn, biển số, ngày tổn thất; lọc cơ bản & Tập luật thủ công, Regex, Từ điển chuyên ngành & Nhất quán 100\%, chạy tức thời trên CPU, dễ kiểm toán & Gãy hoàn toàn khi gặp câu phủ định hoặc diễn đạt đời thường \\
+\addlinespace[4pt]
+2. Học máy truyền thống (Thế hệ 1) & Phân loại khiếu nại, chấm điểm nghi vấn gian lận & TF-IDF + Naive Bayes, SVM, Random Forest, XGBoost & Huấn luyện nhẹ trên CPU, hiệu quả với tập đặc trưng ổn định & Mất ngữ cảnh thứ tự từ, không hiểu từ đồng nghĩa và tham chiếu xa \\
+\addlinespace[4pt]
+3. Mô hình ngôn ngữ tiền huấn luyện (Thế hệ 2) & Legal NER, phân loại điều khoản, chọn câu trả lời QA & BERT \cite{devlin2019bert}, FinBERT \cite{araci2019finbert}, LEGAL-BERT \cite{chalkidis2020legalbert} & Hiểu sâu ngữ cảnh hai chiều và thuật ngữ tài chính -- pháp lý & Cửa sổ ngữ cảnh 512 tokens; chi phí gán nhãn cao; phải huấn luyện lại khi đổi quy tắc \\
+\addlinespace[4pt]
+4. Document AI đa phương thức (Thế hệ 2) & Trích xuất bảng quyền lợi, hóa đơn gara, bảng kê y tế & LayoutLM \cite{xu2020layoutlm}, LayoutLMv3 \cite{huang2022layoutlmv3} & Kết hợp văn bản + tọa độ 2D + đặc trưng ảnh, bảo toàn bảng nhiều cột & Phụ thuộc chất lượng OCR tiếng Việt; tốn công gán nhãn tọa độ \\
+\addlinespace[4pt]
+5. Naive RAG + LLM (Thế hệ 3) & Hỏi đáp quy tắc nhanh, phán quyết bồi thường cơ bản & Chia đoạn cố định + Dense Retrieval + LLM \cite{lewis2020rag} & Cập nhật quy tắc mới không cần huấn luyện lại mô hình & Cắt đứt tiêu đề Điều/Khoản cha, dễ bỏ sót phụ lục tham chiếu chéo \\
+\addlinespace[4pt]
+6. Hybrid RAG theo cấu trúc (Thế hệ 3) & Tư vấn điều khoản có trích dẫn chuẩn xác Điều/Khoản & Chia đoạn theo Điều/Phụ lục + BM25 \cite{robertson2009bm25} + Dense RRF \cite{cormack2009rrf} & Bảo toàn phân cấp pháp lý, bắt chính xác mã phụ lục và ngữ nghĩa & LLM tự phán quyết vẫn dễ sai số học và chốt nhãn sớm \\
+\addlinespace[4pt]
+7. LLM Extraction + Rule Engine (Thế hệ 3 -- Lai) & Tự động hóa STP \& phân luồng bồi thường lõi & Structured JSON LLM + Deterministic Rule Engine \cite{lemonade2023aijim} & Kiểm soát rủi ro duyệt nhầm ($\text{FAR} \to 0\%$), kiểm toán 100\% & Đòi hỏi kỹ sư nghiệp vụ thiết kế JSON Schema và đồng bộ bộ luật \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ======================================================================
+% MỤC 3: PHÂN TÍCH VÀ CHỌN LỰA HƯỚNG TIẾP CẬN PHÙ HỢP VỚI HỌC VIÊN
+% ======================================================================
+\section{Phân tích và chọn lựa hướng tiếp cận phù hợp với học viên}
+
+Việc chọn lựa hướng tiếp cận không chỉ dựa trên điểm số lý thuyết của các mô hình học sâu mà cần cân đối giữa \textit{đặc thù rủi ro của bài toán bảo hiểm}, \textit{lợi thế chuyên môn cá nhân} và \textit{ràng buộc hạ tầng phần cứng thực tế của học viên}. Bảng~\ref{tab:selection_criteria} đối chiếu mức độ phù hợp của 4 hướng tiếp cận ứng viên theo 5 tiêu chí cốt lõi.
+
+\begin{table}[H]
+\centering
+\caption{Ma trận đánh giá và chọn lựa hướng tiếp cận theo bối cảnh thực tế của học viên}
+\label{tab:selection_criteria}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.32}
+\begin{tabularx}{\textwidth}{L{3.7cm} c c c c Y}
+\toprule
+\textbf{Hướng tiếp cận ứng viên} & \shortstack{\textbf{0\% GPU}\\\textbf{cục bộ}} & \shortstack{\textbf{Không cần}\\\textbf{nhãn lớn}} & \shortstack{\textbf{Cập nhật}\\\textbf{quy tắc}} & \shortstack{\textbf{Kiểm toán /}\\\textbf{FAR $\to 0\%$}} & \textbf{Đánh giá chọn lựa} \\
+\midrule
+1. TF-IDF + SVM / Regex & Có & Không & Kém & Kém & \textbf{Loại:} Không xử lý được phủ định và đồng nghĩa tiếng Việt. \\
+\addlinespace[3pt]
+2. Fine-tune BERT / LayoutLMv3 & Không & Không & Kém & Trung bình & \textbf{Loại:} Đòi hỏi GPU huấn luyện và hàng nghìn mẫu gán nhãn. \\
+\addlinespace[3pt]
+3. RAG thuần LLM (Lewis và cộng sự \cite{lewis2020rag}) & Có (API) & Có & Rất tốt & Trung bình & \textbf{Chọn làm Baseline (A, B):} Mạnh cho QA/trích dẫn nhưng rủi ro tính toán. \\
+\addlinespace[3pt]
+\textbf{4. Kiến trúc lai (LLM Extraction + Rule Engine)} & \textbf{Có (API / CPU)} & \textbf{Có} & \textbf{Rất tốt} & \textbf{Tuyệt đối} & \textbf{Chọn làm Hướng đề xuất (C):} Tận dụng tối đa thế mạnh của học viên. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Từ phân tích trên, học viên lựa chọn nghiên cứu sâu và triển khai đối chiếu \textbf{hướng tiếp cận Thế hệ 3 lấy bài báo RAG của Lewis và cộng sự (2020) \cite{lewis2020rag} làm nền tảng lý thuyết, mở rộng lên kiến trúc lai Neuro-Symbolic (\textit{LLM Extraction + Deterministic Rule Engine})} vì bốn lý do mang tính quyết định:
+
+\begin{enumerate}
+    \item \textbf{Phù hợp với thế mạnh chuyên môn của học viên:} Học viên hiện là Kỹ sư phần mềm trong lĩnh vực ứng dụng bảo hiểm, nắm vững logic nghiệp vụ lõi (cơ chế hợp đồng, 15 điểm loại trừ chuẩn, ngưỡng mức miễn thường riêng theo phụ lục, chế tài giảm trừ và quy trình phân luồng STP -- thẩm định viên). Điều này cho phép thiết kế chính xác JSON Schema nghiệp vụ và \textbf{Deterministic Rule Engine} thay vì phụ thuộc hoàn toàn vào đầu ra mang tính xác suất của LLM.
+    \item \textbf{Tương thích tuyệt đối với ràng buộc phần cứng (0\% tải GPU):} Máy tính cá nhân của học viên cấu hình hạn chế, không có GPU rời để huấn luyện hay fine-tune cục bộ các mô hình BERT/LayoutLMv3/LLM lớn. Hướng tiếp cận chọn lựa chạy toàn bộ khâu xử lý PDF, chỉ mục BM25, tính toán Cosine trên vector cache (\texttt{policy\_embeddings.npz}) và Rule Engine nhẹ nhàng trên CPU, kết hợp gọi API miễn phí (Google AI Studio Free Tier).
+    \item \textbf{Giải quyết đúng bài toán không chấp nhận sai sót tài chính:} Trong bảo hiểm, một sai số nhỏ khi áp dụng công thức giảm trừ 10\% kết hợp mức khấu trừ hoặc chia tỷ lệ quá tải sẽ gây thất thoát tiền chi trả thực tế. Việc tách LLM chỉ làm khâu hiểu ngôn ngữ và giao toàn bộ logic kiểm tra, tính toán cho \textit{Deterministic Rule Engine} bằng Python giúp giải quyết triệt để điểm yếu cố hữu của RAG thuần LLM.
+    \item \textbf{Sẵn sàng kiểm chứng lộ trình bảo mật dữ liệu nội bộ:} Do kiến trúc lai giảm bớt gánh nặng suy luận đa bước lên LLM, học viên có thể kiểm chứng đồng thời cả mô hình thương mại đám mây (\texttt{gemini-3.5-flash-lite}) lẫn mô hình trọng số mở (\texttt{gemma-4-31b-it}) để trả lời câu hỏi thực tiễn của doanh nghiệp bảo hiểm: liệu mô hình mở triển khai nội bộ có thể đạt độ an toàn tương đương mô hình đám mây hay không.
+\end{enumerate}
+
+% ======================================================================
+% MỤC 4: PHÂN TÍCH CHI TIẾT HƯỚNG TIẾP CẬN
+% ======================================================================
+\section{Phân tích chi tiết hướng tiếp cận}
+
+Phần này trình bày chi tiết cơ sở toán học của phương pháp nền tảng RAG \cite{lewis2020rag}, kỹ thuật truy xuất lai theo cấu trúc văn bản, cùng kiến trúc lai Neuro-Symbolic (Hình~\ref{fig:hybrid_architecture}) và thuật toán \textit{Deterministic Rule Engine} 3 pha được học viên xây dựng.
+
+\subsection{Cơ sở toán học của RAG (Lewis và cộng sự, 2020) và Truy xuất lai theo cấu trúc}
+Trong bài báo gốc \textit{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks} \cite{lewis2020rag}, Lewis và cộng sự kết hợp bộ nhớ tham số (\textit{parametric memory} -- mô hình sinh chuỗi $p_\theta$) với bộ nhớ phi tham số (\textit{non-parametric memory} -- kho chỉ mục văn bản được truy xuất bởi $p_\eta(z \mid x)$). Với đầu vào $x$, xác suất sinh chuỗi đích $y$ theo biến thể \textit{RAG-Sequence} được tính bằng tổng có trọng số trên tập Top-$K$ tài liệu truy xuất:
+\begin{equation}
+    p_{\text{RAG-Sequence}}(y \mid x) \approx \sum_{z \in \text{top-}k(p_\eta(\cdot \mid x))} p_\eta(z \mid x) \prod_{i=1}^{N} p_\theta\big(y_i \mid x, z, y_{1:i-1}\big)
+    \label{eq:rag_seq}
+\end{equation}
+trong đó phân phối truy xuất $p_\eta(z \mid x) \propto \exp\big(\mathbf{d}(z)^\top \mathbf{q}(x)\big)$ dựa trên tích vô hướng giữa vector biểu diễn tài liệu $\mathbf{d}(z)$ và truy vấn $\mathbf{q}(x)$. Hai đóng góp trung tâm của mô hình (\ref{eq:rag_seq}) là: (i) tách tri thức chuyên miền ra khỏi trọng số $\theta$, cho phép cập nhật nóng bộ quy tắc bảo hiểm mới chỉ bằng cách cập nhật kho chỉ mục $\mathbf{d}(z)$; và (ii) neo câu trả lời vào văn bản truy xuất $z$ để giảm hiện tượng ảo giác.
+
+Tuy nhiên, khi áp dụng trực tiếp vào văn bản pháp lý bảo hiểm Việt Nam, thiết kế \textit{Naive RAG} (cắt cứng PDF theo cửa sổ 500 ký tự và chỉ dùng $\mathbf{d}(z)^\top \mathbf{q}(x)$) gặp hai lỗi cấu trúc: (1) ranh giới cắt cố định xé rời các khoản con (\textit{Khoản 2, Khoản 4, Khoản 6...}) khỏi dòng tiêu đề cha (\textit{Điều 11. Loại trừ trách nhiệm bảo hiểm}), khiến LLM không biết số Điều để trích dẫn; và (2) truy xuất vector đơn thuần dễ bỏ sót các mã định danh chính xác (\texttt{03-BVVC}, \texttt{04-BVVC}) hoặc con số ngưỡng (\texttt{30.000.000 VNĐ}). Do đó, trong \textbf{Hybrid RAG theo cấu trúc}, ta thay thế bước phân đoạn và tính điểm truy xuất như sau:
+\begin{itemize}
+    \item \textbf{Chia đoạn theo cấu trúc pháp lý:} Tách văn bản Markdown theo đúng ranh giới \texttt{Phần $\to$ Điều $\to$ Phụ lục}; với điều dài (như Điều 11 gồm 15 khoản), chia theo nhóm khoản nguyên vẹn và luôn gắn tiền tố tiêu đề cha \texttt{[PHẦN III | Điều 11. Loại trừ...]} vào từng khối.
+    \item \textbf{Tìm kiếm lai (BM25 + Dense) kết hợp Reciprocal Rank Fusion (RRF):} Hợp nhất thứ hạng từ kênh tìm kiếm từ khóa \textbf{BM25} \cite{robertson2009bm25} và kênh tương đồng Cosine trên Dense Embedding theo công thức RRF \cite{cormack2009rrf}:
+    \begin{equation}
+        \text{Score}_{\text{RRF}}(d, q) = \frac{w_{\text{dense}}}{k + \text{rank}_{\text{dense}}(d, q)} + \frac{w_{\text{bm25}}}{k + \text{rank}_{\text{bm25}}(d, q)}
+        \label{eq:rrf}
+    \end{equation}
+    với $w_{\text{dense}} = 0{,}55$, $w_{\text{bm25}} = 0{,}45$ và hằng số làm trơn $k = 30$. Ngoài ra, câu truy vấn tìm kiếm chỉ sử dụng phần tường trình sự cố $T$ thay vì gộp cả tiêu đề mẫu đơn $P$ để tránh nhiễu từ khóa lặp lại (như mã \texttt{01-BVVC}, \texttt{02-BVVC} xuất hiện ở hầu hết các hợp đồng).
+\end{itemize}
+
+\subsection{Kiến trúc lai Neuro-Symbolic: LLM Extraction + Deterministic Rule Engine}
+Để giải quyết triệt để rủi ro sai số tính toán số học và chốt nhãn sớm của RAG thuần LLM, kiến trúc đề xuất (Cấu hình C) được thiết kế theo mô hình hai tầng tách biệt minh họa tại Hình~\ref{fig:hybrid_architecture}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.65cm and 0.75cm,
+    inputbox/.style={rectangle, rounded corners=3pt, draw=slate!75!black, fill=gray!10, thick, minimum height=1.35cm, text width=4.05cm, align=center, font=\footnotesize},
+    nlpbox/.style={rectangle, rounded corners=3pt, draw=blue!70!black, fill=blue!6, thick, minimum height=1.35cm, text width=4.45cm, align=center, font=\footnotesize},
+    jsonbox/.style={rectangle, rounded corners=3pt, draw=teal!75!black, fill=teal!6, thick, minimum height=1.35cm, text width=4.45cm, align=center, font=\footnotesize},
+    rulebox/.style={rectangle, rounded corners=3pt, draw=orange!85!black, fill=orange!10, very thick, minimum height=1.35cm, text width=4.85cm, align=center, font=\footnotesize},
+    outbox/.style={rectangle, rounded corners=3pt, draw=green!55!black, fill=green!8, thick, minimum height=1.35cm, text width=4.05cm, align=center, font=\footnotesize},
+    arrow/.style={-{Stealth[length=2.4mm]}, thick, draw=black!75}
+]
+    \definecolor{slate}{RGB}{70,85,105}
+    \node[inputbox] (in) {\textbf{Đầu vào Hồ sơ}\\Đơn BH ($P$: Phụ lục, Khấu trừ)\\+ Tường trình ($T$)};
+    \node[nlpbox, right=of in] (llm) {\textbf{Tầng 1: LLM Extraction}\\Structured JSON Output\\(\texttt{temperature=0.0}, \texttt{null}-safe)};
+    \node[jsonbox, right=of llm] (json) {\textbf{JSON Schema (18 trường)}\\Loại rủi ro, GPLX, Nồng độ cồn,\\Tải trọng, Ngày trễ, Báo giá...};
+    \node[rulebox, below=0.65cm of json] (engine) {\textbf{Tầng 2: Deterministic Rule Engine}\\Pha 1: 15 Khoản loại trừ \& Quá tải\\Pha 2: Kiểm chứng chứng từ (HITL)\\Pha 3: Giảm trừ \& Khấu trừ tối đa};
+    \node[outbox, left=of engine] (triage) {\textbf{Phán quyết \& Kiểm toán}\\\texttt{APPROVE} / \texttt{DENY} /\\\texttt{NEED\_REVIEW} + Mã Điều/Khoản};
+    \node[inputbox, left=of triage] (core) {\textbf{Hệ thống Bồi thường}\\Tự động chi trả (STP) hoặc\\chuyển Thẩm định viên};
+
+    \draw[arrow] (in) -- (llm);
+    \draw[arrow] (llm) -- (json);
+    \draw[arrow] (json) -- (engine);
+    \draw[arrow] (engine) -- (triage);
+    \draw[arrow] (triage) -- (core);
+\end{tikzpicture}
+\caption{Kiến trúc lai Neuro-Symbolic (Cấu hình C): Tách biệt hoàn toàn tầng \textit{LLM Extraction} (hiểu ngôn ngữ tự nhiên) với tầng \textit{Deterministic Rule Engine} (thực thi luật nghiệp vụ và tính toán bồi thường).}
+\label{fig:hybrid_architecture}
+\end{figure}
+
+\textbf{Tầng 1 -- \textit{LLM Extraction} theo nguyên tắc \texttt{null}-safe (\texttt{ClaimExtractionSchema}):} Thay vì yêu cầu LLM đọc luật và tự phán quyết, tầng NLP sử dụng cơ chế xuất JSON tuân thủ lược đồ (\texttt{Pydantic / JSON Schema}) với \texttt{temperature = 0.0} để trích xuất đúng \textbf{18 trường dữ kiện thô} chia thành 4 nhóm (Bảng~\ref{tab:schema_groups}). Nguyên tắc cốt lõi là chống suy diễn: LLM tuyệt đối không tính nhẩm tỷ lệ phần trăm hay đoán thông tin thiếu; mọi chứng từ chưa nộp, báo giá chưa có hoặc lời khai mơ hồ bắt buộc xuất giá trị \texttt{null} hoặc mã trạng thái \texttt{MISSING\_UNVERIFIED}. Đồng thời, bộ làm sạch chuỗi JSON tự động cắt bỏ các dấu rào \texttt{\textasciigrave\textasciigrave\textasciigrave} dư thừa nhằm đảm bảo tương thích với cả các mô hình trọng số mở.
+
+\begin{table}[H]
+\centering
+\caption{Cấu trúc 4 nhóm thuộc tính trong \texttt{ClaimExtractionSchema} (18 trường)}
+\label{tab:schema_groups}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\textwidth}{L{2.65cm} L{6.95cm} Y}
+\toprule
+\textbf{Nhóm thuộc tính} & \textbf{Các trường dữ kiện chính} & \textbf{Quy tắc trích xuất \texttt{null}-safe} \\
+\midrule
+1. Hiệu lực \& Phụ lục đơn ($P$) & \texttt{policy\_active\_at\_incident}, \texttt{deductible\_vnd}, \texttt{has\_endorsement\_03\_flood}, \texttt{has\_endorsement\_04\_theft}, \texttt{prior\_part\_theft\_claims} & Gán \texttt{null} cho trạng thái hiệu lực nếu phí phân kỳ chưa có biên lai gạch nợ kế toán. \\
+\addlinespace[3.5pt]
+2. Phân loại rủi ro \& Thủy kích & \texttt{peril\_type} (11 lớp sự cố chuẩn), \texttt{attempted\_engine\_restart\_in\_water} & Phân biệt rõ rách lốp đồng thời khi đâm va với rách lốp đơn thuần; gán \texttt{null} nếu chưa tháo máy giám định dấu hiệu đề lại. \\
+\addlinespace[3.5pt]
+3. Điều kiện pháp lý \& Tải trọng & \texttt{driver\_license\_status}, \texttt{vehicle\_inspection\_status}, \texttt{days\_since\_policy\_start\_\allowbreak for\_new\_car}, \texttt{alcohol\_or\_drug\_violation}, \texttt{registered\_payload\_kg}, \texttt{actual\_cargo\_kg} & Trích xuất hai số nguyên thô (\texttt{kg}) thay vì để LLM tự chia tỷ lệ quá tải; nhận diện ngoại lệ xe mới mua $\le 30$ ngày chờ đăng kiểm. \\
+\addlinespace[3.5pt]
+4. Chứng từ, Thời hạn \& Tài chính & \texttt{days\_to\_notify\_or\_file}, \texttt{repaired\_before\_inspection}, \texttt{supporting\_evidence\_status}, \texttt{estimated\_repair\_cost\_vnd} & Gán \texttt{null} nếu chưa có báo giá gara; đánh dấu rõ trạng thái tự rời hiện trường không có giám định viên/Công an. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Tầng 2 -- Thuật toán 3 pha của \texttt{Deterministic Rule Engine}:} Đối tượng JSON sau khi kiểm tra hợp lệ theo lược đồ được đưa vào hàm \texttt{evaluate\_claim\_rules} viết bằng Python thuần tuân thủ chặt chẽ thứ tự ưu tiên nghiệp vụ của Quy tắc Bảo hiểm Bảo Việt (Quyết định 5688/QĐ-BHBV):
+\begin{enumerate}
+    \item \textbf{Pha 1 -- Sàng lọc điều kiện loại trừ cứng (\texttt{DENY}):} Kiểm tra tuần tự thời hiệu yêu cầu bồi thường ($> 365$ ngày không bất khả kháng -- Khoản 1 Điều 9), hiệu lực hợp đồng (Khoản 8 Điều 11), tình trạng đăng kiểm kèm ngoại lệ xe mới $\le 30$ ngày (Khoản 2 Điều 11), phân hạng GPLX (Khoản 3 Điều 11), nồng độ cồn $> 0\text{ mg/L}$ (Khoản 4 Điều 11), tỷ lệ quá tải trọng $r_{\text{load}} = (W_{\text{actual}} - W_{\text{reg}})/W_{\text{reg}} > 0{,}50$ (Khoản 6 Điều 11), thủy kích không mua \texttt{03-BVVC} hoặc cố tình đề nổ lại máy (Khoản 10 Điều 11 \& Phụ lục \texttt{03-BVVC}), và mất cắp bộ phận không mua \texttt{04-BVVC} hoặc vượt giới hạn 02 vụ/năm (Khoản 11 Điều 11 \& Phụ lục \texttt{04-BVVC}).
+    \item \textbf{Pha 2 -- Kiểm tra tính đầy đủ chứng từ và phân luồng thẩm định viên (\texttt{NEED\_REVIEW}):} Bất kỳ hồ sơ nào có trường hiệu lực đóng phí \texttt{null}, tự ý sửa chữa trước giám định (Khoản 3 Điều 6), thiếu xác nhận Công an bắt buộc cho mất cắp bộ phận hoặc tổn thất $\ge 30.000.000\text{ VNĐ}$ không có giám định viên hiện trường (Khoản 3 Điều 7), thiếu GPLX/đăng kiểm, chưa tháo rã động cơ ngập nước hoặc chưa có báo giá sửa chữa đều lập tức được phân luồng \texttt{NEED\_REVIEW} kèm mã điều khoản yêu cầu bổ sung (Khoản 5 Điều 7). Cơ chế chốt chặn này đảm bảo không có hồ sơ thiếu chứng cứ nào bị duyệt chi nhầm.
+    \item \textbf{Pha 3 -- Tính chế tài giảm trừ, mức khấu trừ hiệu lực và số tiền chi trả (\texttt{DENY} hoặc \texttt{APPROVE}):} Xác định mức khấu trừ hiệu lực cao nhất $D_{\text{eff}}$ giữa mức cơ bản trên đơn $D_{\text{base}}$ và mức khấu trừ riêng của phụ lục (10\% tối thiểu 3.000.000 VNĐ cho \texttt{03-BVVC}; 20\% tối thiểu 2.000.000 VNĐ cho \texttt{04-BVVC}), áp dụng tỷ lệ chế tài giảm trừ cao nhất $p \in \{0; 0{,}10\}$ (khi khai báo chậm $5 < t \le 365$ ngày hoặc quá tải $20\% \le r_{\text{load}} \le 50\%$ theo Khoản 1 Điều 15), và tính số tiền chi trả thực nhận theo đúng thứ tự toán học tại Khoản 3 Điều 14:
+    \begin{equation}
+        \hat{v}_{\text{payout}} = \max\Big(0,\; \text{round}\big(C_{\text{repair}} \cdot (1 - p)\big) - D_{\text{eff}}\Big)
+        \label{eq:payout}
+    \end{equation}
+    Nếu $C_{\text{repair}} \le D_{\text{eff}}$ hoặc $\hat{v}_{\text{payout}} = 0$, hệ thống trả về \texttt{DENY} (Khoản 2 Điều 14); ngược lại trả về \texttt{APPROVE} kèm giá trị $\hat{v}_{\text{payout}}$ chính xác tới từng đồng và danh sách điều khoản căn cứ.
+\end{enumerate}
+
+% ======================================================================
+% MỤC 5: THÍ NGHIỆM VÀ XÁC NHẬN TÍNH TRUNG THỰC CỦA BÀI BÁO NGHIÊN CỨU
+% ======================================================================
+\section{Thí nghiệm và xác nhận tính trung thực của bài báo nghiên cứu}
+
+\subsection{Mục tiêu kiểm chứng bài báo gốc và Thiết lập thực nghiệm}
+Mục tiêu kép của phần thực nghiệm là: (1) \textbf{tái kiểm chứng độc lập tính trung thực khoa học} đối với các luận điểm cốt lõi trong bài báo nền tảng \textbf{Lewis và cộng sự (NeurIPS 2020) -- \textit{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}} \cite{lewis2020rag} khi chuyển dịch từ ngữ liệu bách khoa tiếng Anh sang văn bản pháp lý bảo hiểm tiếng Việt; và (2) \textbf{xác định biên giới hạn thực tế} của RAG thuần LLM so với kiến trúc lai Neuro-Symbolic trên cả mô hình thương mại đám mây và mô hình trọng số mở.
+
+\textbf{Bộ dữ liệu kiểm thử (không chứa PII, tuân thủ NDA):}
+\begin{itemize}
+    \item \textit{Kho văn bản quy tắc hợp đồng ($\mathcal{D}$):} Bộ \textit{Quy tắc Bảo hiểm tự nguyện xe ô tô Bảo Việt} công khai (chuẩn hóa theo Quyết định số 5688/QĐ-BHBV), dung lượng $\sim$34.000 ký tự (12 trang PDF / Markdown sạch) gồm Phần I (Giải thích từ ngữ), Điều 1--15 và 4 Phụ lục tùy chọn (\texttt{01-BVVC} đến \texttt{04-BVVC}).
+    \item \textit{Tập kiểm thử \texttt{claims\_benchmark.jsonl} (25 hồ sơ tường trình tiếng Việt):} Phân bổ cân đối gồm \textbf{8 mẫu \texttt{APPROVE}} (va chạm tiêu chuẩn, cây đổ do bão, rách lốp đồng thời khi đâm dải phân cách, thủy kích hợp lệ có \texttt{03-BVVC}, mất cắp gương có \texttt{04-BVVC} và xác nhận Công an, ngoại lệ xe mới 14 ngày chờ đăng kiểm lần đầu, cháy chập điện, và khai báo chậm 8 ngày chịu giảm trừ 10\% vẫn dương tiền bồi thường); \textbf{10 mẫu \texttt{DENY}} cài bẫy loại trừ và ngưỡng số học đa điều khoản (thủy kích đề nổ lại máy dù có \texttt{03-BVVC}, thủy kích thiếu \texttt{03-BVVC}, nồng độ cồn $0{,}12\text{ mg/L}$, bằng B1 lái xe tải 5 tấn, hết hạn đăng kiểm 12 ngày, chi phí ngập nước 2,65 triệu $\le 3$ triệu khấu trừ riêng \texttt{03-BVVC}, chi phí 2,15 triệu sau giảm trừ 10\% do báo trễ 9 ngày còn 1,935 triệu $\le 2$ triệu khấu trừ, mất cắp 1,85 triệu $\le 2$ triệu khấu trừ riêng \texttt{04-BVVC}, mất cắp lần thứ 3/năm, và xe bán tải chở $1.320/850\text{ kg}$ vượt tải $55{,}29\% > 50\%$); và \textbf{7 mẫu \texttt{NEED\_REVIEW}} (mất cắp thiếu xác nhận Công an, thiếu GPLX/đăng kiểm của người mượn xe, tự ý sửa trước giám định, tổn thất 36,5 triệu $\ge 30$ triệu tự rời hiện trường không có giám định/Công an, chưa có báo giá, lời khai mơ hồ chờ tháo máy thủy kích, và chưa đối soát phí đóng kỳ 2).
+\end{itemize}
+
+\textbf{Cấu hình chạy và Chỉ số đánh giá:} Cả 3 cấu hình (\textbf{A}: Naive RAG 76 đoạn 500 ký tự + Dense Top-4; \textbf{B}: Hybrid RAG theo cấu trúc 25 khối Điều/Phụ lục + BM25/Dense RRF Top-7; \textbf{C}: LLM Extraction + Deterministic Rule Engine) được chạy lặp hoàn toàn trên hai họ mô hình với \texttt{temperature = 0.0} và embedding \texttt{gemini-embedding-001} lưu cache tại \texttt{policy\_embeddings.npz}: (i) mô hình thương mại đám mây \texttt{gemini-3.5-flash-lite} và (ii) mô hình trọng số mở \texttt{gemma-4-31b-it} (\texttt{thinking\_level = MINIMAL}), tạo thành tổng cộng \textbf{150 lượt thực nghiệm}. Năm chỉ số đánh giá gồm: \textbf{Decision Acc (\%)} (độ chính xác quyết định), \textbf{Macro-F1}, \textbf{FAR (\%)} (tỷ lệ duyệt chi nhầm hồ sơ phải từ chối: $N_{\texttt{DENY}\to\texttt{APPROVE}} / N_{\texttt{DENY}} \times 100\%$), \textbf{Citation Acc (\%)} (độ chính xác trích dẫn điều khoản, kết hợp đối chiếu tự động và kiểm tra thủ công trên cả 25 mẫu), và \textbf{Độ trễ (s/mẫu)} không tính thời gian nghỉ điều tiết hạn ngạch API.
+
+\begin{tcolorbox}[colback=green!3,colframe=teal!60!black,boxrule=0.5pt,arc=2pt,left=7pt,right=7pt,top=4.5pt,bottom=4.5pt]
+\noindent\footnotesize\textbf{Mã nguồn mở và Minh chứng tái lập thực nghiệm:} Toàn bộ mã nguồn, bộ dữ liệu không chứa PII, vector cache và nhật ký gốc 150 lượt chạy được công khai tại \url{https://github.com/perckgg/Insurance_NLP} để phục vụ kiểm chứng độc lập:
+\begin{itemize}[leftmargin=1.2em,topsep=1.5pt,itemsep=1pt]
+    \item \textbf{Dữ liệu \& Mã nguồn:} \texttt{data/quy\_tac\_bao\_hiem\_oto\_baoviet.md}, \texttt{data/claims\_benchmark.jsonl}, \texttt{src/run\_experiment.py}, \texttt{src/rule\_engine.py}, \texttt{src/retrieval.py}, \texttt{src/evaluate\_retriever.py}.
+    \item \textbf{Nhật ký gốc 150 lượt chạy:} \texttt{results/gemini\_3\_5\_flash\_lite/} và \texttt{results/gemma\_4\_31b\_it/} (\texttt{detailed\_predictions.csv}, \texttt{experiment\_summary.json}) lưu đầy đủ nhãn dự đoán, đoạn truy xuất, JSON trích xuất, lập luận và độ trễ từng hồ sơ (\texttt{CLM-001}--\texttt{CLM-025}).
+    \item \textbf{Kiểm chứng nhanh offline (0 API):} Chạy \texttt{python -m src.run\_experiment -\{\}-self-test} và \texttt{python -m src.evaluate\_retriever}.
+\end{itemize}
+\end{tcolorbox}
+
+\subsection{Kết quả thực nghiệm định lượng và Đối chiếu hai họ mô hình}
+Bảng~\ref{tab:experiment_results} và Hình~\ref{fig:metrics_comparison} trình bày toàn bộ kết quả định lượng thu được từ 150 lượt thực nghiệm trên hai họ mô hình.
+
+\input{../results/summary_table.tex}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+    % Shared Legend at Top
+    \draw[rounded corners=2pt, draw=black!30, fill=gray!5] (0.85, 4.52) rectangle (15.88, 5.04);
+    \fill[blue!60, draw=blue!75!black] (1.25, 4.65) rectangle (1.60, 4.90);
+    \node[anchor=west] at (1.68, 4.77) {\textbf{Độ chính xác quyết định (\%)} $\uparrow$};
+    \fill[teal!62, draw=teal!80!black] (5.95, 4.65) rectangle (6.30, 4.90);
+    \node[anchor=west] at (6.38, 4.77) {\textbf{Độ chính xác trích dẫn (\%)} $\uparrow$};
+    \fill[red!58, draw=red!78!black] (10.75, 4.65) rectangle (11.10, 4.90);
+    \node[anchor=west] at (11.18, 4.77) {\textbf{Tỷ lệ duyệt nhầm -- FAR (\%)} $\downarrow$};
+
+    % ==================== PANEL (A): GEMINI 3.5 FLASH-LITE ====================
+    \node[font=\footnotesize\bfseries] at (3.70, 4.14) {(a) Thương mại đám mây (\texttt{gemini-3.5-flash-lite})};
+    \foreach \y/\lbl in {0/0\%, 0.85/25\%, 1.70/50\%, 2.55/75\%, 3.40/100\%} {
+        \draw[gray!30, dashed] (0, \y) -- (7.40, \y);
+        \node[anchor=east, font=\scriptsize, text=black!75] at (-0.06, \y) {\lbl};
+    }
+    \draw[thick, black!80] (0, 0) -- (0, 3.65);
+    \draw[thick, black!80] (0, 0) -- (7.40, 0);
+
+    % Cấu hình A: 88, 12, 30 (scale: 100% = 3.40cm)
+    \fill[blue!60, draw=blue!75!black] (0.42, 0) rectangle (0.90, 2.992);
+    \node[above=1pt] at (0.66, 2.992) {88\%};
+    \fill[teal!62, draw=teal!80!black] (1.06, 0) rectangle (1.54, 0.408);
+    \node[above=1pt] at (1.30, 0.408) {12\%};
+    \fill[red!58, draw=red!78!black]   (1.70, 0) rectangle (2.18, 1.020);
+    \node[above=1pt, text=red!75!black] at (1.94, 1.020) {\textbf{30\%}};
+    \node[below=3pt, align=center] at (1.30, 0) {\textbf{Cấu hình A}\\{\tiny Naive RAG}};
+
+    % Cấu hình B: 92, 92, 20
+    \fill[blue!60, draw=blue!75!black] (2.82, 0) rectangle (3.30, 3.128);
+    \node[above=1pt] at (3.06, 3.128) {92\%};
+    \fill[teal!62, draw=teal!80!black] (3.46, 0) rectangle (3.94, 3.128);
+    \node[above=1pt] at (3.70, 3.128) {92\%};
+    \fill[red!58, draw=red!78!black]   (4.10, 0) rectangle (4.58, 0.680);
+    \node[above=1pt, text=red!75!black] at (4.34, 0.680) {\textbf{20\%}};
+    \node[below=3pt, align=center] at (3.70, 0) {\textbf{Cấu hình B}\\{\tiny Hybrid RAG}};
+
+    % Cấu hình C: 100, 100, 0
+    \fill[blue!60, draw=blue!75!black] (5.22, 0) rectangle (5.70, 3.400);
+    \node[above=1pt, font=\tiny\bfseries] at (5.43, 3.400) {100\%};
+    \fill[teal!62, draw=teal!80!black] (5.86, 0) rectangle (6.34, 3.400);
+    \node[above=1pt, font=\tiny\bfseries] at (6.13, 3.400) {100\%};
+    \fill[red!58, draw=red!78!black]   (6.50, 0) rectangle (6.98, 0.045);
+    \node[above=1pt, text=green!45!black] at (6.74, 0.045) {\textbf{0\%}};
+    \node[below=3pt, align=center] at (6.10, 0) {\textbf{Cấu hình C}\\{\tiny Extraction + Rule}};
+
+    % ==================== PANEL (B): GEMMA 4 31B-IT ====================
+    \begin{scope}[xshift=8.50cm]
+        \node[font=\footnotesize\bfseries] at (3.70, 4.14) {(b) Trọng số mở (\texttt{gemma-4-31b-it})};
+        \foreach \y/\lbl in {0/0\%, 0.85/25\%, 1.70/50\%, 2.55/75\%, 3.40/100\%} {
+            \draw[gray!30, dashed] (0, \y) -- (7.40, \y);
+            \node[anchor=east, font=\scriptsize, text=black!75] at (-0.06, \y) {\lbl};
+        }
+        \draw[thick, black!80] (0, 0) -- (0, 3.65);
+        \draw[thick, black!80] (0, 0) -- (7.40, 0);
+
+        % Cấu hình A: 84, 16, 30
+        \fill[blue!60, draw=blue!75!black] (0.42, 0) rectangle (0.90, 2.856);
+        \node[above=1pt] at (0.66, 2.856) {84\%};
+        \fill[teal!62, draw=teal!80!black] (1.06, 0) rectangle (1.54, 0.544);
+        \node[above=1pt] at (1.30, 0.544) {16\%};
+        \fill[red!58, draw=red!78!black]   (1.70, 0) rectangle (2.18, 1.020);
+        \node[above=1pt, text=red!75!black] at (1.94, 1.020) {\textbf{30\%}};
+        \node[below=3pt, align=center] at (1.30, 0) {\textbf{Cấu hình A}\\{\tiny Naive RAG}};
+
+        % Cấu hình B: 92, 80, 20
+        \fill[blue!60, draw=blue!75!black] (2.82, 0) rectangle (3.30, 3.128);
+        \node[above=1pt] at (3.06, 3.128) {92\%};
+        \fill[teal!62, draw=teal!80!black] (3.46, 0) rectangle (3.94, 2.720);
+        \node[above=1pt] at (3.70, 2.720) {80\%};
+        \fill[red!58, draw=red!78!black]   (4.10, 0) rectangle (4.58, 0.680);
+        \node[above=1pt, text=red!75!black] at (4.34, 0.680) {\textbf{20\%}};
+        \node[below=3pt, align=center] at (3.70, 0) {\textbf{Cấu hình B}\\{\tiny Hybrid RAG}};
+
+        % Cấu hình C: 100, 100, 0
+        \fill[blue!60, draw=blue!75!black] (5.22, 0) rectangle (5.70, 3.400);
+        \node[above=1pt, font=\tiny\bfseries] at (5.43, 3.400) {100\%};
+        \fill[teal!62, draw=teal!80!black] (5.86, 0) rectangle (6.34, 3.400);
+        \node[above=1pt, font=\tiny\bfseries] at (6.13, 3.400) {100\%};
+        \fill[red!58, draw=red!78!black]   (6.50, 0) rectangle (6.98, 0.045);
+        \node[above=1pt, text=green!45!black] at (6.74, 0.045) {\textbf{0\%}};
+        \node[below=3pt, align=center] at (6.10, 0) {\textbf{Cấu hình C}\\{\tiny Extraction + Rule}};
+    \end{scope}
+\end{tikzpicture}
+\caption{Trực quan hóa sự dịch chuyển đồng nhất của 3 chỉ số cốt lõi qua các cấu hình A $\to$ B $\to$ C trên cả hai họ mô hình: nâng cấp tầng truy xuất (A $\to$ B) kéo vọt độ chính xác trích dẫn, nhưng chỉ khi tách tầng suy luận bằng \textit{Deterministic Rule Engine} (B $\to$ C) mới triệt tiêu hoàn toàn rủi ro duyệt chi nhầm (\textit{FAR} = 0\%).}
+\label{fig:metrics_comparison}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Đánh giá tách biệt tầng truy xuất và tầng sinh câu trả lời:} Kiểm tra trực tiếp các đoạn văn bản được lấy ra trong log (\texttt{src/evaluate\_retriever.py}) cho thấy: ở Cấu hình A (Dense Top-4, đoạn 500 ký tự), dù \textbf{56,0\%} (14/25) hồ sơ lấy trúng một mảnh nội dung của điều khoản gốc, tỷ lệ giữ nguyên được tiêu đề Điều/Phụ lục cha chỉ còn \textbf{32,0\%} (8/25), kéo độ chính xác trích dẫn xuống 12,0\%--16,0\%. Ngược lại, Cấu hình B (chia đoạn theo cấu trúc + BM25/Dense RRF, Top-7) nâng tỷ lệ truy xuất đúng điều khoản chính lên \textbf{88,0\%} (22/25) và tỷ lệ trúng nhóm điều khoản liên quan đạt \textbf{96,0\%} (24/25), đẩy độ chính xác trích dẫn vọt lên 92,0\% (Gemini) và 80,0\% (Gemma).
+    \item \textbf{Phân tích ma trận nhầm lẫn và giảm thiểu rủi ro tài chính (FAR: 30,0\% $\to$ 20,0\% $\to$ 0,0\%):} Trên cả hai họ mô hình, 100\% hồ sơ \texttt{APPROVE} (8/8) và \texttt{NEED\_REVIEW} (7/7) đều được phân loại đúng ở mọi cấu hình; toàn bộ lỗi tập trung vào \textbf{10 hồ sơ bẫy \texttt{DENY}}. Cấu hình A để lọt 3/10 mẫu \texttt{DENY} sang \texttt{APPROVE} (\textbf{FAR = 30,0\%}); Cấu hình B dù đã truy xuất trúng 100\% điều khoản cho các mẫu bẫy vẫn để lọt 2/10 mẫu sang \texttt{APPROVE} (\textbf{FAR = 20,0\%} -- chứng minh lỗi còn lại nằm ở khâu suy luận của LLM chứ không phải khâu truy xuất); chỉ khi chuyển sang Cấu hình C mới chặn đúng \textbf{10/10 mẫu \texttt{DENY}} (\textbf{FAR = 0,0\%}, \textbf{Macro-F1 = 1,000}).
+    \item \textbf{Đối chiếu mô hình thương mại đám mây và mô hình trọng số mở:} Khi tự suy luận trong Naive RAG, mô hình trọng số mở \texttt{gemma-4-31b-it} kém ổn định hơn (84,0\% so với 88,0\% do phân luồng nhầm mẫu hết hạn đăng kiểm \texttt{CLM-013} sang \texttt{NEED\_REVIEW} và đôi khi sinh thừa dấu \texttt{\textasciigrave\textasciigrave\textasciigrave} cuối chuỗi JSON). Tuy nhiên, trong \textbf{Cấu hình C}, \texttt{gemma-4-31b-it} đạt điểm tuyệt đối ngang bằng mô hình thương mại (đánh đổi bằng độ trễ 8,35s so với 1,29s/mẫu), khẳng định tính khả thi của việc triển khai nội bộ để bảo mật dữ liệu cá nhân (PII).
+\end{itemize}
+
+\subsection{Xác nhận tính trung thực của bài báo nghiên cứu và Phân tích lỗi}
+\label{sec:error_analysis}
+Dựa trên bằng chứng định lượng tại Bảng~\ref{tab:experiment_results} và nhật ký suy luận chi tiết của từng mẫu, Bảng~\ref{tab:paper_verification} tổng hợp kết quả \textbf{xác nhận tính trung thực} đối với các luận điểm khoa học chính của bài báo gốc Lewis và cộng sự (NeurIPS 2020) \cite{lewis2020rag} cũng như các nghiên cứu kế thừa \cite{cormack2009rrf,swissre2024genai}.
+
+\begin{table}[H]
+\centering
+\caption{Đối chiếu và xác nhận tính trung thực các luận điểm của bài báo gốc Lewis và cộng sự (NeurIPS 2020) qua thực nghiệm trên dữ liệu bảo hiểm tiếng Việt}
+\label{tab:paper_verification}
+\footnotesize
+\setlength{\tabcolsep}{5.2pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\textwidth}{L{3.7cm} L{2.45cm} Y Y}
+\toprule
+\textbf{Luận điểm trong bài báo nghiên cứu} & \textbf{Kết luận kiểm chứng} & \textbf{Bằng chứng định lượng thu được} & \textbf{Phân tích giới hạn \& Mở rộng thực tế} \\
+\midrule
+\textbf{Luận điểm 1 \cite{lewis2020rag}:} RAG cập nhật tri thức chuyên ngành qua bộ nhớ phi tham số mà không cần huấn luyện lại mô hình. & \textbf{Xác nhận đúng} & Cả \texttt{gemini-3.5-flash-lite} và \texttt{gemma-4-31b-it} nhận diện chính xác điều khoản đặc thù Bảo Việt (như ngoại lệ xe mới 30 ngày \texttt{CLM-006}, mức khấu trừ riêng 3 triệu \texttt{CLM-014}) mà không cần huấn luyện lại. & Đúng về mặt tiếp nhận tri thức mới, nhưng cần chia đoạn theo cấu trúc Điều/Phụ lục thay vì cắt cứng theo số ký tự cố định. \\
+\addlinespace[4pt]
+\textbf{Luận điểm 2 \cite{lewis2020rag,cormack2009rrf}:} Chất lượng truy xuất quyết định trực tiếp tính xác thực nguồn dẫn và giảm ảo giác. & \textbf{Xác nhận đúng} & Nâng cấp tầng truy xuất từ Cấu hình A sang B giúp tỷ lệ giữ đúng tiêu đề điều khoản tăng từ \textbf{32\% $\to$ 88\%} (trúng điều khoản liên quan đạt \textbf{96\%}), nâng độ chính xác trích dẫn từ \textbf{12\% $\to$ 92\%} (Gemini) và \textbf{16\% $\to$ 80\%} (Gemma), sửa được lỗi \texttt{CLM-016}. & Tuy nhiên, truy xuất đúng 100\% văn bản luật vẫn \textit{chưa đủ} để đảm bảo độ chính xác phán quyết cho bài toán có phép tính số học. \\
+\addlinespace[4pt]
+\textbf{Biên giới hạn thực nghiệm (Phát hiện mở rộng):} RAG thuần có đủ an toàn cho quyết định tài chính đa điều kiện? & \textbf{Chưa đủ an toàn} & Dù truy xuất đủ điều khoản ở Cấu hình B, cả hai họ mô hình vẫn có \textbf{FAR = 20,0\%} (sai trên \texttt{CLM-015}, \texttt{CLM-018}). Tách tầng bằng Rule Engine (Cấu hình C) mới đưa \textbf{FAR $\to$ 0,0\%}. & Bài báo gốc chỉ đánh giá trên hỏi đáp tri thức mở (TriviaQA, NQ); miền bảo hiểm buộc phải kết hợp LLM Extraction với Deterministic Rule Engine \cite{swissre2024genai}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Phân tích sâu ba cơ chế lỗi điển hình từ log thực nghiệm làm sáng tỏ trực tiếp các kết luận trong Bảng~\ref{tab:paper_verification}:
+\begin{enumerate}
+    \item \textbf{Đứt gãy phân cấp Điều/Khoản và bỏ sót mức khấu trừ phụ lục ở Naive RAG (\texttt{CLM-011}, \texttt{CLM-016}):} Cắt cứng 500 ký tự tách rời các khoản con khỏi tiêu đề cha \textit{``Điều 11. Loại trừ trách nhiệm bảo hiểm''}, buộc Cấu hình A chỉ trích dẫn được mã đoạn vô nghĩa (\texttt{NAIVE-041}, \texttt{NAIVE-023}). Đặc biệt ở \texttt{CLM-016} (mất cắp logo/gạt mưa 1.850.000 VNĐ, đơn có \texttt{04-BVVC} nhưng mặt đơn ghi khấu trừ cơ bản 500.000 VNĐ), Cấu hình A bỏ sót mức khấu trừ riêng 2.000.000 VNĐ của \texttt{04-BVVC} nên so sánh nhầm $1.850.000 > 500.000$ và duyệt chi sai (\texttt{APPROVE}), trong khi Cấu hình B truy xuất đủ cả khối phụ lục nên từ chối chính xác.
+    \item \textbf{Ảo giác tự biện minh và đảo thứ tự phép tính đa điều khoản (\texttt{CLM-015}, \texttt{CLM-008}):} Ở \texttt{CLM-015} (chi phí sửa 2.150.000 VNĐ, khấu trừ 2.000.000 VNĐ, báo trễ 09 ngày chịu giảm trừ 10\%, cho số tiền chi trả $\hat{v}_{\text{payout}} = \max(0,\, 1.935.000 - 2.000.000) = 0$ nên phải \texttt{DENY}), cả hai mô hình ở Cấu hình B đều nhân đúng mốc $1.935.000 < 2.000.000$ nhưng vẫn duyệt \texttt{APPROVE}: Gemini tự bịa ra một \textit{``Khoản 3.c Điều 14''} không tồn tại, còn Gemma lập luận \textit{``vẫn APPROVE về nguyên tắc dù số tiền nhận bằng 0 VNĐ''}. Thậm chí ở \texttt{CLM-008}, Gemma (Cấu hình B) tính ngược thành $(5.500.000 - 500.000) \times 90\% = 4.500.000\text{ VNĐ}$ (lệch 50.000 VNĐ so với công thức đúng (\ref{eq:payout}) là $4.450.000\text{ VNĐ}$).
+    \item \textbf{Lỗi chốt nhãn sớm khi sinh JSON tuần tự (\texttt{CLM-018}):} Xe bán tải cho phép chở 850 kg nhưng thực chở 1.320 kg (vượt tải $55{,}29\% > 50\%$ theo Khoản 6 Điều 11). Do trường \texttt{"decision"} nằm trước \texttt{"reasoning"} trong JSON, cơ chế sinh token tuần tự từ trái sang phải (\textit{autoregressive}) đã khiến \textbf{cả hai họ mô hình} ở Cấu hình B phát sinh nhãn \texttt{"APPROVE"} trước khi kịp chia tỷ lệ, rồi ngay sau đó cùng tự phủ định chính mình ngay trong phần giải thích nhưng không thể sửa lại nhãn đã phát ra (xem đối chiếu log thực tế dưới đây). Phát hiện đồng nhất trên cả hai họ mô hình chứng minh giới hạn mang tính cấu trúc khi để LLM phán quyết trực tiếp trong một lượt sinh và khẳng định giá trị thực tiễn của Cấu hình C.
+\end{enumerate}
+
+\begin{tcolorbox}[colback=gray!3,colframe=blue!45!black,boxrule=0.55pt,arc=2pt,left=6pt,right=6pt,top=5pt,bottom=5pt,title={\footnotesize\textbf{Đối chiếu Log thực tế (\texttt{CLM-018}): Xe bán tải chở 1.320 kg / 850 kg cho phép (Quá tải 55,29\% $>$ 50\%)}}]
+\footnotesize
+\begin{minipage}[t]{0.482\textwidth}\raggedright
+\textbf{\textcolor{red!70!black}{Cấu hình B -- Hybrid RAG theo cấu trúc (Duyệt sai)}}\\
+\textit{Tầng truy xuất:} Lấy đúng \texttt{Điều 11 (Nhóm khoản 2 -- Khoản 6)}.\\[2pt]
+\textit{Kết quả JSON thực tế (cả 2 mô hình đều chốt nhãn sai):}
+\begin{itemize}[leftmargin=1.1em,topsep=1pt,itemsep=1.5pt]
+    \item \texttt{"predicted\_label":} \textbf{\textcolor{red!75!black}{\texttt{"APPROVE"}}} \textit{(Duyệt chi sai!)}
+    \item \texttt{"reasoning"} (\texttt{gemini-3.5-flash-lite}): \textit{``Tai nạn đâm vào hộ lan thuộc phạm vi BH... \textbf{Đợi chút}, mức tải 1.320/850 = 1.552 (vượt 55.29\%), rơi vào Khoản 6 Điều 11... \textbf{dẫn tới DENY}.''}
+    \item \texttt{"reasoning"} (\texttt{gemma-4-31b-it}): \textit{``\textbf{Đợi đã, tôi tính lại}: (1320-850)/850 * 100 = 55.29\%... \textbf{Do đó phán quyết phải là DENY}.''}
+\end{itemize}
+\end{minipage}\hfill\vrule width 0.4pt\hfill
+\begin{minipage}[t]{0.482\textwidth}\raggedright
+\textbf{\textcolor{green!45!black}{Cấu hình C -- LLM Extraction + Rule Engine (Đúng 100\%)}}\\
+\textit{Tầng 1 (\texttt{extracted\_json} -- giống nhau trên cả 2 mô hình):}
+\begin{itemize}[leftmargin=1.1em,topsep=1pt,itemsep=1pt]
+    \item {\scriptsize\texttt{"peril\_type": "COLLISION\_OR\_EXTERNAL\_IMPACT"}}
+    \item {\scriptsize\texttt{"driver\_license\_status": "VALID"}}
+    \item {\scriptsize\texttt{"registered\_payload\_kg": 850}}
+    \item {\scriptsize\texttt{"actual\_cargo\_kg": 1320}}
+    \item {\scriptsize\texttt{"estimated\_repair\_cost\_vnd": 19500000}}
+\end{itemize}
+\vspace{1pt}
+\textit{Tầng 2 (\texttt{Deterministic Rule Engine} -- Pha 1):}\\
+Tính $r_{\text{load}} = (1320 - 850)/850 = 0{,}5529 > 0{,}50$ $\Rightarrow$ Kích hoạt luật loại trừ cứng \textbf{Khoản 6 Điều 11}: xuất \textbf{\textcolor{green!45!black}{\texttt{"DENY"}}}, $\hat{v}_{\text{payout}} = 0\text{ VNĐ}$.
+\end{minipage}
+\end{tcolorbox}
+
+% ======================================================================
+% MỤC 6: TỔNG KẾT VÀ ĐỊNH HƯỚNG
+% ======================================================================
+\section{Tổng kết và định hướng}
+
+\subsection{Tổng kết những kết quả đã đạt được}
+Báo cáo đã thực hiện trọn vẹn chu trình nghiên cứu một bài toán NLP ứng dụng thực tế trong ngành bảo hiểm: từ phát biểu hình thức hai bài toán cốt lõi, khảo sát tiến trình phát triển qua ba thế hệ kỹ thuật, chọn lựa và đặc tả chi tiết kiến trúc lai Neuro-Symbolic phù hợp với điều kiện học viên, cho tới triển khai 150 lượt thực nghiệm kiểm chứng tính trung thực của bài báo gốc Lewis và cộng sự (2020) \cite{lewis2020rag}.
+
+Kết quả thực nghiệm khẳng định hai thông điệp cốt lõi: (1) \textbf{cơ chế truy xuất qua bộ nhớ phi tham số của RAG là trung thực và hiệu quả} trong việc tiếp nhận quy tắc bảo hiểm mới không cần huấn luyện lại, đặc biệt khi kết hợp chia đoạn theo cấu trúc pháp lý và tìm kiếm lai BM25+Dense (nâng độ chính xác trích dẫn lên 80\%--92\%); nhưng (2) \textbf{để đưa vào vận hành hệ thống bồi thường lõi với yêu cầu không sai sót tài chính}, cần đặt LLM làm tầng \textit{LLM Extraction} phía trước một \textbf{Deterministic Rule Engine}. Sự kết hợp này không chỉ đưa tỷ lệ duyệt chi nhầm (\texttt{FAR}) về 0,0\% mà còn giúp mô hình trọng số mở (\texttt{gemma-4-31b-it}) đạt độ chính xác 100,0\% ngang bằng mô hình thương mại đám mây.
+
+\subsection{Định hướng nghiên cứu và phát triển mở rộng}
+Từ những giới hạn bộc lộ qua khảo sát và phân tích lỗi tại Mục~\ref{sec:error_analysis}, học viên xác định 5 hướng nghiên cứu và phát triển tiếp theo:
+
+\begin{enumerate}
+    \item \textbf{Đồ thị tri thức điều khoản hợp đồng (\textit{GraphRAG}):} Mô hình hóa tường minh quan hệ tham chiếu chéo, ghi đè và ngoại lệ giữa Quy tắc gốc, Giấy chứng nhận bảo hiểm và các Phụ lục tái tục hằng năm nhằm giải quyết suy luận đa bước trên các hợp đồng bảo hiểm thương mại hàng trăm trang.
+    \item \textbf{Tự động chuyển văn bản quy tắc sang mã luật:} Thay vì viết tay hàm \texttt{RuleEngine} mỗi khi doanh nghiệp ban hành sản phẩm mới, nghiên cứu dùng LLM biên dịch tự động văn bản quy tắc sang ngôn ngữ đặc tả miền (\textit{DSL / Prolog}) đi kèm bộ kiểm chứng logic để giảm chi phí bảo trì phần mềm.
+    \item \textbf{Mở rộng bộ dữ liệu kiểm thử bảo hiểm tiếng Việt ẩn danh:} Mở rộng tập \texttt{claims\_benchmark.jsonl} hiện tại lên quy mô hàng trăm hồ sơ đa sản phẩm (xe cơ giới, sức khỏe, tài sản) bằng kỹ thuật sinh dữ liệu tổng hợp không chứa PII và có thẩm định viên thực tế kiểm duyệt, khắc phục tình trạng thiếu hụt bộ dữ liệu mở ngoài InsuranceQA \cite{feng2015insuranceqa}.
+    \item \textbf{Tối ưu hóa mô hình ngôn ngữ nhỏ triển khai nội bộ:} Kết quả thực nghiệm cho thấy \texttt{gemma-4-31b-it} đạt độ chính xác 100\% ở Cấu hình C nhưng độ trễ còn cao (8,35s/mẫu). Hướng phát triển thiết thực là chưng cất tri thức và fine-tune bằng QLoRA trên các mô hình nhỏ 4B--8B tham số (hoặc kiến trúc MoE kích hoạt 4B như \texttt{gemma-4-26b-a4b}) để vận hành hoàn toàn nội bộ với độ trễ dưới 2 giây/mẫu \cite{swissre2024genai}.
+    \item \textbf{Đối chiếu bồi thường đa phương thức:} Mở rộng tầng trích xuất đầu vào bằng các mô hình ngôn ngữ -- thị giác (\textit{VLMs}) kết hợp Document AI \cite{huang2022layoutlmv3} để tự động đối chiếu chéo giữa tường trình văn bản, ảnh chụp hiện trường va chạm và hóa đơn sửa chữa nhằm phát hiện mâu thuẫn cơ chế tai nạn ngay tại bước phân luồng đầu tiên.
+\end{enumerate}
+
+{\small
+\let\oldthebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\oldthebibliography{#1}\setlength{\itemsep}{1pt}\setlength{\parskip}{1.5pt}}
+\bibliographystyle{plain}
+\bibliography{references}}
+
+\end{document}

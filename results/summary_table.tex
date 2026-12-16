@@ -1,0 +1,23 @@
+\begin{table}[H]
+\centering
+\caption{Kết quả thực nghiệm 3 cấu hình trên 2 họ mô hình --- thương mại đám mây (\texttt{gemini-3.5-flash-lite}) và trọng số mở (\texttt{gemma-4-31b-it}) --- với 25 hồ sơ kiểm thử (\texttt{temperature = 0.0})}
+\label{tab:experiment_results}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.34}
+\begin{tabularx}{\textwidth}{l Y c c c c c}
+\toprule
+\textbf{Mô hình} & \textbf{Cấu hình} & \textbf{Decision Acc} & \textbf{Macro-F1} & \textbf{FAR} $\downarrow$ & \textbf{Citation Acc} & \textbf{Độ trễ} \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{Thương mại (đám mây)}\\{\scriptsize\texttt{gemini-3.5-flash-lite}}}}
+ & A: Naive RAG (500 ký tự) & 88,0\% (22/25) & 0,888 & 30,0\% (3/10) & 12,0\% (3/25) & \textbf{1,17s} \\
+ & B: Hybrid RAG theo cấu trúc & 92,0\% (23/25) & 0,926 & 20,0\% (2/10) & 92,0\% (23/25) & 1,37s \\
+ & \textbf{C: LLM Extraction + Rule Engine} & \textbf{100,0\% (25/25)} & \textbf{1,000} & \textbf{0,0\% (0/10)} & \textbf{100,0\% (25/25)} & 1,29s \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{Trọng số mở}\\{\scriptsize\texttt{gemma-4-31b-it}}}}
+ & A: Naive RAG (500 ký tự) & 84,0\% (21/25) & 0,842 & 30,0\% (3/10) & 16,0\% (4/25) & 5,99s \\
+ & B: Hybrid RAG theo cấu trúc & 92,0\% (23/25) & 0,926 & 20,0\% (2/10) & 80,0\% (20/25) & 7,22s \\
+ & \textbf{C: LLM Extraction + Rule Engine} & \textbf{100,0\% (25/25)} & \textbf{1,000} & \textbf{0,0\% (0/10)} & \textbf{100,0\% (25/25)} & 8,35s \\
+\bottomrule
+\end{tabularx}
+\end{table}
