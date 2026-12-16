@@ -47,6 +47,7 @@ from src.retrieval import (
 from src.rule_engine import evaluate_claim_rules
 from src.schemas import (
     ClaimExtractionSchema,
+    RAGDecisionOrderOnly,
     RAGDecisionOutput,
     RAGDecisionReasoningFirst,
 )
@@ -438,7 +439,7 @@ def main() -> None:
     narrative_query_vecs: np.ndarray | None = None
     embed_latency_per_claim = 0.0
 
-    needs_retrieval = any(c in args.configs for c in ("A", "B", "B_COT"))
+    needs_retrieval = any(c in args.configs for c in ("A", "B", "B_ORD", "B_COT"))
     if needs_retrieval:
         naive_chunks = build_naive_pdf_chunks(DEFAULT_PDF_PATH, chunk_size=500, overlap=50)
         struct_chunks = build_structured_md_chunks(DEFAULT_MD_PATH)
@@ -544,7 +545,7 @@ def main() -> None:
                 total_latency = embed_latency_per_claim + ret_sec + llm_sec
                 extra_payload["retrieved_chunks"] = [c.chunk_id for c in top_chunks]
 
-            elif cfg in ("B", "B_COT"):
+            elif cfg in ("B", "B_ORD", "B_COT"):
                 assert hybrid_retriever is not None and narrative_query_vecs is not None
                 t_ret0 = time.perf_counter()
                 top_chunks = hybrid_retriever.retrieve(
@@ -559,7 +560,12 @@ def main() -> None:
                     policy_info=claim["policy_info"],
                     narrative=claim["narrative"],
                 )
-                schema_cls = RAGDecisionOutput if cfg == "B" else RAGDecisionReasoningFirst
+                if cfg == "B":
+                    schema_cls = RAGDecisionOutput
+                elif cfg == "B_ORD":
+                    schema_cls = RAGDecisionOrderOnly
+                else:
+                    schema_cls = RAGDecisionReasoningFirst
                 parsed, llm_sec, used_model = call_gemini_structured(
                     client=client,
                     model_name=args.model,

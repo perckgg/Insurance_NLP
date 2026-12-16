@@ -1,28 +1,29 @@
 \begin{table}[H]
 \centering
-\caption{Kết quả thực nghiệm có đối chứng trên \texttt{gemini-3.5-flash-lite} (tổng $n=45$: 25 Dev + 20 Held-out độc lập) và đối chiếu chéo \texttt{gemma-4-31b-it} trên tập Held-out ($n=20$), dùng chung prompt, \texttt{top\_k = 5}, \texttt{temperature = 0.0}. Khoảng trong ngoặc vuông là khoảng tin cậy 95\% Wilson.}
+\caption{Kết quả chính trên tập \textbf{Held-out độc lập ($n=20$, 7 \texttt{DENY})} của hai họ mô hình và số liệu tham chiếu phụ trên Dev ($n=25$) / Gộp ($n=45$) của Gemini (dùng chung prompt, \texttt{top\_k = 5}, \texttt{temperature = 0.0}). Ngoặc vuông là khoảng tin cậy 95\% Wilson.}
 \label{tab:experiment_results}
 \footnotesize
-\setlength{\tabcolsep}{3.0pt}
-\renewcommand{\arraystretch}{1.26}
+\setlength{\tabcolsep}{2.7pt}
+\renewcommand{\arraystretch}{1.24}
 \begin{tabularx}{\textwidth}{l Y c c c c c}
 \toprule
-\textbf{Mô hình / Tập} & \textbf{Cấu hình} & \shortstack{\textbf{Decision Acc}\\\textbf{(95\% CI)}} & \textbf{F1} & \shortstack{\textbf{FAR} $\downarrow$\\\textbf{(95\% CI)}} & \shortstack{\textbf{Citation}\\\textbf{Acc}} & \textbf{Độ trễ} \\
+\textbf{Mô hình} & \textbf{Cấu hình} & \shortstack{\textbf{Acc Held-out}\\\textbf{(95\% CI)}} & \shortstack{\textbf{FAR Held-out} $\downarrow$\\\textbf{(95\% CI)}} & \shortstack{\textbf{Cite}\\\textbf{HO}} & \shortstack{\textbf{Độ trễ}\\\textbf{HO}} & \shortstack{\textbf{Tham chiếu phụ}\\\textbf{Dev / Gộp ($n=45$)}} \\
 \midrule
-\multirow{6}{*}{\shortstack[l]{\textbf{Thương mại}\\{\scriptsize\texttt{gemini-3.5-flash-lite}}\\\textit{Tổng $n=45$}\\\textit{(25 Dev + 20 HO)}}}
- & 0: Closed-Book (không ngữ cảnh) & 80,0\% [66,2--89,1] & 0,798 & 17,6\% [6,2--41,0] & 17,8\% & 1,39s \\
- & A: Naive RAG (PDF 500 ký tự, Top-5) & 75,6\% [61,3--85,8] & 0,759 & 29,4\% [13,3--53,1] & 22,2\% & \textbf{1,11s} \\
- & B: Hybrid RAG (Top-5, Decision-first) & 86,7\% [73,8--93,7] & 0,871 & 23,5\% [9,6--47,3] & 88,9\% & 1,19s \\
- & B-CoT: Hybrid RAG (Top-5, Reasoning-first) & 97,8\% [88,4--99,6] & 0,977 & \textbf{0,0\%} [0,0--18,4] & 86,7\% & 1,54s \\
- & FC: Full-Context (34K ký tự, Reasoning-first) & 95,6\% [85,2--98,8] & 0,958 & 11,8\% [3,3--34,3] & \textbf{97,8\%} & 1,65s \\
- & \textbf{C: Extraction + Rule Engine (Non-RAG)} & \textbf{100,0\%} [92,1--100] & \textbf{1,000} & \textbf{0,0\%} [0,0--18,4] & 100,0\%$^*$ & 1,18s \\
+\multirow{7}{*}{\shortstack[l]{\textbf{Thương mại}\\{\scriptsize\texttt{gemini-3.5-flash-lite}}\\\textit{Chính: HO $n=20$}\\\textit{Phụ: Dev $n=25$}}}
+ & 0: Closed-Book (không ngữ cảnh) & 85,0\% [64,0--94,8] & 0,0\% [0,0--35,4] & 15,0\% & 1,37s & 76,0\% / 80,0\% \\
+ & A: Naive RAG (PDF 500 ký tự, Top-5) & 85,0\% [64,0--94,8] & 28,6\% [8,2--64,1] & 25,0\% & \textbf{1,11s} & 68,0\% / 75,6\% \\
+ & B: Hybrid RAG (Decision-first, mô tả ngắn) & 85,0\% [64,0--94,8] & 28,6\% [8,2--64,1] & 95,0\% & 1,13s & 88,0\% / 86,7\% \\
+ & \textbf{B-Ord: Hybrid RAG (chỉ đảo thứ tự)} & \textbf{100,0\%} [83,9--100] & \textbf{0,0\%} [0,0--35,4] & 90,0\% & 1,44s & 96,0\% / 97,8\% \\
+ & B-CoT: Hybrid RAG (đảo thứ tự + checklist) & \textbf{100,0\%} [83,9--100] & \textbf{0,0\%} [0,0--35,4] & 90,0\% & 1,50s & 96,0\% / 97,8\% \\
+ & FC: Full-Context (34K, checklist) & 95,0\% [76,4--99,1] & 14,3\% [2,6--51,3] & \textbf{100,0\%} & 1,61s & 96,0\% / 95,6\% \\
+ & \textbf{C: Extraction + Rule Engine (Non-RAG)} & \textbf{100,0\%} [83,9--100] & \textbf{0,0\%} [0,0--35,4] & 100,0\%$^*$ & 1,21s & 100,0\% / 100,0\% \\
 \midrule
-\multirow{4}{*}{\shortstack[l]{\textbf{Trọng số mở}\\{\scriptsize\texttt{gemma-4-31b-it}}\\\textit{Held-out $n=20$}\\\textit{(7 DENY)}}}
- & B: Hybrid RAG (Top-5, Decision-first) & 90,0\% [69,9--97,2] & 0,897 & 0,0\% [0,0--35,4] & 90,0\% & \textbf{6,36s} \\
- & B-CoT: Hybrid RAG (Top-5, Reasoning-first) & 95,0\% [76,4--99,1] & 0,949 & 0,0\% [0,0--35,4] & \textbf{95,0\%} & 12,20s \\
- & FC: Full-Context (34K ký tự, Reasoning-first) & \textbf{100,0\%} [83,9--100] & \textbf{1,000} & 0,0\% [0,0--35,4] & \textbf{95,0\%} & 14,13s \\
- & \textbf{C: Extraction + Rule Engine (Non-RAG)} & \textbf{100,0\%} [83,9--100] & \textbf{1,000} & 0,0\% [0,0--35,4] & 100,0\%$^*$ & 8,91s \\
+\multirow{4}{*}{\shortstack[l]{\textbf{Trọng số mở}\\{\scriptsize\texttt{gemma-4-31b-it}}\\\textit{Chỉ chạy HO}\\\textit{($n=20$, 7 DENY)}}}
+ & B: Hybrid RAG (Decision-first, mô tả ngắn) & 90,0\% [69,9--97,2] & 0,0\% [0,0--35,4] & 90,0\% & \textbf{6,36s} & -- \\
+ & B-CoT: Hybrid RAG (đảo thứ tự + checklist) & 95,0\% [76,4--99,1] & 0,0\% [0,0--35,4] & \textbf{95,0\%} & 12,20s & -- \\
+ & \textbf{FC: Full-Context (34K, checklist)} & \textbf{100,0\%} [83,9--100] & 0,0\% [0,0--35,4] & \textbf{95,0\%} & 14,13s & -- \\
+ & \textbf{C: Extraction + Rule Engine (Non-RAG)} & \textbf{100,0\%} [83,9--100] & 0,0\% [0,0--35,4] & 100,0\%$^*$ & 8,91s & -- \\
 \bottomrule
-\multicolumn{7}{@{}p{\textwidth}@{}}{\scriptsize $^*$Lưu ý: Citation Acc của Cấu hình C được ánh xạ tất định từ mã luật Python khi trích xuất đúng sự kiện, không đo năng lực tự sinh trích dẫn NLP như các cấu hình 0, A, B, B-CoT, FC. Tách riêng trên \texttt{gemini-3.5-flash-lite}, kết quả trên Dev ($n=25$) / Held-out ($n=20$) lần lượt là: 0 (76\%/85\%), A (68\%/85\%), B (88\%/85\%), B-CoT (96\%/100\%), FC (96\%/95\%), C (100\%/100\%).}
+\multicolumn{7}{@{}p{\textwidth}@{}}{\scriptsize $^*$Citation Acc của Cấu hình C được ánh xạ tất định từ mã luật Python khi trích xuất đúng sự kiện, không đo năng lực sinh trích dẫn NLP. Trên tập gộp $n=45$ (17 \texttt{DENY}) của \texttt{gemini-3.5-flash-lite}, FAR và Citation Acc lần lượt là: 0 (17,6\% / 17,8\%), A (29,4\% / 22,2\%), B (23,5\% / 88,9\%), B-Ord (0,0\% / 88,9\%), B-CoT (0,0\% / 86,7\%), FC (11,8\% / 97,8\%), C (0,0\% / 100,0\%$^*$).}
 \end{tabularx}
 \end{table}

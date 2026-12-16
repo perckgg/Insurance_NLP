@@ -135,14 +135,15 @@ def compute_config_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-CONFIG_ORDER = ["0", "A", "B", "B_COT", "FC", "C"]
+CONFIG_ORDER = ["0", "A", "B", "B_ORD", "B_COT", "FC", "C"]
 
 CONFIG_LABELS = {
     "0": "0 – Closed-Book LLM (không ngữ cảnh)",
     "A": "A – Naive RAG (PDF 500 ký tự, Dense Top-5)",
     "B": "B – Hybrid RAG theo cấu trúc (Top-5, Decision-first)",
-    "B_COT": "B-CoT – Hybrid RAG theo cấu trúc (Top-5, Reasoning-first)",
-    "FC": "FC – Full-Context LLM (toàn bộ 34K ký tự, Reasoning-first)",
+    "B_ORD": "B-Ord – Hybrid RAG theo cấu trúc (Top-5, chỉ đảo thứ tự Reasoning-first)",
+    "B_COT": "B-CoT – Hybrid RAG theo cấu trúc (Top-5, Reasoning-first + Checklist)",
+    "FC": "FC – Full-Context LLM (toàn bộ 34K ký tự, Reasoning-first + Checklist)",
     "C": "C – LLM Extraction + Deterministic Rule Engine (Non-RAG)",
 }
 

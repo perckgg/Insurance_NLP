@@ -10,8 +10,9 @@
 0 – Closed-Book LLM (không ngữ cảnh) & 76.0\% (19/25) & 0.761 & 30.0\% (3/10) & 20.0\% & 1.41s \\
 A – Naive RAG (PDF 500 ký tự, Dense Top-5) & 68.0\% (17/25) & 0.680 & 30.0\% (3/10) & 20.0\% & 1.11s \\
 B – Hybrid RAG theo cấu trúc (Top-5, Decision-first) & 88.0\% (22/25) & 0.885 & 20.0\% (2/10) & 84.0\% & 1.24s \\
-B-CoT – Hybrid RAG theo cấu trúc (Top-5, Reasoning-first) & 96.0\% (24/25) & 0.959 & 0.0\% (0/10) & 84.0\% & 1.57s \\
-FC – Full-Context LLM (toàn bộ 34K ký tự, Reasoning-first) & 96.0\% (24/25) & 0.963 & 10.0\% (1/10) & 96.0\% & 1.69s \\
+B-Ord – Hybrid RAG theo cấu trúc (Top-5, chỉ đảo thứ tự Reasoning-first) & 96.0\% (24/25) & 0.959 & 0.0\% (0/10) & 88.0\% & 1.25s \\
+B-CoT – Hybrid RAG theo cấu trúc (Top-5, Reasoning-first + Checklist) & 96.0\% (24/25) & 0.959 & 0.0\% (0/10) & 84.0\% & 1.57s \\
+FC – Full-Context LLM (toàn bộ 34K ký tự, Reasoning-first + Checklist) & 96.0\% (24/25) & 0.963 & 10.0\% (1/10) & 96.0\% & 1.69s \\
 C – LLM Extraction + Deterministic Rule Engine (Non-RAG) & 100.0\% (25/25) & 1.000 & 0.0\% (0/10) & 100.0\%$^{*}$ & 1.15s \\
 \bottomrule
 \end{tabular}

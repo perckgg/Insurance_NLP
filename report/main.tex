@@ -65,7 +65,7 @@
 \setcounter{page}{1}
 
 \begin{tcolorbox}[colback=blue!3,colframe=blue!45!black,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=5.5pt,bottom=5.5pt]
-\noindent\small\textbf{Tóm tắt nội dung.} Ngành bảo hiểm vận hành dựa trên khối lượng lớn văn bản phi cấu trúc và bán cấu trúc như quy tắc sản phẩm, phụ lục điều khoản bổ sung và tường trình sự cố tự do. Báo cáo khảo sát và thực nghiệm bài toán \textit{Tự động hóa xử lý bồi thường và trích xuất điều khoản hợp đồng bảo hiểm} qua 6 phần: phát biểu bài toán, khảo sát ba thế hệ NLP (22 tài liệu), lựa chọn và phân tích chi tiết hai hướng tiếp cận bổ trợ nhau (\textit{In-Context RAG / Full-Context LLM} và kiến trúc không dùng RAG \textit{LLM Extraction + Deterministic Rule Engine}), thực nghiệm có đối chứng trên văn bản \textit{Quy tắc Bảo hiểm xe ô tô Bảo Việt} ($\sim$34.000 ký tự) cùng 45 hồ sơ kiểm thử (25 Dev + 20 Held-out độc lập viết sau khi khóa bộ luật, tổng 350 lượt suy luận trên \texttt{gemini-3.5-flash-lite} và \texttt{gemma-4-31b-it}), và tổng kết định hướng. Kết quả chính trên \texttt{gemini-3.5-flash-lite} ($n=45$, kèm khoảng tin cậy 95\% Wilson): \textit{Closed-Book} đạt độ chính xác quyết định 80,0\% nhưng chỉ đạt 17,8\% trích dẫn đúng; \textit{Naive RAG} (cắt 500 ký tự) tụt xuống 75,6\% (22,2\% trích dẫn); \textit{Hybrid RAG theo cấu trúc} (Decision-first) đạt 86,7\% (FAR 23,5\%); đảo thứ tự sang \textit{Reasoning-first} (\textbf{B-CoT}) nâng độ chính xác lên \textbf{97,8\%} và giảm FAR về \textbf{0,0\%}; \textit{Full-Context} (34K ký tự) đạt trích dẫn NLP cao nhất (\textbf{97,8\%}) nhưng vẫn mắc 2 lỗi chia nhẩm quá tải (FAR 11,8\% trên Gemini, 0,0\% trên Gemma 4 Held-out); còn \textbf{Cấu hình C} (Non-RAG, đã loại bỏ rò rỉ dữ liệu test) đạt \textbf{100,0\%} trên cả 25 Dev và 20 Held-out ở hai mô hình với đánh đổi phải sửa mã nguồn khi thay đổi quy tắc.
+\noindent\small\textbf{Tóm tắt nội dung.} Ngành bảo hiểm vận hành dựa trên khối lượng lớn văn bản phi cấu trúc và bán cấu trúc như quy tắc sản phẩm, phụ lục điều khoản bổ sung và tường trình sự cố tự do. Báo cáo khảo sát và thực nghiệm bài toán \textit{Tự động hóa xử lý bồi thường và trích xuất điều khoản hợp đồng bảo hiểm} qua 6 phần: phát biểu bài toán, khảo sát ba thế hệ NLP (22 tài liệu), lựa chọn và phân tích chi tiết hai hướng tiếp cận bổ trợ nhau (\textit{In-Context RAG / Full-Context LLM} và kiến trúc không dùng RAG \textit{LLM Extraction + Deterministic Rule Engine}), thực nghiệm có đối chứng trên văn bản \textit{Quy tắc Bảo hiểm xe ô tô Bảo Việt} ($\sim$34.000 ký tự) cùng 20 hồ sơ \textbf{Held-out độc lập} (viết sau khi khóa bộ luật) và 25 hồ sơ Dev tham chiếu (tổng 395 lượt suy luận trên \texttt{gemini-3.5-flash-lite} và \texttt{gemma-4-31b-it}), và tổng kết định hướng. Kết quả chính trên tập \textbf{Held-out ($n=20$)} với \texttt{gemini-3.5-flash-lite}: \textit{Closed-Book} (0), \textit{Naive RAG} (A) và \textit{Hybrid RAG Decision-first} (B) cùng đạt 85,0\% quyết định, nhưng trích dẫn tăng mạnh từ 15,0\% $\to$ 25,0\% $\to$ 95,0\%; chỉ đảo thuần túy thứ tự trường JSON sang \textit{Reasoning-first} (\textbf{B-Ord}, giữ nguyên mô tả ngắn của B) đã nâng độ chính xác lên \textbf{100,0\% (20/20)} và giảm FAR từ 28,6\% về \textbf{0,0\%} (ngang \textbf{B-CoT} có thêm checklist và ngang \textbf{C}); \textit{Full-Context} (34K ký tự) đạt trích dẫn NLP \textbf{100,0\%} trên Gemini Held-out (1 lỗi chia nhẩm quá tải, FAR 14,3\%) và đạt \textbf{20/20} trên \texttt{gemma-4-31b-it} Held-out; còn \textbf{Cấu hình C} (Non-RAG, không rò rỉ) đạt \textbf{20/20 (100\%)} trên Held-out ở cả hai mô hình (và 25/25 trên Dev với Gemini) với đánh đổi phải sửa mã nguồn khi quy tắc thay đổi.
 \end{tcolorbox}
 
 % ======================================================================
@@ -207,12 +207,12 @@ trong đó phân phối truy xuất $p_\eta(z \mid x) \propto \exp\big(\mathbf{d
 \begin{itemize}
     \item \textbf{Cấu hình 0 (Closed-Book LLM):} Không cung cấp văn bản quy tắc, đo năng lực ghi nhớ tham số thuần túy của LLM.
     \item \textbf{Cấu hình A (Naive RAG, Top-5):} Cắt cứng PDF 12 trang theo cửa sổ 500 ký tự (76 đoạn), truy xuất Cosine đơn thuần.
-    \item \textbf{Cấu hình B \& B-CoT (Hybrid RAG theo cấu trúc, Top-5):} Chia đoạn văn bản Markdown theo ranh giới \texttt{Phần $\to$ Điều $\to$ Phụ lục} (25 khối, luôn gắn tiêu đề cha vào nhóm khoản dài như Điều 11), kết hợp tìm kiếm lai \textbf{BM25} \cite{robertson2009bm25} và Dense Embedding qua \textbf{RRF} \cite{cormack2009rrf}:
+    \item \textbf{Cấu hình B, B-Ord \& B-CoT (Hybrid RAG theo cấu trúc, Top-5):} Chia đoạn văn bản Markdown theo ranh giới \texttt{Phần $\to$ Điều $\to$ Phụ lục} (25 khối, luôn gắn tiêu đề cha vào nhóm khoản dài như Điều 11), kết hợp tìm kiếm lai \textbf{BM25} \cite{robertson2009bm25} và Dense Embedding qua \textbf{RRF} \cite{cormack2009rrf}:
     \begin{equation}
         \text{Score}_{\text{RRF}}(d, q) = \frac{w_{\text{dense}}}{k + \text{rank}_{\text{dense}}(d, q)} + \frac{w_{\text{bm25}}}{k + \text{rank}_{\text{bm25}}(d, q)}
         \label{eq:rrf}
     \end{equation}
-    với $w_{\text{dense}} = 0{,}55$, $w_{\text{bm25}} = 0{,}45$, $k = 30$. Đặc biệt, \textbf{Cấu hình B} giữ thứ tự JSON \textit{Decision-first} (\texttt{decision $\to$ reasoning}), còn \textbf{Cấu hình B-CoT} giữ nguyên truy xuất và prompt nhưng đảo sang \textit{Reasoning-first} (\texttt{reasoning $\to$ decision}) để kiểm chứng trực tiếp hiệu ứng chốt nhãn sớm.
+    với $w_{\text{dense}} = 0{,}55$, $w_{\text{bm25}} = 0{,}45$, $k = 30$. Để tách bạch hoàn toàn ảnh hưởng của \textit{thứ tự trường JSON} khỏi \textit{hướng dẫn phân tích từng bước}, ta tạo 3 biến thể trên cùng truy xuất và cùng prompt: (i) \textbf{B} (\textit{Decision-first}, mô tả ngắn gọn); (ii) \textbf{B-Ord} (giữ nguyên 100\% câu mô tả ngắn của B, \textit{chỉ đảo thứ tự} \texttt{reasoning $\to$ cited\_clauses $\to$ decision}); và (iii) \textbf{B-CoT} (đảo thứ tự kèm checklist kiểm tra từng bước trong mô tả trường \texttt{reasoning}).
     \item \textbf{Cấu hình FC (Full-Context LLM, Reasoning-first):} Do toàn bộ quy tắc xe ô tô chỉ dài $\sim$34.000 ký tự ($\sim$10--12 nghìn tokens), hoàn toàn nằm gọn trong cửa sổ ngữ cảnh LLM hiện đại, Cấu hình FC đưa \textit{100\% văn bản quy tắc} vào prompt để trả lời trực tiếp câu hỏi liệu RAG có thực sự cần thiết trên văn bản đơn lẻ cỡ trung bình và kiểm tra hiện tượng suy giảm suy luận ở ngữ cảnh dài \cite{liu2024lostinthemiddle}.
 \end{itemize}
 
@@ -285,33 +285,33 @@ Khác với các cấu hình RAG và Full-Context phía trên, \textbf{Cấu hì
 \end{enumerate}
 
 % ======================================================================
-% MỤC 5: THÍ NGHIỆM VÀ KIỂM CHỨNG THỰC NGHIỆM
+% MỤC 5: THÍ NGHIỆM VÀ XÁC NHẬN TÍNH TRUNG THỰC CỦA BÀI BÁO NGHIÊN CỨU
 % ======================================================================
-\section{Thí nghiệm và kiểm chứng thực nghiệm}
+\section{Thí nghiệm và xác nhận tính trung thực của bài báo nghiên cứu}
 
 \subsection{Mục tiêu kiểm chứng, Kiểm soát rò rỉ dữ liệu và Thiết lập thực nghiệm}
-Mục tiêu của phần thực nghiệm là: (1) \textbf{kiểm chứng thực nghiệm các giả thuyết thực tiễn} kế thừa từ nguyên lý bộ nhớ phi tham số của Lewis và cộng sự (NeurIPS 2020) \cite{lewis2020rag} dưới dạng \textit{In-Context RAG} khi chuyển sang văn bản pháp lý bảo hiểm tiếng Việt (nhấn mạnh rằng thí nghiệm không huấn luyện lại mô hình BART+DPR hay cài đặt phép tổng biên hóa xác suất của RAG-Sequence gốc); (2) \textbf{đối chứng trực tiếp với hai baseline thiết yếu} là \textit{Closed-Book} (không ngữ cảnh) và \textit{Full-Context} (đưa toàn bộ 34.000 ký tự quy tắc vào prompt); (3) \textbf{kiểm chứng giả thuyết thứ tự trường JSON} (đảo \texttt{reasoning} lên trước \texttt{decision} trong \textbf{B-CoT}); và (4) \textbf{đánh giá công bằng kiến trúc Non-RAG (Cấu hình C)} trên tập kiểm thử độc lập (\textit{held-out}) sau khi loại bỏ rò rỉ dữ liệu.
+Mục tiêu của phần thực nghiệm là: (1) \textbf{kiểm chứng thực nghiệm các giả thuyết thực tiễn} kế thừa từ nguyên lý bộ nhớ phi tham số của bài báo nền tảng Lewis và cộng sự (NeurIPS 2020) \cite{lewis2020rag} dưới dạng \textit{In-Context RAG} khi chuyển sang văn bản pháp lý bảo hiểm tiếng Việt (nhấn mạnh rằng thí nghiệm không huấn luyện lại mô hình BART+DPR hay cài đặt phép tổng biên hóa xác suất của RAG-Sequence gốc); (2) \textbf{đối chứng trực tiếp với hai baseline thiết yếu} là \textit{Closed-Book} (không ngữ cảnh) và \textit{Full-Context} (đưa toàn bộ 34.000 ký tự quy tắc vào prompt); (3) \textbf{tách bạch độc lập hiệu ứng thứ tự trường JSON (\textbf{B-Ord}) khỏi checklist CoT (\textbf{B-CoT})}; và (4) \textbf{đánh giá công bằng kiến trúc Non-RAG (Cấu hình C)} với \textbf{tập Held-out ($n=20$) là kết quả chính} (còn tập Dev $n=25$ và gộp $n=45$ đóng vai trò tham chiếu phụ).
 
 \textbf{Bộ dữ liệu kiểm thử (45 hồ sơ không chứa PII, tuân thủ NDA) và Giao thức chống rò rỉ:}
 \begin{itemize}
     \item \textit{Kho văn bản quy tắc hợp đồng ($\mathcal{D}$):} Bộ \textit{Quy tắc Bảo hiểm tự nguyện xe ô tô Bảo Việt} công khai (Quyết định 5688/QĐ-BHBV), dung lượng 33.947 ký tự (12 trang PDF / Markdown sạch) gồm Phần I, Điều 1--15 và 4 Phụ lục (\texttt{01-BVVC}--\texttt{04-BVVC}).
-    \item \textit{Tập phát triển \texttt{claims\_benchmark.jsonl} (Dev, $n=25$):} Gồm 8 \texttt{APPROVE}, 10 \texttt{DENY} (bẫy thủy kích, cồn, sai hạng bằng, hết hạn đăng kiểm, khấu trừ phụ lục, giảm trừ 10\% và quá tải $>50\%$) và 7 \texttt{NEED\_REVIEW}.
-    \item \textit{Tập kiểm thử độc lập \texttt{claims\_heldout.jsonl} (Held-out, $n=20$, mã \texttt{CLM-026}--\texttt{CLM-045}):} Nhằm khắc phục rủi ro \textit{tune on test}, toàn bộ ví dụ con số hoặc tình huống cụ thể trong \texttt{schemas.py} và prompt Cấu hình C đã được xóa sạch, và mã nguồn \texttt{rule\_engine.py} được \textbf{khóa cứng} tại commit \texttt{7719e59} \textit{trước khi} biên soạn tập Held-out (commit \texttt{d54411b}). Tập Held-out gồm 7 \texttt{APPROVE}, 7 \texttt{DENY} và 6 \texttt{NEED\_REVIEW}, bao phủ thêm nhiều tình huống chưa từng xuất hiện ở tập Dev (quá thời hiệu 410 ngày -- Khoản 1 Điều 9; đi ngược chiều -- Khoản 5 Điều 11; hao mòn cơ khí -- Khoản 9 Điều 11; rách lốp đơn thuần -- Khoản 12 Điều 11; xe mới quá 30 ngày; quá tải biên 30\%--35\% chịu phạt 10\% so với 56\% bị từ chối; phá hoại của người thứ ba; chờ phiếu đo nồng độ cồn).
+    \item \textit{Tập phát triển \texttt{claims\_benchmark.jsonl} (Dev, $n=25$ -- tham chiếu phụ):} Gồm 8 \texttt{APPROVE}, 10 \texttt{DENY} (bẫy thủy kích, cồn, sai hạng bằng, hết hạn đăng kiểm, khấu trừ phụ lục, giảm trừ 10\% và quá tải $>50\%$) và 7 \texttt{NEED\_REVIEW}.
+    \item \textit{Tập kiểm thử độc lập \texttt{claims\_heldout.jsonl} (Held-out, $n=20$ -- đánh giá chính, mã \texttt{CLM-026}--\texttt{CLM-045}):} Nhằm khắc phục rủi ro \textit{tune on test}, toàn bộ ví dụ con số hoặc tình huống cụ thể trong \texttt{schemas.py} và prompt Cấu hình C đã được xóa sạch, và mã nguồn \texttt{rule\_engine.py} được \textbf{khóa cứng} tại commit \texttt{7719e59} \textit{trước khi} biên soạn tập Held-out (commit \texttt{d54411b}). Tập Held-out gồm 7 \texttt{APPROVE}, 7 \texttt{DENY} và 6 \texttt{NEED\_REVIEW}, bao phủ thêm nhiều tình huống chưa xuất hiện ở tập Dev (quá thời hiệu 410 ngày -- Khoản 1 Điều 9; đi ngược chiều -- Khoản 5 Điều 11; hao mòn cơ khí -- Khoản 9 Điều 11; rách lốp đơn thuần -- Khoản 12 Điều 11; xe mới quá 30 ngày; quá tải biên 30\%--35\% chịu phạt 10\% so với 56\% bị từ chối; phá hoại của người thứ ba; chờ phiếu đo nồng độ cồn).
 \end{itemize}
 
-\textbf{Thiết kế đối chứng công bằng và Chỉ số đánh giá:} Để tránh trộn lẫn yếu tố, cả bốn cấu hình dựa trên văn bản (\textbf{A}: Naive PDF 500 ký tự Dense Top-5; \textbf{B}: Hybrid MD cấu trúc Top-5, \textit{Decision-first}; \textbf{B-CoT}: giống hệt B nhưng đảo \textit{Reasoning-first}; \textbf{FC}: toàn bộ 34K ký tự Markdown, \textit{Reasoning-first}) đều sử dụng \textbf{cùng một prompt chuẩn hóa} (\texttt{PROMPT\_RAG\_UNIFIED}), cùng truy vấn tường trình $T$ và cùng \texttt{top\_k = 5} cho A/B/B-CoT; \textbf{Cấu hình 0} dùng đúng tiêu chí xét duyệt đó nhưng bỏ phần văn bản quy tắc; \textbf{Cấu hình C} dùng prompt trích xuất trung tính không có ngữ cảnh RAG. Toàn bộ 6 cấu hình được chạy trên 45 hồ sơ với \texttt{gemini-3.5-flash-lite} (270 lượt, \texttt{temperature = 0.0}), kết hợp đối chiếu chéo 4 cấu hình trọng tâm (\textbf{B, B-CoT, FC, C}) trên 20 hồ sơ Held-out với mô hình trọng số mở \texttt{gemma-4-31b-it} (\texttt{MINIMAL}, 80 lượt), tạo thành \textbf{350 lượt thực nghiệm}. Chỉ số đánh giá gồm \textbf{Decision Acc}, \textbf{Macro-F1}, \textbf{FAR} (kèm \textbf{khoảng tin cậy 95\% Wilson} do cỡ mẫu nhỏ), \textbf{Citation Acc} (chấm hoàn toàn tự động và tái lập 100\% qua hàm \texttt{is\_citation\_accurate} trong \texttt{src/metrics.py}, không can thiệp thủ công) và \textbf{Độ trễ}.
+\textbf{Thiết kế đối chứng công bằng và Chỉ số đánh giá:} Cả năm cấu hình dựa trên văn bản (\textbf{A}: Naive PDF 500 ký tự Dense Top-5; \textbf{B}: Hybrid MD cấu trúc Top-5, \textit{Decision-first}; \textbf{B-Ord}: giống hệt B cả mô tả ngắn, chỉ đảo \textit{Reasoning-first}; \textbf{B-CoT}: đảo thứ tự + checklist từng bước; \textbf{FC}: toàn bộ 34K ký tự Markdown, checklist) đều dùng \textbf{cùng một prompt chuẩn hóa} (\texttt{PROMPT\_RAG\_UNIFIED}), cùng truy vấn tường trình $T$ và cùng \texttt{top\_k = 5} cho A/B/B-Ord/B-CoT; \textbf{Cấu hình 0} dùng đúng tiêu chí đó nhưng bỏ văn bản quy tắc; \textbf{Cấu hình C} dùng prompt trích xuất trung tính không có ngữ cảnh RAG. Toàn bộ 7 cấu hình được chạy trên 45 hồ sơ (20 Held-out + 25 Dev) với \texttt{gemini-3.5-flash-lite} (315 lượt, \texttt{temperature = 0.0}), kết hợp đối chiếu chéo 4 cấu hình (\textbf{B, B-CoT, FC, C}) trên 20 hồ sơ Held-out với mô hình trọng số mở \texttt{gemma-4-31b-it} (\texttt{MINIMAL}, 80 lượt), tạo thành \textbf{395 lượt thực nghiệm}. Chỉ số đánh giá gồm \textbf{Decision Acc}, \textbf{Macro-F1}, \textbf{FAR} (kèm \textbf{khoảng tin cậy 95\% Wilson}), \textbf{Citation Acc} (chấm 100\% tự động và tái lập qua \texttt{is\_citation\_accurate} trong \texttt{src/metrics.py}) và \textbf{Độ trễ}.
 
 \begin{tcolorbox}[colback=green!3,colframe=teal!60!black,boxrule=0.5pt,arc=2pt,left=7pt,right=7pt,top=4pt,bottom=4pt]
-\noindent\footnotesize\textbf{Mã nguồn mở và Minh chứng tái lập thực nghiệm:} Toàn bộ mã nguồn, lịch sử commit khóa luật trước khi tạo tập Held-out, bộ dữ liệu không PII và nhật ký gốc 350 lượt chạy được công khai tại \url{https://github.com/perckgg/Insurance_NLP}:
+\noindent\footnotesize\textbf{Mã nguồn mở và Minh chứng tái lập thực nghiệm:} Toàn bộ mã nguồn, lịch sử commit khóa luật trước khi tạo tập Held-out, bộ dữ liệu không PII và nhật ký gốc 395 lượt chạy được công khai tại \url{https://github.com/perckgg/Insurance_NLP}:
 \begin{itemize}[leftmargin=1.2em,topsep=1pt,itemsep=0.8pt]
-    \item \textbf{Dữ liệu \& Mã nguồn:} \texttt{data/claims\_benchmark.jsonl}, \texttt{data/claims\_heldout.jsonl}, \texttt{src/schemas.py} (19 trường sạch), \texttt{src/rule\_engine.py} (đóng băng), \texttt{src/run\_experiment.py}, \texttt{src/evaluate\_retriever.py}.
-    \item \textbf{Nhật ký gốc 350 lượt chạy:} \texttt{results/v2\_dev\_gemini/}, \texttt{results/v2\_heldout\_gemini/} và \texttt{results/v2\_heldout\_gemma/} (\texttt{detailed\_predictions.csv}, \texttt{experiment\_summary.json}).
+    \item \textbf{Dữ liệu \& Mã nguồn:} \texttt{data/claims\_benchmark.jsonl}, \texttt{data/claims\_heldout.jsonl}, \texttt{src/schemas.py} (19 trường sạch + \texttt{RAGDecisionOrderOnly}), \texttt{src/rule\_engine.py} (đóng băng), \texttt{src/run\_experiment.py}, \texttt{src/evaluate\_retriever.py}.
+    \item \textbf{Nhật ký gốc 395 lượt chạy:} \texttt{results/v2\_heldout\_gemini/}, \texttt{results/v2\_dev\_gemini/} và \texttt{results/v2\_heldout\_gemma/} (\texttt{detailed\_predictions.csv}, \texttt{experiment\_summary.json}).
     \item \textbf{Kiểm chứng nhanh offline (0 API):} \texttt{python -m src.run\_experiment -{-}self-test} và \texttt{python -m src.evaluate\_retriever}.
 \end{itemize}
 \end{tcolorbox}
 
 \subsection{Kết quả định lượng, Đánh giá tầng truy xuất đồng nhất và Đối chiếu hai mô hình}
-Bảng~\ref{tab:experiment_results} và Hình~\ref{fig:metrics_comparison} trình bày kết quả thực nghiệm có đối chứng trên $n=45$ hồ sơ (\texttt{gemini-3.5-flash-lite}) và đối chiếu chéo trên tập Held-out $n=20$ (\texttt{gemma-4-31b-it}). Để tách bạch công bằng vai trò của chia đoạn so với thuật toán tìm kiếm trên \textbf{cùng một thước đo văn bản duy nhất}, Bảng~\ref{tab:retriever_ablation} báo cáo đánh giá độc lập 4 biến thể bộ truy xuất ở cùng \texttt{top\_k = 5} trên toàn bộ 45 hồ sơ.
+Bảng~\ref{tab:experiment_results} và Hình~\ref{fig:metrics_comparison} báo cáo kết quả chính trên \textbf{tập Held-out độc lập ($n=20$)} của cả hai họ mô hình, đồng thời cung cấp số liệu tham chiếu phụ trên Dev ($n=25$) và Gộp ($n=45$) của Gemini. Bảng~\ref{tab:retriever_ablation} đánh giá tách yếu tố 4 biến thể bộ truy xuất ở cùng \texttt{top\_k = 5} trên \textbf{cùng một thước đo văn bản duy nhất}.
 
 \input{../results/summary_table.tex}
 
@@ -329,7 +329,7 @@ Bảng~\ref{tab:experiment_results} và Hình~\ref{fig:metrics_comparison} trìn
 1. Naive PDF (500 ký tự) + Dense & 53,3\% (24/45) [39,1--67,1] & 17,8\% (8/45) [9,3--31,3] & 2.497 ký tự (7,4\%) \\
 2. Structured MD + Dense thuần & 82,2\% (37/45) [68,7--90,7] & 82,2\% (37/45) [68,7--90,7] & 9.932 ký tự (29,3\%) \\
 3. Structured MD + BM25 thuần & 77,8\% (35/45) [63,7--87,5] & 77,8\% (35/45) [63,7--87,5] & 10.788 ký tự (31,8\%) \\
-\textbf{4. Structured MD + Hybrid RRF (B / B-CoT)} & \textbf{84,4\% (38/45)} [71,2--92,3] & \textbf{84,4\% (38/45)} [71,2--92,3] & 10.890 ký tự (32,1\%) \\
+\textbf{4. Structured MD + Hybrid RRF (B / B-Ord / B-CoT)} & \textbf{84,4\% (38/45)} [71,2--92,3] & \textbf{84,4\% (38/45)} [71,2--92,3] & 10.890 ký tự (32,1\%) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -346,148 +346,157 @@ Bảng~\ref{tab:experiment_results} và Hình~\ref{fig:metrics_comparison} trìn
     \fill[red!58, draw=red!78!black] (9.75, 4.59) rectangle (10.10, 4.84);
     \node[anchor=west] at (10.18, 4.71) {\textbf{False Approval Rate -- FAR (\%)} $\downarrow$};
 
-    % ==================== PANEL (A): GEMINI 3.5 FLASH-LITE (n=45) ====================
-    \node[font=\footnotesize\bfseries] at (4.70, 4.08) {(a) \texttt{gemini-3.5-flash-lite} (Tổng $n=45$: 25 Dev + 20 Held-out)};
+    % ==================== PANEL (A): GEMINI 3.5 FLASH-LITE (Held-out n=20) ====================
+    \node[font=\footnotesize\bfseries] at (4.75, 4.08) {(a) \texttt{gemini-3.5-flash-lite} (Tập chính Held-out $n=20$)};
     \foreach \y/\lbl in {0/0\%, 0.85/25\%, 1.70/50\%, 2.55/75\%, 3.40/100\%} {
-        \draw[gray!30, dashed] (0, \y) -- (9.35, \y);
+        \draw[gray!30, dashed] (0, \y) -- (9.42, \y);
         \node[anchor=east, font=\scriptsize, text=black!75] at (-0.06, \y) {\lbl};
     }
     \draw[thick, black!80] (0, 0) -- (0, 3.62);
-    \draw[thick, black!80] (0, 0) -- (9.35, 0);
+    \draw[thick, black!80] (0, 0) -- (9.42, 0);
 
-    % 0: 80.0, 17.8, 17.6 (scale: 100% = 3.40cm)
-    \fill[blue!60, draw=blue!75!black] (0.22, 0) rectangle (0.55, 2.720);
-    \node[above=1pt, font=\tiny] at (0.38, 2.720) {80};
-    \fill[teal!62, draw=teal!80!black] (0.60, 0) rectangle (0.93, 0.605);
-    \node[above=1pt, font=\tiny] at (0.76, 0.605) {18};
-    \fill[red!58, draw=red!78!black]   (0.98, 0) rectangle (1.31, 0.598);
-    \node[above=1pt, font=\tiny\bfseries, text=red!75!black] at (1.15, 0.598) {18};
-    \node[below=2pt, align=center, font=\tiny] at (0.76, 0) {\textbf{0}\\Closed};
+    % 0: 85, 15, 0
+    \fill[blue!60, draw=blue!75!black] (0.18, 0) rectangle (0.48, 2.890);
+    \node[above=1pt, font=\tiny] at (0.33, 2.890) {85};
+    \fill[teal!62, draw=teal!80!black] (0.52, 0) rectangle (0.82, 0.510);
+    \node[above=1pt, font=\tiny] at (0.67, 0.510) {15};
+    \fill[red!58, draw=red!78!black]   (0.86, 0) rectangle (1.16, 0.045);
+    \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (1.01, 0.045) {0};
+    \node[below=2pt, align=center, font=\tiny] at (0.67, 0) {\textbf{0}\\Closed};
 
-    % A: 75.6, 22.2, 29.4
-    \fill[blue!60, draw=blue!75!black] (1.72, 0) rectangle (2.05, 2.570);
-    \node[above=1pt, font=\tiny] at (1.88, 2.570) {76};
-    \fill[teal!62, draw=teal!80!black] (2.10, 0) rectangle (2.43, 0.755);
-    \node[above=1pt, font=\tiny] at (2.26, 0.755) {22};
-    \fill[red!58, draw=red!78!black]   (2.48, 0) rectangle (2.81, 1.000);
-    \node[above=1pt, font=\tiny\bfseries, text=red!75!black] at (2.65, 1.000) {29};
-    \node[below=2pt, align=center, font=\tiny] at (2.26, 0) {\textbf{A}\\Naive};
+    % A: 85, 25, 29
+    \fill[blue!60, draw=blue!75!black] (1.52, 0) rectangle (1.82, 2.890);
+    \node[above=1pt, font=\tiny] at (1.67, 2.890) {85};
+    \fill[teal!62, draw=teal!80!black] (1.86, 0) rectangle (2.16, 0.850);
+    \node[above=1pt, font=\tiny] at (2.01, 0.850) {25};
+    \fill[red!58, draw=red!78!black]   (2.20, 0) rectangle (2.50, 0.972);
+    \node[above=1pt, font=\tiny\bfseries, text=red!75!black] at (2.35, 0.972) {29};
+    \node[below=2pt, align=center, font=\tiny] at (2.01, 0) {\textbf{A}\\Naive};
 
-    % B: 86.7, 88.9, 23.5
-    \fill[blue!60, draw=blue!75!black] (3.22, 0) rectangle (3.55, 2.948);
-    \node[above=1pt, font=\tiny] at (3.38, 2.948) {87};
-    \fill[teal!62, draw=teal!80!black] (3.60, 0) rectangle (3.93, 3.023);
-    \node[above=1pt, font=\tiny] at (3.77, 3.023) {89};
-    \fill[red!58, draw=red!78!black]   (3.98, 0) rectangle (4.31, 0.799);
-    \node[above=1pt, font=\tiny\bfseries, text=red!75!black] at (4.15, 0.799) {24};
-    \node[below=2pt, align=center, font=\tiny] at (3.76, 0) {\textbf{B}\\Dec-1st};
+    % B: 85, 95, 29
+    \fill[blue!60, draw=blue!75!black] (2.86, 0) rectangle (3.16, 2.890);
+    \node[above=1pt, font=\tiny] at (3.01, 2.890) {85};
+    \fill[teal!62, draw=teal!80!black] (3.20, 0) rectangle (3.50, 3.230);
+    \node[above=1pt, font=\tiny] at (3.35, 3.230) {95};
+    \fill[red!58, draw=red!78!black]   (3.54, 0) rectangle (3.84, 0.972);
+    \node[above=1pt, font=\tiny\bfseries, text=red!75!black] at (3.69, 0.972) {29};
+    \node[below=2pt, align=center, font=\tiny] at (3.35, 0) {\textbf{B}\\Dec-1st};
 
-    % B-CoT: 97.8, 86.7, 0.0
-    \fill[blue!60, draw=blue!75!black] (4.72, 0) rectangle (5.05, 3.325);
-    \node[above=1pt, font=\tiny\bfseries] at (4.88, 3.325) {98};
-    \fill[teal!62, draw=teal!80!black] (5.10, 0) rectangle (5.43, 2.948);
-    \node[above=1pt, font=\tiny] at (5.27, 2.948) {87};
-    \fill[red!58, draw=red!78!black]   (5.48, 0) rectangle (5.81, 0.045);
-    \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (5.65, 0.045) {0};
-    \node[below=2pt, align=center, font=\tiny] at (5.26, 0) {\textbf{B-CoT}\\CoT-1st};
+    % B-Ord: 100, 90, 0
+    \fill[blue!60, draw=blue!75!black] (4.20, 0) rectangle (4.50, 3.400);
+    \node[above=1pt, font=\tiny\bfseries] at (4.34, 3.400) {100};
+    \fill[teal!62, draw=teal!80!black] (4.54, 0) rectangle (4.84, 3.060);
+    \node[above=1pt, font=\tiny] at (4.70, 3.060) {90};
+    \fill[red!58, draw=red!78!black]   (4.88, 0) rectangle (5.18, 0.045);
+    \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (5.03, 0.045) {0};
+    \node[below=2pt, align=center, font=\tiny] at (4.69, 0) {\textbf{B-Ord}\\Ord-only};
 
-    % FC: 95.6, 97.8, 11.8
-    \fill[blue!60, draw=blue!75!black] (6.22, 0) rectangle (6.55, 3.250);
-    \node[above=1pt, font=\tiny] at (6.36, 3.250) {96};
-    \fill[teal!62, draw=teal!80!black] (6.60, 0) rectangle (6.93, 3.325);
-    \node[above=1pt, font=\tiny\bfseries] at (6.79, 3.325) {98};
-    \fill[red!58, draw=red!78!black]   (6.98, 0) rectangle (7.31, 0.401);
-    \node[above=1pt, font=\tiny\bfseries, text=red!75!black] at (7.15, 0.401) {12};
-    \node[below=2pt, align=center, font=\tiny] at (6.76, 0) {\textbf{FC}\\34K Full};
+    % B-CoT: 100, 90, 0
+    \fill[blue!60, draw=blue!75!black] (5.54, 0) rectangle (5.84, 3.400);
+    \node[above=1pt, font=\tiny\bfseries] at (5.68, 3.400) {100};
+    \fill[teal!62, draw=teal!80!black] (5.88, 0) rectangle (6.18, 3.060);
+    \node[above=1pt, font=\tiny] at (6.04, 3.060) {90};
+    \fill[red!58, draw=red!78!black]   (6.22, 0) rectangle (6.52, 0.045);
+    \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (6.37, 0.045) {0};
+    \node[below=2pt, align=center, font=\tiny] at (6.03, 0) {\textbf{B-CoT}\\+Check};
+
+    % FC: 95, 100, 14
+    \fill[blue!60, draw=blue!75!black] (6.88, 0) rectangle (7.18, 3.230);
+    \node[above=1pt, font=\tiny] at (7.01, 3.230) {95};
+    \fill[teal!62, draw=teal!80!black] (7.22, 0) rectangle (7.52, 3.400);
+    \node[above=1pt, font=\tiny\bfseries] at (7.39, 3.400) {100};
+    \fill[red!58, draw=red!78!black]   (7.56, 0) rectangle (7.86, 0.486);
+    \node[above=1pt, font=\tiny\bfseries, text=red!75!black] at (7.71, 0.486) {14};
+    \node[below=2pt, align=center, font=\tiny] at (7.37, 0) {\textbf{FC}\\34K Full};
 
     % C: 100, 100*, 0
-    \fill[blue!60, draw=blue!75!black] (7.72, 0) rectangle (8.05, 3.400);
-    \node[above=1pt, font=\tiny\bfseries] at (7.86, 3.400) {100};
-    \fill[teal!62, draw=teal!80!black] (8.10, 0) rectangle (8.43, 3.400);
-    \node[above=1pt, font=\tiny\bfseries] at (8.31, 3.400) {100*};
-    \fill[red!58, draw=red!78!black]   (8.48, 0) rectangle (8.81, 0.045);
-    \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (8.65, 0.045) {0};
-    \node[below=2pt, align=center, font=\tiny] at (8.26, 0) {\textbf{C}\\Non-RAG};
+    \fill[blue!60, draw=blue!75!black] (8.22, 0) rectangle (8.52, 3.400);
+    \node[above=1pt, font=\tiny\bfseries] at (8.34, 3.400) {100};
+    \fill[teal!62, draw=teal!80!black] (8.56, 0) rectangle (8.86, 3.400);
+    \node[above=1pt, font=\tiny\bfseries] at (8.75, 3.400) {100*};
+    \fill[red!58, draw=red!78!black]   (8.90, 0) rectangle (9.20, 0.045);
+    \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (9.05, 0.045) {0};
+    \node[below=2pt, align=center, font=\tiny] at (8.71, 0) {\textbf{C}\\Non-RAG};
 
     % ==================== PANEL (B): GEMMA 4 31B-IT (Held-out n=20) ====================
-    \begin{scope}[xshift=10.10cm]
-        \node[font=\footnotesize\bfseries] at (2.85, 4.08) {(b) \texttt{gemma-4-31b-it} (Held-out $n=20$)};
+    \begin{scope}[xshift=10.22cm]
+        \node[font=\footnotesize\bfseries] at (2.68, 4.08) {(b) \texttt{gemma-4-31b-it} (Held-out $n=20$)};
         \foreach \y/\lbl in {0/0\%, 0.85/25\%, 1.70/50\%, 2.55/75\%, 3.40/100\%} {
-            \draw[gray!30, dashed] (0, \y) -- (5.80, \y);
+            \draw[gray!30, dashed] (0, \y) -- (5.30, \y);
             \node[anchor=east, font=\scriptsize, text=black!75] at (-0.06, \y) {\lbl};
         }
         \draw[thick, black!80] (0, 0) -- (0, 3.62);
-        \draw[thick, black!80] (0, 0) -- (5.80, 0);
+        \draw[thick, black!80] (0, 0) -- (5.30, 0);
 
         % B: 90, 90, 0
-        \fill[blue!60, draw=blue!75!black] (0.22, 0) rectangle (0.55, 3.060);
-        \node[above=1pt, font=\tiny] at (0.38, 3.060) {90};
-        \fill[teal!62, draw=teal!80!black] (0.60, 0) rectangle (0.93, 3.060);
-        \node[above=1pt, font=\tiny] at (0.77, 3.060) {90};
-        \fill[red!58, draw=red!78!black]   (0.98, 0) rectangle (1.31, 0.045);
-        \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (1.15, 0.045) {0};
-        \node[below=2pt, align=center, font=\tiny] at (0.76, 0) {\textbf{B}\\Dec-1st};
+        \fill[blue!60, draw=blue!75!black] (0.18, 0) rectangle (0.48, 3.060);
+        \node[above=1pt, font=\tiny] at (0.33, 3.060) {90};
+        \fill[teal!62, draw=teal!80!black] (0.52, 0) rectangle (0.82, 3.060);
+        \node[above=1pt, font=\tiny] at (0.67, 3.060) {90};
+        \fill[red!58, draw=red!78!black]   (0.86, 0) rectangle (1.16, 0.045);
+        \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (1.01, 0.045) {0};
+        \node[below=2pt, align=center, font=\tiny] at (0.67, 0) {\textbf{B}\\Dec-1st};
 
         % B-CoT: 95, 95, 0
-        \fill[blue!60, draw=blue!75!black] (1.62, 0) rectangle (1.95, 3.230);
-        \node[above=1pt, font=\tiny] at (1.78, 3.230) {95};
-        \fill[teal!62, draw=teal!80!black] (2.00, 0) rectangle (2.33, 3.230);
-        \node[above=1pt, font=\tiny] at (2.17, 3.230) {95};
-        \fill[red!58, draw=red!78!black]   (2.38, 0) rectangle (2.71, 0.045);
-        \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (2.55, 0.045) {0};
-        \node[below=2pt, align=center, font=\tiny] at (2.16, 0) {\textbf{B-CoT}\\CoT-1st};
+        \fill[blue!60, draw=blue!75!black] (1.50, 0) rectangle (1.80, 3.230);
+        \node[above=1pt, font=\tiny] at (1.65, 3.230) {95};
+        \fill[teal!62, draw=teal!80!black] (1.84, 0) rectangle (2.14, 3.230);
+        \node[above=1pt, font=\tiny] at (1.99, 3.230) {95};
+        \fill[red!58, draw=red!78!black]   (2.18, 0) rectangle (2.48, 0.045);
+        \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (2.33, 0.045) {0};
+        \node[below=2pt, align=center, font=\tiny] at (1.99, 0) {\textbf{B-CoT}\\+Check};
 
         % FC: 100, 95, 0
-        \fill[blue!60, draw=blue!75!black] (3.02, 0) rectangle (3.35, 3.400);
-        \node[above=1pt, font=\tiny\bfseries] at (3.16, 3.400) {100};
-        \fill[teal!62, draw=teal!80!black] (3.40, 0) rectangle (3.73, 3.230);
-        \node[above=1pt, font=\tiny] at (3.58, 3.230) {95};
-        \fill[red!58, draw=red!78!black]   (3.78, 0) rectangle (4.11, 0.045);
-        \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (3.95, 0.045) {0};
-        \node[below=2pt, align=center, font=\tiny] at (3.56, 0) {\textbf{FC}\\34K Full};
+        \fill[blue!60, draw=blue!75!black] (2.82, 0) rectangle (3.12, 3.400);
+        \node[above=1pt, font=\tiny\bfseries] at (2.95, 3.400) {100};
+        \fill[teal!62, draw=teal!80!black] (3.16, 0) rectangle (3.46, 3.230);
+        \node[above=1pt, font=\tiny] at (3.33, 3.230) {95};
+        \fill[red!58, draw=red!78!black]   (3.50, 0) rectangle (3.80, 0.045);
+        \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (3.65, 0.045) {0};
+        \node[below=2pt, align=center, font=\tiny] at (3.31, 0) {\textbf{FC}\\34K Full};
 
         % C: 100, 100*, 0
-        \fill[blue!60, draw=blue!75!black] (4.42, 0) rectangle (4.75, 3.400);
-        \node[above=1pt, font=\tiny\bfseries] at (4.56, 3.400) {100};
-        \fill[teal!62, draw=teal!80!black] (4.80, 0) rectangle (5.13, 3.400);
-        \node[above=1pt, font=\tiny\bfseries] at (5.01, 3.400) {100*};
-        \fill[red!58, draw=red!78!black]   (5.18, 0) rectangle (5.51, 0.045);
-        \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (5.35, 0.045) {0};
-        \node[below=2pt, align=center, font=\tiny] at (4.96, 0) {\textbf{C}\\Non-RAG};
+        \fill[blue!60, draw=blue!75!black] (4.14, 0) rectangle (4.44, 3.400);
+        \node[above=1pt, font=\tiny\bfseries] at (4.26, 3.400) {100};
+        \fill[teal!62, draw=teal!80!black] (4.48, 0) rectangle (4.78, 3.400);
+        \node[above=1pt, font=\tiny\bfseries] at (4.67, 3.400) {100*};
+        \fill[red!58, draw=red!78!black]   (4.82, 0) rectangle (5.12, 0.045);
+        \node[above=1pt, font=\tiny\bfseries, text=green!45!black] at (4.97, 0.045) {0};
+        \node[below=2pt, align=center, font=\tiny] at (4.63, 0) {\textbf{C}\\Non-RAG};
     \end{scope}
 \end{tikzpicture}
-\caption{So sánh trực quan 3 chỉ số (\%) giữa các cấu hình đối chứng trên (a) \texttt{gemini-3.5-flash-lite} ($n=45$) và (b) \texttt{gemma-4-31b-it} trên tập Held-out ($n=20$). Chú ý: cột \texttt{100*} ở Cấu hình C là trích dẫn sinh tất định từ mã luật.}
+\caption{So sánh trực quan 3 chỉ số (\%) trên cùng \textbf{tập chính Held-out ($n=20$)} giữa (a) \texttt{gemini-3.5-flash-lite} (7 cấu hình) và (b) \texttt{gemma-4-31b-it} (4 cấu hình). Cột \texttt{100*} ở Cấu hình C là trích dẫn sinh tất định từ mã luật.}
 \label{fig:metrics_comparison}
 \end{figure}
 
 Bốn nhận xét chính rút ra từ Bảng~\ref{tab:experiment_results}, Bảng~\ref{tab:retriever_ablation} và Hình~\ref{fig:metrics_comparison}:
 \begin{itemize}
-    \item \textbf{RAG cải thiện trích dẫn nhưng không tự động cải thiện quyết định; yếu tố gây nhiễu về độ dài ngữ cảnh:} Trên tập Held-out ($n=20$), cả \textbf{Closed-Book (0)}, \textbf{Naive RAG (A)} và \textbf{Hybrid RAG (B)} đều đạt đúng \textbf{85,0\%} Decision Acc, nhưng Citation Acc tăng mạnh từ \textbf{15,0\%} (0) $\to$ \textbf{25,0\%} (A) $\to$ \textbf{95,0\%} (B). Thậm chí trên Dev ($n=25$), Naive RAG (68,0\%) còn thấp hơn Closed-Book (76,0\%) vì cắt cứng 500 ký tự chỉ giữ được tiêu đề+nội dung ở \textbf{17,8\%} mẫu (Bảng~\ref{tab:retriever_ablation}) và tạo ra các đoạn lửng gây nhiễu. Cần lưu ý rõ một \textit{yếu tố gây nhiễu (confounding factor)} ở Bảng~\ref{tab:retriever_ablation}: dù cùng \texttt{top\_k = 5}, khối có cấu trúc mang vào ngữ cảnh trung bình \textbf{29,3\%--32,1\%} kho văn bản (9,9K--10,9K ký tự), gấp hơn 4 lần Naive PDF (\textbf{7,4\%}, 2,5K ký tự); do đó mức tăng Hit@5 (17,8\% $\to$ 84,4\%) chịu ảnh hưởng đáng kể từ dung lượng ngữ cảnh lớn hơn chứ không chỉ từ thuật toán xếp hạng.
-    \item \textbf{Cải thiện quyết định lớn nhất đến từ việc đảo thứ tự trường JSON (\textbf{B $\to$ B-CoT}), không phải từ Rule Engine:} Giữ nguyên truy xuất Top-5 và prompt nhưng đưa \texttt{reasoning} lên trước \texttt{decision} đã giảm FAR từ \textbf{20,0\% $\to$ 0,0\%} (Dev) và \textbf{28,6\% $\to$ 0,0\%} (Held-out) trên \texttt{gemini-3.5-flash-lite} (gộp $n=45$: Acc tăng \textbf{86,7\% $\to$ 97,8\%}, FAR giảm \textbf{23,5\% $\to$ 0,0\%}); trên \texttt{gemma-4-31b-it} Held-out, Acc cũng tăng từ 90,0\% $\to$ 95,0\% (đổi lại độ trễ tăng từ 6,36s lên 12,20s). Điều này xác nhận giả thuyết chốt nhãn sớm, đồng thời \textbf{bác bỏ nhận định rằng chỉ Rule Engine mới đưa được FAR về 0\%}.
-    \item \textbf{Với văn bản cỡ 34.000 ký tự, truy xuất (RAG) chưa thực sự cần thiết:} Đưa toàn bộ quy tắc vào prompt (\textbf{FC}) đạt độ chính xác quyết định tương đương B-CoT (95,6\% trên Gemini $n=45$; \textbf{100,0\% -- 20/20} trên Gemma 4 Held-out) và đạt trích dẫn NLP cao nhất (\textbf{97,8\%} trên Gemini $n=45$). Vì vậy, ở quy mô một bộ quy tắc đơn lẻ dài $\sim$34K ký tự, RAG không thực sự cần thiết về mặt truy xuất mà chỉ trở nên thiết yếu khi mở rộng lên kho hàng chục sản phẩm và phụ lục nhiều trăm trang. Tuy nhiên, trên mô hình nhẹ \texttt{gemini-3.5-flash-lite}, FC vẫn mắc 2 lỗi chia nhẩm quá tải (\texttt{CLM-018}, \texttt{CLM-039}, FAR 11,8\%), gợi ý rủi ro suy giảm suy luận số học trong ngữ cảnh dài \cite{liu2024lostinthemiddle}.
-    \item \textbf{Cấu hình C hòa B-CoT và FC trên tập Held-out --- lợi thế thực chất nằm ở tính tất định chứ không phải độ chính xác vượt trội:} Trên tập Held-out ($n=20$), \textbf{Cấu hình C hòa B-CoT} trên Gemini (cùng 20/20, FAR 0/7) và \textbf{hòa FC} trên Gemma 4 (cùng 20/20, FAR 0/7), với khoảng tin cậy 95\% Wilson chồng lấn hoàn toàn (riêng FAR trên 7 ca \texttt{DENY} Held-out có CI rộng tới \textbf{[0,0\%; 35,4\%]}). Do đó, \textit{không có cơ sở thống kê để khẳng định C chính xác hơn hay an toàn hơn B-CoT/FC}; ưu thế thực sự của C là tính tất định, xuất được con số bồi thường chính xác tới từng đồng và dễ kiểm toán --- đánh đổi bằng chi phí sửa mã nguồn khi quy tắc đổi.
+    \item \textbf{RAG cải thiện trích dẫn nhưng không tự động cải thiện quyết định; yếu tố gây nhiễu về độ dài ngữ cảnh:} Trên tập chính Held-out ($n=20$), cả \textbf{Closed-Book (0)}, \textbf{Naive RAG (A)} và \textbf{Hybrid RAG (B)} đều đạt đúng \textbf{85,0\%} Decision Acc, nhưng Citation Acc tăng mạnh từ \textbf{15,0\%} (0) $\to$ \textbf{25,0\%} (A) $\to$ \textbf{95,0\%} (B). Thậm chí trên tập Dev tham chiếu ($n=25$), Naive RAG (68,0\%) còn thấp hơn Closed-Book (76,0\%) vì cắt cứng 500 ký tự chỉ giữ được tiêu đề+nội dung ở \textbf{17,8\%} mẫu (Bảng~\ref{tab:retriever_ablation}) và tạo ra các đoạn lửng gây nhiễu. Cần lưu ý rõ một \textit{yếu tố gây nhiễu (confounding factor)} ở Bảng~\ref{tab:retriever_ablation}: dù cùng \texttt{top\_k = 5}, khối có cấu trúc mang vào ngữ cảnh trung bình \textbf{29,3\%--32,1\%} kho văn bản (9,9K--10,9K ký tự), gấp hơn 4 lần Naive PDF (\textbf{7,4\%}, 2,5K ký tự); do đó mức tăng Hit@5 (17,8\% $\to$ 84,4\%) chịu ảnh hưởng đáng kể từ dung lượng ngữ cảnh lớn hơn chứ không chỉ từ thuật toán xếp hạng.
+    \item \textbf{Tách bạch hoàn toàn hiệu ứng thứ tự trường JSON (\textbf{B $\to$ B-Ord}) khỏi checklist CoT (\textbf{B-Ord $\to$ B-CoT}):} Khi giữ nguyên 100\% truy xuất Top-5, prompt và câu mô tả ngắn gọn của B nhưng \textit{chỉ đảo thứ tự} \texttt{reasoning} lên trước \texttt{decision} (\textbf{B-Ord}), độ chính xác trên \texttt{gemini-3.5-flash-lite} tăng ngay từ \textbf{85,0\% $\to$ 100,0\% (20/20)} trên Held-out (và 88,0\% $\to$ 96,0\% trên Dev), đồng thời đưa FAR từ \textbf{28,6\% $\to$ 0,0\%} (Held-out) và \textbf{20,0\% $\to$ 0,0\%} (Dev). Việc bổ sung thêm danh sách kiểm tra từng bước trong \textbf{B-CoT} không tạo thêm cải thiện nào về quyết định (cùng 20/20 Held-out và 24/25 Dev, chỉ tăng nhẹ độ trễ 1,44s $\to$ 1,50s). Thí nghiệm tách yếu tố này chứng minh thuần túy \textit{thứ tự trường JSON} là nguyên nhân trực tiếp gây lỗi chốt nhãn sớm ở Gemini, đồng thời \textbf{bác bỏ nhận định ban đầu rằng chỉ Rule Engine mới đưa được FAR về 0\%}. Riêng trên \texttt{gemma-4-31b-it} Held-out, B vốn đã có FAR 0\% (0/7); mức tăng 90\% $\to$ 95\% ở B-CoT chỉ đến từ việc sửa một ca báo thận trọng quá mức (\texttt{CLM-027}: \texttt{APPROVE $\to$ NEED\_REVIEW}), không liên quan tới hiện tượng chốt nhãn duyệt nhầm.
+    \item \textbf{Với văn bản cỡ 34.000 ký tự, truy xuất (RAG) chưa thực sự cần thiết:} Đưa toàn bộ quy tắc vào prompt (\textbf{FC}) đạt độ chính xác quyết định tương đương B-Ord/B-CoT (95,0\% trên Gemini Held-out; \textbf{100,0\% -- 20/20} trên Gemma 4 Held-out) và đạt trích dẫn NLP cao nhất (\textbf{100,0\%} trên Gemini Held-out; 97,8\% trên gộp $n=45$). Vì vậy, ở quy mô một bộ quy tắc đơn lẻ dài $\sim$34K ký tự, RAG không thực sự cần thiết về mặt truy xuất mà chỉ trở nên thiết yếu khi mở rộng lên kho hàng chục sản phẩm và phụ lục nhiều trăm trang. Tuy nhiên, trên mô hình nhẹ \texttt{gemini-3.5-flash-lite}, FC vẫn mắc 2 lỗi chia nhẩm quá tải (\texttt{CLM-039} ở Held-out và \texttt{CLM-018} ở Dev), gợi ý rủi ro suy giảm suy luận số học trong ngữ cảnh dài \cite{liu2024lostinthemiddle}.
+    \item \textbf{Cấu hình C hòa B-Ord/B-CoT và FC trên tập Held-out --- lợi thế thực chất nằm ở tính tất định:} Trên tập chính Held-out ($n=20$), \textbf{Cấu hình C hòa B-Ord và B-CoT} trên Gemini (cùng 20/20, FAR 0/7) và \textbf{hòa FC} trên Gemma 4 (cùng 20/20, FAR 0/7), với khoảng tin cậy 95\% Wilson chồng lấn hoàn toàn (riêng FAR trên 7 ca \texttt{DENY} Held-out có CI rộng tới \textbf{[0,0\%; 35,4\%]}). Do đó, \textit{không có cơ sở thống kê để khẳng định C chính xác hơn hay an toàn hơn B-Ord/B-CoT/FC}; ưu thế thực sự của C là tính tất định, xuất được con số bồi thường chính xác tới từng đồng và dễ kiểm toán --- đánh đổi bằng chi phí sửa mã nguồn khi quy tắc đổi.
 \end{itemize}
 
 \subsection{Đối chiếu giả thuyết thực nghiệm và Phân tích lỗi}
 \label{sec:error_analysis}
-Bảng~\ref{tab:paper_verification} tổng hợp kết quả kiểm chứng các giả thuyết cốt lõi rút ra từ khảo sát tài liệu và thực nghiệm có đối chứng trên 45 hồ sơ.
+Bảng~\ref{tab:paper_verification} tổng hợp kết quả kiểm chứng các giả thuyết cốt lõi, lấy tập Held-out ($n=20$) làm căn cứ chính kèm tham chiếu tập gộp ($n=45$).
 
 \begin{table}[H]
 \centering
-\caption{Tổng hợp kiểm chứng các giả thuyết thực nghiệm về In-Context RAG, Full-Context và Non-RAG Rule Engine ($n=45$ hồ sơ)}
+\caption{Tổng hợp kiểm chứng các giả thuyết thực nghiệm về In-Context RAG, Full-Context và Non-RAG Rule Engine (ưu tiên tập chính Held-out $n=20$, kèm tham chiếu gộp $n=45$)}
 \label{tab:paper_verification}
 \footnotesize
 \setlength{\tabcolsep}{4.8pt}
 \renewcommand{\arraystretch}{1.26}
 \begin{tabularx}{\textwidth}{L{3.55cm} L{2.45cm} Y Y}
 \toprule
-\textbf{Giả thuyết / Câu hỏi kiểm chứng} & \textbf{Kết quả ghi nhận} & \textbf{Bằng chứng định lượng ($n=45$)} & \textbf{Giới hạn \& Ý nghĩa thực tiễn} \\
+\textbf{Giả thuyết / Câu hỏi kiểm chứng} & \textbf{Kết quả ghi nhận} & \textbf{Bằng chứng định lượng (Held-out / Gộp)} & \textbf{Giới hạn \& Ý nghĩa thực tiễn} \\
 \midrule
-\textbf{H1 (Kế thừa \cite{lewis2020rag}):} Đưa quy tắc ngoài vào ngữ cảnh giúp cải thiện trích dẫn và quyết định không cần fine-tune? & \textbf{Xác nhận ở khía cạnh trích dẫn} & Citation Acc tăng từ \textbf{17,8\%} (0) lên \textbf{86,7\%--88,9\%} (B/B-CoT) và \textbf{97,8\%} (FC). Riêng Decision Acc trên Held-out của 0, A, B đều là \textbf{85\%}; trên Dev, Naive A (68\%) kém hơn Closed-Book (76\%). & Hiện thực là \textit{In-Context RAG} (không huấn luyện BART+DPR). RAG cải thiện rõ rệt tính xác thực trích dẫn chứ không tự nâng chất lượng quyết định nếu chia đoạn kém hoặc schema lỗi. \\
+\textbf{H1 (Kế thừa \cite{lewis2020rag}):} Đưa quy tắc ngoài vào ngữ cảnh giúp cải thiện trích dẫn và quyết định không cần fine-tune? & \textbf{Xác nhận ở khía cạnh trích dẫn} & Trên Held-out, Citation Acc tăng từ \textbf{15\%} (0) lên \textbf{95\%} (B) và \textbf{100\%} (FC), nhưng Decision Acc của 0, A, B đều là \textbf{85\%}; trên Dev, Naive A (68\%) kém hơn Closed-Book (76\%). & Hiện thực là \textit{In-Context RAG} (không huấn luyện BART+DPR). RAG cải thiện rõ rệt tính xác thực trích dẫn chứ không tự nâng chất lượng quyết định. \\
 \addlinespace[4pt]
-\textbf{H2 (Thứ tự trường JSON):} Lỗi chốt nhãn sớm ở B có xuất phát từ thiết kế schema \textit{Decision-first}? & \textbf{Xác nhận hiệu ứng mạnh} & Đảo \texttt{reasoning} lên trước trong \textbf{B-CoT} (cùng Top-5 \& prompt) giảm FAR từ \textbf{20\% $\to$ 0\%} (Dev) và \textbf{28,6\% $\to$ 0\%} (Held-out) trên Gemini; tăng Acc 90\% $\to$ 95\% trên Gemma Held-out. & Đây là yếu tố cải thiện quyết định lớn nhất trong thí nghiệm, bác bỏ nhận định rằng chỉ Rule Engine mới giảm FAR về 0\%. \\
+\textbf{H2 (Thứ tự trường JSON thuần túy):} Lỗi chốt nhãn sớm ở B có xuất phát trực tiếp từ thứ tự \textit{Decision-first}? & \textbf{Xác nhận trên Gemini (tách bạch qua B-Ord)} & Chỉ đảo thứ tự (\textbf{B $\to$ B-Ord}, giữ nguyên mô tả ngắn) giảm FAR từ \textbf{28,6\% $\to$ 0\%} (Held-out) và \textbf{20\% $\to$ 0\%} (Dev), nâng Acc Held-out 85\% $\to$ 100\%; thêm checklist (\textbf{B-CoT}) không tăng thêm Acc. & Tách sạch yếu tố thứ tự khỏi checklist, bác bỏ nhận định chỉ Rule Engine mới khử được FAR. (Trên Gemma, B đã có FAR 0\% nên không dùng làm bằng chứng H2). \\
 \addlinespace[4pt]
-\textbf{H3 (Full-Context vs.\ RAG \& Rule Engine):} Với quy tắc 34K ký tự, RAG có cần thiết và C có vượt trội FC/B-CoT? & \textbf{FC ngang B-CoT; C hòa trên Held-out} & Trên Held-out, \textbf{C} hòa \textbf{B-CoT} (20/20 Gemini) và hòa \textbf{FC} (20/20 Gemma); CI 95\% của FAR trên 7 ca \texttt{DENY} là \textbf{[0--35,4\%]}. Trên Gemini, FC vẫn sai phép chia ở \texttt{CLM-018}, \texttt{CLM-039}. & Với 34K ký tự, truy xuất phân đoạn chưa thực sự cần thiết. Không thể kết luận C chính xác hơn; lợi thế của C là tính tất định và tính tiền chi trả, đổi lại phải sửa code khi đổi luật. \\
+\textbf{H3 (Full-Context vs.\ RAG \& Rule Engine):} Với quy tắc 34K ký tự, RAG có cần thiết và C có vượt trội FC/B-Ord? & \textbf{FC ngang B-Ord; C hòa trên Held-out} & Trên Held-out, \textbf{C} hòa \textbf{B-Ord/B-CoT} (20/20 Gemini) và hòa \textbf{FC} (20/20 Gemma); CI 95\% của FAR trên 7 ca \texttt{DENY} là \textbf{[0--35,4\%]}. Trên Gemini, FC vẫn sai phép chia ở \texttt{CLM-039} và \texttt{CLM-018}. & Với 34K ký tự, truy xuất phân đoạn chưa thực sự cần thiết. Không thể kết luận C chính xác hơn; lợi thế của C là tính tất định và tính tiền chi trả, đổi lại phải sửa code khi đổi luật. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -495,7 +504,7 @@ Bảng~\ref{tab:paper_verification} tổng hợp kết quả kiểm chứng các
 Phân tích sâu ba cơ chế lỗi quan sát được từ nhật ký thực nghiệm làm rõ bản chất sự khác biệt giữa các cấu hình:
 \begin{enumerate}
     \item \textbf{Đứt gãy cấu trúc ở Naive RAG (\texttt{CLM-011}, \texttt{CLM-016}) và nhiễu câu trả lời ở Cấu hình A:} Cắt cứng 500 ký tự chỉ giữ được tiêu đề điều khoản ở 17,8\% mẫu (Bảng~\ref{tab:retriever_ablation}), khiến Cấu hình A bỏ sót mức khấu trừ riêng 2.000.000 VNĐ của \texttt{04-BVVC} (\texttt{CLM-016}) và bịa các số điều sai (\texttt{Điều 21} ở \texttt{CLM-021}).
-    \item \textbf{Hiệu ứng chốt nhãn sớm ở Cấu hình B so với B-CoT (\texttt{CLM-018}, \texttt{CLM-038}, \texttt{CLM-039}):} Ở Cấu hình B (\textit{Decision-first}), sau khi phát ra nhãn \texttt{"APPROVE"}, mô hình tự biện minh ngược cho nhãn sai ngay cả khi tính đúng mức quá tải 55,29\% (\texttt{CLM-018}) hoặc 56\% (\texttt{CLM-039}). Khi chuyển sang \textbf{B-CoT} (\textit{Reasoning-first}), cả bốn mẫu bẫy số học (\texttt{CLM-015}, \texttt{CLM-018}, \texttt{CLM-038}, \texttt{CLM-039}) đều được giải đúng; lỗi duy nhất còn lại của B-CoT trên 45 mẫu là \texttt{CLM-021} (tự ý sửa xe trước giám định bị xếp vào \texttt{DENY} thay vì \texttt{NEED\_REVIEW}).
+    \item \textbf{Hiệu ứng chốt nhãn sớm ở Cấu hình B so với B-Ord / B-CoT (\texttt{CLM-018}, \texttt{CLM-038}, \texttt{CLM-039}):} Ở Cấu hình B (\textit{Decision-first}), sau khi phát ra nhãn \texttt{"APPROVE"}, mô hình tự biện minh ngược cho nhãn sai ngay cả khi tính đúng mức quá tải 55,29\% (\texttt{CLM-018}) hoặc 56\% (\texttt{CLM-039}). Chỉ cần đảo thứ tự trường sang \textbf{B-Ord} (\textit{Reasoning-first}, giữ nguyên mô tả ngắn) --- cũng như ở \textbf{B-CoT} --- cả bốn mẫu bẫy số học (\texttt{CLM-015}, \texttt{CLM-018}, \texttt{CLM-038}, \texttt{CLM-039}) đều được giải đúng; lỗi duy nhất còn lại của cả B-Ord và B-CoT trên 45 mẫu là \texttt{CLM-021} (tự ý sửa xe trước giám định bị xếp vào \texttt{DENY} thay vì \texttt{NEED\_REVIEW}).
     \item \textbf{Sai số chia nhẩm trong ngữ cảnh dài 34K ở Full-Context (\texttt{CLM-018}, \texttt{CLM-039}):} Ngay cả khi nhận đủ 100\% văn bản quy tắc và suy luận trước khi kết luận, \texttt{gemini-3.5-flash-lite} (Cấu hình FC) vẫn thực hiện sai phép chia phần trăm trên cả hai hồ sơ quá tải nặng: tính $(1.320 - 850)/850 = 38{,}82\%$ (thực tế 55,29\%) ở \texttt{CLM-018} và $(2.340 - 1.500)/1.500 = 36\%$ (thực tế 56,0\%) ở \texttt{CLM-039}, từ đó áp nhầm chế tài giảm trừ 10\% thay vì loại trừ toàn bộ (xem hộp đối chiếu log bên dưới). Điều này minh họa rằng ngữ cảnh đầy đủ không loại bỏ hoàn toàn sai số tính toán xác suất của LLM nhẹ, vốn được xử lý nhất quán khi giao phép tính cho mã Python (Cấu hình C) hoặc công cụ tính toán ngoài.
 \end{enumerate}
 
@@ -509,9 +518,9 @@ Phân tích sâu ba cơ chế lỗi quan sát được từ nhật ký thực ng
 \end{itemize}
 \end{minipage}\hfill\vrule width 0.4pt\hfill
 \begin{minipage}[t]{0.482\textwidth}\raggedright
-\textbf{\textcolor{green!45!black}{Cấu hình B-CoT (Hybrid RAG) \& C (Non-RAG Rule Engine)}}\\
+\textbf{\textcolor{green!45!black}{Cấu hình B-Ord / B-CoT (Hybrid RAG) \& C (Rule Engine)}}\\
 \begin{itemize}[leftmargin=1.1em,topsep=1pt,itemsep=1.5pt]
-    \item \textbf{B-CoT} (Gemini \& Gemma): Suy luận trước: \textit{``(2.340 - 1.500) / 1.500 = 56\% > 50\%, thuộc Khoản 6 Điều 11''} $\Rightarrow$ chốt \textbf{\textcolor{green!45!black}{\texttt{"DENY"}}}.
+    \item \textbf{B-Ord / B-CoT}: Suy luận trước: \textit{``(2.340 - 1.500) / 1.500 = 56\% > 50\%, thuộc Khoản 6 Điều 11''} $\Rightarrow$ chốt \textbf{\textcolor{green!45!black}{\texttt{"DENY"}}}.
     \item \textbf{C} (Trích xuất không rò rỉ + Rule Engine đóng băng): Tầng 1 xuất \texttt{"registered\_payload\_kg": 1500}, \texttt{"actual\_cargo\_kg": 2340}; Tầng 2 tính $r_{\text{load}} = 840/1500 = 0{,}560 > 0{,}50 \Rightarrow$ \textbf{\textcolor{green!45!black}{\texttt{"DENY"}}} (\texttt{Khoản 6 Điều 11}).
 \end{itemize}
 \end{minipage}
@@ -523,11 +532,11 @@ Phân tích sâu ba cơ chế lỗi quan sát được từ nhật ký thực ng
 \section{Tổng kết và định hướng}
 
 \subsection{Tổng kết kết quả, Đánh đổi kiến trúc và Giới hạn nghiên cứu}
-Báo cáo đã thực hiện chu trình khảo sát và thực nghiệm có đối chứng trên bài toán xử lý bồi thường và trích xuất điều khoản bảo hiểm xe cơ giới tiếng Việt (350 lượt suy luận trên 45 hồ sơ gồm 25 Dev và 20 Held-out độc lập). Kết quả làm sáng tỏ bốn bài học thực nghiệm trung thực:
+Báo cáo đã thực hiện chu trình khảo sát và thực nghiệm có đối chứng trên bài toán xử lý bồi thường và trích xuất điều khoản bảo hiểm xe cơ giới tiếng Việt (395 lượt suy luận, lấy tập \textbf{Held-out $n=20$} làm kết quả chính kèm Dev $n=25$ tham chiếu). Kết quả làm sáng tỏ bốn bài học thực nghiệm trung thực:
 \begin{enumerate}
-    \item \textbf{Cải thiện quyết định lớn nhất đến từ thứ tự JSON (\textit{Reasoning-first}), còn RAG chủ yếu cải thiện trích dẫn:} Đảo \texttt{reasoning} lên trước \texttt{decision} (\textbf{B $\to$ B-CoT}) đưa FAR từ 20,0\% $\to$ 0,0\% (Dev) và 28,6\% $\to$ 0,0\% (Held-out), bác bỏ nhận định ban đầu rằng chỉ Rule Engine mới khử được FAR. Trong khi đó, trên Held-out, \textbf{Closed-Book (0)}, \textbf{Naive RAG (A)} và \textbf{Hybrid RAG (B)} cùng đạt 85\% Decision Acc nhưng Citation Acc tăng từ 15\% $\to$ 95\% --- khẳng định RAG trong thí nghiệm này phát huy vai trò rõ rệt ở \textit{trích dẫn nguồn} hơn là quyết định đơn lẻ.
-    \item \textbf{Với bộ quy tắc 34K ký tự, Full-Context ngang B-CoT nên truy xuất phân đoạn chưa thật sự cần thiết:} \textbf{FC} đạt 97,8\% trích dẫn trên Gemini và 20/20 trên Gemma 4 Held-out, cho thấy ở quy mô một sản phẩm đơn lẻ ($\sim$34K ký tự), đưa trọn văn bản vào prompt là phương án đơn giản và cạnh tranh; RAG chỉ thực sự cần thiết khi kho hợp đồng mở rộng sang nhiều sản phẩm và phụ lục dài hàng trăm trang.
-    \item \textbf{Đánh đổi thực chất của Cấu hình C (Non-RAG):} Trên tập Held-out, \textbf{C hòa B-CoT} (20/20 Gemini) và \textbf{hòa FC} (20/20 Gemma) với khoảng tin cậy chồng lấn hoàn toàn, nên \textit{không được khẳng định C chính xác hơn}. Lợi thế thật sự của C nằm ở tính tất định, tính được chính xác số tiền chi trả theo từng đồng và kiểm toán tường minh; cái giá phải trả là mất khả năng cập nhật quy tắc nóng (phải sửa và kiểm thử lại mã nguồn khi quy tắc thay đổi).
+    \item \textbf{Cải thiện quyết định lớn nhất đến từ thuần túy thứ tự trường JSON (\textbf{B $\to$ B-Ord}), còn RAG chủ yếu cải thiện trích dẫn:} Chỉ đảo \texttt{reasoning} lên trước \texttt{decision} mà giữ nguyên mô tả ngắn (\textbf{B-Ord}) đã đưa FAR trên Gemini từ 28,6\% $\to$ 0,0\% (Held-out) và 20,0\% $\to$ 0,0\% (Dev), còn việc thêm checklist (\textbf{B-CoT}) không tăng thêm độ chính xác. Kết quả tách yếu tố này bác bỏ nhận định ban đầu rằng chỉ Rule Engine mới khử được FAR. Trong khi đó, trên Held-out, \textbf{0}, \textbf{A} và \textbf{B} cùng đạt 85\% Decision Acc nhưng Citation Acc tăng từ 15\% $\to$ 95\% --- khẳng định RAG trong thí nghiệm này phát huy vai trò rõ rệt ở \textit{trích dẫn nguồn} hơn là quyết định đơn lẻ.
+    \item \textbf{Với bộ quy tắc 34K ký tự, Full-Context ngang B-Ord/B-CoT nên truy xuất phân đoạn chưa thật sự cần thiết:} \textbf{FC} đạt 100,0\% trích dẫn trên Gemini Held-out (97,8\% trên gộp $n=45$) và 20/20 trên Gemma 4 Held-out, cho thấy ở quy mô một sản phẩm đơn lẻ ($\sim$34K ký tự), đưa trọn văn bản vào prompt là phương án đơn giản và cạnh tranh; RAG chỉ thực sự cần thiết khi kho hợp đồng mở rộng sang nhiều sản phẩm và phụ lục dài hàng trăm trang.
+    \item \textbf{Đánh đổi thực chất của Cấu hình C (Non-RAG):} Trên tập chính Held-out, \textbf{C hòa B-Ord/B-CoT} (20/20 Gemini) và \textbf{hòa FC} (20/20 Gemma) với khoảng tin cậy chồng lấn hoàn toàn, nên \textit{không được khẳng định C chính xác hơn}. Lợi thế thật sự của C nằm ở tính tất định, tính được chính xác số tiền chi trả theo từng đồng và kiểm toán tường minh; cái giá phải trả là mất khả năng cập nhật quy tắc nóng (phải sửa và kiểm thử lại mã nguồn khi quy tắc thay đổi).
     \item \textbf{Các giới hạn trung thực của nghiên cứu:} (i) \textit{Phạm vi tập Held-out và điểm mù ngoài bộ luật của C:} khoảng một nửa số ca Held-out là biến thể gần của các nhóm tình huống ở Dev (quá tải 56\% so với 55\%, xe mới trong 30 ngày, thiếu báo giá/xác nhận Công an...), và toàn bộ 20 ca Held-out đều nằm trong tập luật đã mã hóa sẵn của \texttt{rule\_engine.py}; tập test chưa chứa ca rơi vào điều khoản chưa được mã hóa (nơi Cấu hình C sẽ thất bại còn RAG/FC có thể xử lý linh hoạt), nên kết quả 100\% của C chỉ phản ánh phạm vi \textit{trong tập luật đã viết code}. (ii) \textit{Cỡ mẫu nhỏ:} tập Held-out chỉ có 7 ca \texttt{DENY} (CI 95\% của FAR lên tới \textbf{[0,0\%; 35,4\%]}; gộp 17 ca \texttt{DENY} là [0,0\%; 18,4\%]), chạy đơn lượt ở \texttt{temperature = 0.0} trên dữ liệu tự tổng hợp, nên không đủ lực thống kê để kết luận cấu hình nào an toàn hơn cấu hình nào.
 \end{enumerate}
 

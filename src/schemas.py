@@ -43,7 +43,7 @@ SupportingEvidenceStatus = Literal[
 
 
 class RAGDecisionOutput(BaseModel):
-    """Decision-first structured output used in Configurations 0, A, and B."""
+    """Decision-first structured output used in Configurations A and B."""
 
     decision: DecisionLabel = Field(
         description=(
@@ -58,6 +58,27 @@ class RAGDecisionOutput(BaseModel):
     )
     reasoning: str = Field(
         description="Giải thích ngắn gọn căn cứ pháp lý và tính toán nghiệp vụ dẫn tới phán quyết."
+    )
+
+
+class RAGDecisionOrderOnly(BaseModel):
+    """Pure field-order ablation (B_ORD): IDENTICAL field descriptions to RAGDecisionOutput,
+    changing ONLY the field order (reasoning -> cited_clauses -> decision).
+    """
+
+    reasoning: str = Field(
+        description="Giải thích ngắn gọn căn cứ pháp lý và tính toán nghiệp vụ dẫn tới phán quyết."
+    )
+    cited_clauses: list[str] = Field(
+        description=(
+            "Danh sách chính xác các số Điều, Khoản hoặc Phụ lục áp dụng từ Quy tắc bảo hiểm."
+        )
+    )
+    decision: DecisionLabel = Field(
+        description=(
+            "Phán quyết bồi thường: 'APPROVE' (duyệt bồi thường), "
+            "'DENY' (từ chối bồi thường), hoặc 'NEED_REVIEW' (thiếu chứng từ/thông tin cần thẩm định viên)."
+        )
     )
 
 
