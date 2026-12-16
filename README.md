@@ -45,10 +45,11 @@
 | Structured MD + BM25 thuần | 77,8% (35/45) | 77,8% (35/45) | 10.788 ký tự (31,8%) |
 | **Structured MD + Hybrid RRF** | **84,4% (38/45)** | **84,4% (38/45)** | 10.890 ký tự (32,1%) |
 
-### C. Các phát hiện và đánh đổi trung thực rút ra từ thực nghiệm
-- **Hiệu ứng thứ tự trường JSON (`B` → `B-CoT`):** Đảo `reasoning` lên trước `decision` (giữ nguyên Top-5 & prompt) giảm FAR trên `gemini-3.5-flash-lite` từ **23,5% → 0,0%** và tăng Acc từ **86,7% → 97,8%** (44/45), cho thấy phần lớn lỗi FAR trước đây đến từ thiết kế schema *Decision-first*.
-- **Full-Context (`FC`) vs. RAG & Rule Engine:** Trên quy tắc đơn lẻ 34K ký tự, `FC` đạt trích dẫn NLP cao nhất (**97,8%** trên Gemini, 20/20 trên Gemma 4 Held-out), nhưng `gemini-3.5-flash-lite` vẫn chia nhẩm sai tỷ lệ quá tải ở `CLM-018` (`38,82%` thay vì `55,29%`) và `CLM-039` (`36%` thay vì `56,0%`) dẫn tới `FAR = 11,8%`.
-- **Đánh đổi của Cấu hình C (Non-RAG):** Đạt 45/45 (gồm 20/20 Held-out trên cả 2 mô hình) sau khi xóa rò rỉ dữ liệu, nhưng **không cập nhật quy tắc nóng bằng văn bản** (đổi luật phải sửa và kiểm thử lại mã Python). Ngoài ra, với `n = 45`, các khoảng tin cậy 95% Wilson giữa `B-CoT`, `FC` và `C` giao nhau đáng kể.
+### C. Các phát hiện và giới hạn trung thực rút ra từ thực nghiệm
+- **Cải thiện quyết định lớn nhất đến từ thứ tự JSON (`B` → `B-CoT`), không phải từ Rule Engine:** Đảo `reasoning` lên trước `decision` (giữ nguyên Top-5 & prompt) giảm FAR từ **20,0% → 0,0%** (Dev) và **28,6% → 0,0%** (Held-out) trên Gemini, bác bỏ nhận định ban đầu rằng chỉ Rule Engine mới đưa được FAR về 0%.
+- **RAG chủ yếu cải thiện trích dẫn chứ không cải thiện quyết định:** Trên Held-out, `0`, `A` và `B` cùng đạt `85,0%` Acc nhưng Citation Acc tăng từ `15,0% → 95,0%`; trên Dev, Naive RAG (`68,0%`) còn thấp hơn Closed-Book (`76,0%`). Lưu ý yếu tố gây nhiễu ở bảng Retriever: khối cấu trúc Top-5 mang vào ~30% kho văn bản so với ~7,4% của Naive.
+- **Full-Context (`FC`) ngang `B-CoT` trên quy tắc 34K ký tự:** Ở quy mô một bộ quy tắc đơn lẻ ~34K ký tự, truy xuất phân đoạn (RAG) chưa thực sự cần thiết (`FC` đạt `97,8%` trích dẫn trên Gemini và `20/20` trên Gemma 4 Held-out; tuy nhiên Gemini vẫn chia nhẩm sai quá tải ở `CLM-018` và `CLM-039`).
+- **Đánh đổi & giới hạn của Cấu hình C (Non-RAG):** Trên Held-out, `C` hòa `B-CoT` (20/20 Gemini) và hòa `FC` (20/20 Gemma) với CI 95% chồng lấn hoàn toàn (FAR trên 7 ca `DENY` Held-out có CI `[0,0%–35,4%]`), nên **không kết luận C chính xác hay an toàn hơn**. Ngoài ra, khoảng nửa số ca Held-out là biến thể gần của Dev và toàn bộ nằm trong tập luật đã mã hóa sẵn (chưa kiểm thử điều khoản chưa viết code). Lợi thế thực chất của C là tính tất định, tính tiền chi trả và kiểm toán tường minh — đổi lại phải sửa code khi đổi quy tắc.
 
 ---
 
