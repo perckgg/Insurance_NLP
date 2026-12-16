@@ -1,23 +1,28 @@
 \begin{table}[H]
 \centering
-\caption{Kết quả thực nghiệm 3 cấu hình trên 2 họ mô hình --- thương mại đám mây (\texttt{gemini-3.5-flash-lite}) và trọng số mở (\texttt{gemma-4-31b-it}) --- với 25 hồ sơ kiểm thử (\texttt{temperature = 0.0})}
+\caption{Kết quả thực nghiệm có đối chứng trên \texttt{gemini-3.5-flash-lite} (tổng $n=45$: 25 Dev + 20 Held-out độc lập) và đối chiếu chéo \texttt{gemma-4-31b-it} trên tập Held-out ($n=20$), dùng chung prompt, \texttt{top\_k = 5}, \texttt{temperature = 0.0}. Khoảng trong ngoặc vuông là khoảng tin cậy 95\% Wilson.}
 \label{tab:experiment_results}
 \footnotesize
-\setlength{\tabcolsep}{3.4pt}
-\renewcommand{\arraystretch}{1.34}
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.26}
 \begin{tabularx}{\textwidth}{l Y c c c c c}
 \toprule
-\textbf{Mô hình} & \textbf{Cấu hình} & \textbf{Decision Acc} & \textbf{Macro-F1} & \textbf{FAR} $\downarrow$ & \textbf{Citation Acc} & \textbf{Độ trễ} \\
+\textbf{Mô hình / Tập} & \textbf{Cấu hình} & \shortstack{\textbf{Decision Acc}\\\textbf{(95\% CI)}} & \textbf{F1} & \shortstack{\textbf{FAR} $\downarrow$\\\textbf{(95\% CI)}} & \shortstack{\textbf{Citation}\\\textbf{Acc}} & \textbf{Độ trễ} \\
 \midrule
-\multirow{3}{*}{\shortstack[l]{\textbf{Thương mại (đám mây)}\\{\scriptsize\texttt{gemini-3.5-flash-lite}}}}
- & A: Naive RAG (500 ký tự) & 88,0\% (22/25) & 0,888 & 30,0\% (3/10) & 12,0\% (3/25) & \textbf{1,17s} \\
- & B: Hybrid RAG theo cấu trúc & 92,0\% (23/25) & 0,926 & 20,0\% (2/10) & 92,0\% (23/25) & 1,37s \\
- & \textbf{C: LLM Extraction + Rule Engine} & \textbf{100,0\% (25/25)} & \textbf{1,000} & \textbf{0,0\% (0/10)} & \textbf{100,0\% (25/25)} & 1,29s \\
+\multirow{6}{*}{\shortstack[l]{\textbf{Thương mại}\\{\scriptsize\texttt{gemini-3.5-flash-lite}}\\\textit{Tổng $n=45$}\\\textit{(25 Dev + 20 HO)}}}
+ & 0: Closed-Book (không ngữ cảnh) & 80,0\% [66,2--89,1] & 0,798 & 17,6\% [6,2--41,0] & 17,8\% & 1,39s \\
+ & A: Naive RAG (PDF 500 ký tự, Top-5) & 75,6\% [61,3--85,8] & 0,759 & 29,4\% [13,3--53,1] & 22,2\% & \textbf{1,11s} \\
+ & B: Hybrid RAG (Top-5, Decision-first) & 86,7\% [73,8--93,7] & 0,871 & 23,5\% [9,6--47,3] & 88,9\% & 1,19s \\
+ & B-CoT: Hybrid RAG (Top-5, Reasoning-first) & 97,8\% [88,4--99,6] & 0,977 & \textbf{0,0\%} [0,0--18,4] & 86,7\% & 1,54s \\
+ & FC: Full-Context (34K ký tự, Reasoning-first) & 95,6\% [85,2--98,8] & 0,958 & 11,8\% [3,3--34,3] & \textbf{97,8\%} & 1,65s \\
+ & \textbf{C: Extraction + Rule Engine (Non-RAG)} & \textbf{100,0\%} [92,1--100] & \textbf{1,000} & \textbf{0,0\%} [0,0--18,4] & 100,0\%$^*$ & 1,18s \\
 \midrule
-\multirow{3}{*}{\shortstack[l]{\textbf{Trọng số mở}\\{\scriptsize\texttt{gemma-4-31b-it}}}}
- & A: Naive RAG (500 ký tự) & 84,0\% (21/25) & 0,842 & 30,0\% (3/10) & 16,0\% (4/25) & 5,99s \\
- & B: Hybrid RAG theo cấu trúc & 92,0\% (23/25) & 0,926 & 20,0\% (2/10) & 80,0\% (20/25) & 7,22s \\
- & \textbf{C: LLM Extraction + Rule Engine} & \textbf{100,0\% (25/25)} & \textbf{1,000} & \textbf{0,0\% (0/10)} & \textbf{100,0\% (25/25)} & 8,35s \\
+\multirow{4}{*}{\shortstack[l]{\textbf{Trọng số mở}\\{\scriptsize\texttt{gemma-4-31b-it}}\\\textit{Held-out $n=20$}\\\textit{(7 DENY)}}}
+ & B: Hybrid RAG (Top-5, Decision-first) & 90,0\% [69,9--97,2] & 0,897 & 0,0\% [0,0--35,4] & 90,0\% & \textbf{6,36s} \\
+ & B-CoT: Hybrid RAG (Top-5, Reasoning-first) & 95,0\% [76,4--99,1] & 0,949 & 0,0\% [0,0--35,4] & \textbf{95,0\%} & 12,20s \\
+ & FC: Full-Context (34K ký tự, Reasoning-first) & \textbf{100,0\%} [83,9--100] & \textbf{1,000} & 0,0\% [0,0--35,4] & \textbf{95,0\%} & 14,13s \\
+ & \textbf{C: Extraction + Rule Engine (Non-RAG)} & \textbf{100,0\%} [83,9--100] & \textbf{1,000} & 0,0\% [0,0--35,4] & 100,0\%$^*$ & 8,91s \\
 \bottomrule
+\multicolumn{7}{@{}p{\textwidth}@{}}{\scriptsize $^*$Lưu ý: Citation Acc của Cấu hình C được ánh xạ tất định từ mã luật Python khi trích xuất đúng sự kiện, không đo năng lực tự sinh trích dẫn NLP như các cấu hình 0, A, B, B-CoT, FC. Tách riêng trên \texttt{gemini-3.5-flash-lite}, kết quả trên Dev ($n=25$) / Held-out ($n=20$) lần lượt là: 0 (76\%/85\%), A (68\%/85\%), B (88\%/85\%), B-CoT (96\%/100\%), FC (96\%/95\%), C (100\%/100\%).}
 \end{tabularx}
 \end{table}

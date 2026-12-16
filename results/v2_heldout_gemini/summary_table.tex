@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\caption{Kết quả thực nghiệm so sánh các cấu hình trên tập kiểm thử bảo hiểm xe ô tô}
+\label{tab:experiment_results}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Cấu hình hệ thống} & \textbf{Decision Acc} & \textbf{Macro-F1} & \textbf{FAR} $\downarrow$ & \textbf{Citation Acc} & \textbf{Độ trễ} \\
+\midrule
+0 – Closed-Book LLM (không ngữ cảnh) & 85.0\% (17/20) & 0.846 & 0.0\% (0/7) & 15.0\% & 1.37s \\
+A – Naive RAG (PDF 500 ký tự, Dense Top-5) & 85.0\% (17/20) & 0.851 & 28.6\% (2/7) & 25.0\% & 1.11s \\
+B – Hybrid RAG theo cấu trúc (Top-5, Decision-first) & 85.0\% (17/20) & 0.851 & 28.6\% (2/7) & 95.0\% & 1.13s \\
+B-CoT – Hybrid RAG theo cấu trúc (Top-5, Reasoning-first) & 100.0\% (20/20) & 1.000 & 0.0\% (0/7) & 90.0\% & 1.50s \\
+FC – Full-Context LLM (toàn bộ 34K ký tự, Reasoning-first) & 95.0\% (19/20) & 0.952 & 14.3\% (1/7) & 100.0\% & 1.61s \\
+C – LLM Extraction + Deterministic Rule Engine (Non-RAG) & 100.0\% (20/20) & 1.000 & 0.0\% (0/7) & 100.0\%$^{*}$ & 1.21s \\
+\bottomrule
+\end{tabular}
+\end{table}

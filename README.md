@@ -8,93 +8,65 @@
 
 ---
 
-## 1. Tổng quan & Minh chứng kết quả thực nghiệm (150 lượt chạy)
+## 1. Giao thức chống rò rỉ dữ liệu & Thiết kế thí nghiệm đối chứng (350 lượt chạy)
 
-Thí nghiệm kiểm chứng độc lập các luận điểm cốt lõi của bài báo nền tảng **Lewis và cộng sự (NeurIPS 2020) – *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*** trên văn bản *Quy tắc Bảo hiểm tự nguyện xe ô tô Bảo Việt* (Quyết định 5688/QĐ-BHBV, không chứa dữ liệu cá nhân/PII) và bộ 25 hồ sơ kiểm thử (`8 APPROVE`, `10 DENY`, `7 NEED_REVIEW`), chạy lặp đầy đủ qua **3 cấu hình** trên **2 họ mô hình** ở `temperature = 0.0` (tổng **150 lượt suy luận**):
+Để tránh lỗi *tune on test* và trộn lẫn biến kiểm soát:
+1. **Khóa mã nguồn trước khi viết tập Held-out:** Toàn bộ ví dụ trùng lặp với tập Dev đã được xóa khỏi [`src/schemas.py`](src/schemas.py) (19 trường) và prompt Cấu hình C, đồng thời [`src/rule_engine.py`](src/rule_engine.py) được **đóng băng tại commit `7719e59`** *trước khi* tạo 20 hồ sơ kiểm thử độc lập [`data/claims_heldout.jsonl`](data/claims_heldout.jsonl) (`CLM-026`–`CLM-045`, commit `d54411b`).
+2. **Dùng chung prompt và `top_k = 5`:** Bốn cấu hình dựa trên văn bản (`A`, `B`, `B-CoT`, `FC`) dùng cùng một prompt chuẩn hóa (`PROMPT_RAG_UNIFIED`) và cùng `top_k = 5` cho `A`/`B`/`B-CoT`; `Cấu hình 0` dùng cùng tiêu chí nhưng bỏ ngữ cảnh quy tắc; `Cấu hình C` hoàn toàn **không dùng RAG** (mã hóa luật bằng Python thuần).
+3. **Chấm trích dẫn 100% tự động:** Toàn bộ chỉ số `Citation Acc` được tính tự động qua `is_citation_accurate()` trong [`src/metrics.py`](src/metrics.py), kèm khoảng tin cậy **95% Wilson** cho `Decision Acc` và `FAR`.
 
-| Mô hình | Cấu hình | Decision Acc | Macro-F1 | FAR ↓ | Citation Acc | Độ trễ | Nhật ký minh chứng |
+---
+
+## 2. Kết quả thực nghiệm có đối chứng (`n = 45`: 25 Dev + 20 Held-out)
+
+### A. Kết quả đầu cuối trên `gemini-3.5-flash-lite` (270 lượt, `n = 45`) và đối chiếu chéo `gemma-4-31b-it` (80 lượt, Held-out `n = 20`)
+
+| Mô hình / Tập | Cấu hình | Decision Acc (95% CI) | Macro-F1 | FAR ↓ (95% CI) | Citation Acc | Độ trễ | Nhật ký gốc |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Thương mại (đám mây)**<br>`gemini-3.5-flash-lite` | A: Naive RAG (500 ký tự) | 88,0% (22/25) | 0,888 | 30,0% (3/10) | 12,0% (3/25) | **1,17s** | [`detailed_predictions.csv`](results/gemini_3_5_flash_lite/detailed_predictions.csv) |
-| | B: Hybrid RAG theo cấu trúc | 92,0% (23/25) | 0,926 | 20,0% (2/10) | 92,0% (23/25) | 1,37s | [`experiment_summary.json`](results/gemini_3_5_flash_lite/experiment_summary.json) |
-| | **C: LLM Extraction + Rule Engine** | **100,0% (25/25)** | **1,000** | **0,0% (0/10)** | **100,0% (25/25)** | 1,29s | [`checkpoint_predictions.jsonl`](results/gemini_3_5_flash_lite/checkpoint_predictions.jsonl) |
-| **Trọng số mở**<br>`gemma-4-31b-it` (`MINIMAL`) | A: Naive RAG (500 ký tự) | 84,0% (21/25) | 0,842 | 30,0% (3/10) | 16,0% (4/25) | 5,99s | [`detailed_predictions.csv`](results/gemma_4_31b_it/detailed_predictions.csv) |
-| | B: Hybrid RAG theo cấu trúc | 92,0% (23/25) | 0,926 | 20,0% (2/10) | 80,0% (20/25) | 7,22s | [`experiment_summary.json`](results/gemma_4_31b_it/experiment_summary.json) |
-| | **C: LLM Extraction + Rule Engine** | **100,0% (25/25)** | **1,000** | **0,0% (0/10)** | **100,0% (25/25)** | 8,35s | [`checkpoint_predictions.jsonl`](results/gemma_4_31b_it/checkpoint_predictions.jsonl) |
+| **`gemini-3.5-flash-lite`**<br>*Tổng `n = 45` (25 Dev + 20 HO)* | 0: Closed-Book (không ngữ cảnh) | 80,0% [66,2–89,1] | 0,798 | 17,6% (3/17) [6,2–41,0] | 17,8% | 1,39s | [`v2_dev_gemini`](results/v2_dev_gemini/detailed_predictions.csv) |
+| | A: Naive RAG (PDF 500 ký tự, Top-5) | 75,6% [61,3–85,8] | 0,759 | 29,4% (5/17) [13,3–53,1] | 22,2% | **1,11s** | [`v2_heldout_gemini`](results/v2_heldout_gemini/detailed_predictions.csv) |
+| | B: Hybrid RAG (Top-5, Decision-first) | 86,7% [73,8–93,7] | 0,871 | 23,5% (4/17) [9,6–47,3] | 88,9% | 1,19s | [`dev_summary.json`](results/v2_dev_gemini/experiment_summary.json) |
+| | **B-CoT: Hybrid RAG (Top-5, Reasoning-first)** | 97,8% [88,4–99,6] | 0,977 | **0,0% (0/17)** [0,0–18,4] | 86,7% | 1,54s | [`ho_summary.json`](results/v2_heldout_gemini/experiment_summary.json) |
+| | FC: Full-Context (34K ký tự, Reasoning-first) | 95,6% [85,2–98,8] | 0,958 | 11,8% (2/17) [3,3–34,3] | **97,8%** | 1,65s | |
+| | **C: Extraction + Rule Engine (Non-RAG)** | **100,0%** [92,1–100] | **1,000** | **0,0% (0/17)** [0,0–18,4] | 100,0%* | 1,18s | |
+| **`gemma-4-31b-it` (`MINIMAL`)**<br>*Held-out `n = 20` (7 DENY)* | B: Hybrid RAG (Top-5, Decision-first) | 90,0% [69,9–97,2] | 0,897 | 0,0% (0/7) [0,0–35,4] | 90,0% | **6,36s** | [`v2_heldout_gemma`](results/v2_heldout_gemma/detailed_predictions.csv) |
+| | B-CoT: Hybrid RAG (Top-5, Reasoning-first) | 95,0% [76,4–99,1] | 0,949 | 0,0% (0/7) [0,0–35,4] | **95,0%** | 12,20s | [`ho_gemma.json`](results/v2_heldout_gemma/experiment_summary.json) |
+| | **FC: Full-Context (34K ký tự, Reasoning-first)** | **100,0%** [83,9–100] | **1,000** | 0,0% (0/7) [0,0–35,4] | **95,0%** | 14,13s | |
+| | **C: Extraction + Rule Engine (Non-RAG)** | **100,0%** [83,9–100] | **1,000** | 0,0% (0/7) [0,0–35,4] | 100,0%* | 8,91s | |
 
-### Đánh giá tách biệt tầng truy xuất (tái lập offline trong <1 giây bằng `src/evaluate_retriever.py`)
-- **Cấu hình A (Naive Dense Top-4, 500 ký tự):** 56,0% (14/25) lấy trúng mảnh nội dung điều khoản chính, nhưng chỉ **32,0% (8/25)** giữ nguyên tiêu đề Điều/Phụ lục cha.
-- **Cấu hình B (Hybrid BM25+Dense RRF Top-7, chia đoạn theo cấu trúc):** **88,0% (22/25)** truy xuất đúng khối điều khoản chính và **96,0% (24/25)** trúng nhóm điều khoản liên quan (100% giữ nguyên tiêu đề phân cấp).
+*\*Citation Acc của Cấu hình C được ánh xạ tất định từ mã luật Python khi trích xuất đúng sự kiện, không đo năng lực sinh trích dẫn NLP như 0/A/B/B-CoT/FC.*
 
-### Các ca lỗi tiêu biểu có thể tra cứu trực tiếp trong log
-- **`CLM-011`, `CLM-016` (Cấu hình A):** Đứt gãy tiêu đề `Điều 11` và bỏ sót mức khấu trừ riêng 2.000.000 VNĐ của `Phụ lục 04-BVVC` do cắt cứng 500 ký tự.
-- **`CLM-015`, `CLM-008` (Cấu hình B):** Truy xuất đúng luật nhưng Gemini tự bịa `"Khoản 3.c Điều 14"`, còn Gemma duyệt `APPROVE` cho số tiền chi trả `0 VNĐ` (`CLM-015`) và đảo thứ tự phép tính giảm trừ/khấu trừ lệch 50.000 VNĐ (`CLM-008`).
-- **`CLM-018` (Cấu hình B vs. C):** Cả `gemini-3.5-flash-lite` lẫn `gemma-4-31b-it` ở Cấu hình B đều phát ra `"decision": "APPROVE"` trước rồi tự sửa lại `"dẫn tới DENY"` ngay trong `"reasoning"` khi tính ra quá tải `55,29% > 50%`; trong khi Cấu hình C trích xuất `850 kg` / `1320 kg` và `Deterministic Rule Engine` chốt đúng `DENY` (`Khoản 6 Điều 11`).
+### B. Đánh giá tách yếu tố tầng truy xuất trên cùng một thước đo văn bản (`top_k = 5`, `n = 45`)
 
----
+| Biến thể bộ truy xuất (`top_k = 5`, `n = 45`) | Body Hit@5 | Giữ cả tiêu đề + nội dung | Độ dài ngữ cảnh TB (% kho 34K) |
+| :--- | :---: | :---: | :---: |
+| Naive PDF (500 ký tự) + Dense | 53,3% (24/45) | 17,8% (8/45) | 2.497 ký tự (7,4%) |
+| Structured MD + Dense thuần | 82,2% (37/45) | 82,2% (37/45) | 9.932 ký tự (29,3%) |
+| Structured MD + BM25 thuần | 77,8% (35/45) | 77,8% (35/45) | 10.788 ký tự (31,8%) |
+| **Structured MD + Hybrid RRF** | **84,4% (38/45)** | **84,4% (38/45)** | 10.890 ký tự (32,1%) |
 
-## 2. Cấu trúc kho mã nguồn
-
-```text
-Insurance_NLP/
-├── Bao_Cao_Khao_Sat_NLP_Bao_Hiem.pdf           # Bản PDF báo cáo hoàn chỉnh (12 trang)
-├── data/
-│   ├── quy_tac_bao_hiem_oto_baoviet.md         # Quy tắc BH xe ô tô Bảo Việt chuẩn hóa (Điều 1–15, Phụ lục 01–04)
-│   ├── quy_tac_bao_hiem_oto_baoviet.pdf        # Bản PDF 12 trang phục vụ cắt đoạn cố định ở Cấu hình A
-│   ├── claims_benchmark.jsonl                  # 25 hồ sơ kiểm thử không chứa PII (8 APPROVE, 10 DENY, 7 NEED_REVIEW)
-│   └── policy_embeddings.npz                   # Cache vector embedding (gemini-embedding-001) cho 76 + 25 chunks
-├── src/
-│   ├── schemas.py                              # Pydantic JSON Schema cho RAG (A, B) & LLM Extraction (C, 18 trường)
-│   ├── rule_engine.py                          # Deterministic Rule Engine 3 pha (loại trừ, chứng từ, tính bồi thường)
-│   ├── retrieval.py                            # Chia đoạn cố định vs. theo cấu trúc + Dense & Hybrid BM25+Dense RRF
-│   ├── metrics.py                              # Tính Decision Acc, Macro-F1, FAR, Citation Acc, Độ trễ
-│   ├── evaluate_retriever.py                   # Đánh giá offline tầng Retriever & ma trận nhầm lẫn từ log
-│   └── run_experiment.py                       # CLI chạy thực nghiệm, checkpoint resume, JSON sanitizer & xuất bảng
-├── results/
-│   ├── gemini_3_5_flash_lite/                  # Log gốc 75 lượt chạy (CSV, JSON, JSONL, bảng MD/LaTeX)
-│   ├── gemma_4_31b_it/                         # Log gốc 75 lượt chạy (CSV, JSON, JSONL, bảng MD/LaTeX)
-│   └── summary_table.tex                       # Bảng LaTeX tổng hợp đối chiếu 2 họ mô hình
-├── report/
-│   ├── main.tex                                # Mã nguồn LaTeX báo cáo 6 phần + sơ đồ/biểu đồ TikZ
-│   ├── title.tex                               # Trang bìa chuẩn Trường ĐH Bách Khoa – ĐHQG TP.HCM
-│   ├── references.bib                          # 13 tài liệu tham khảo (BibTeX)
-│   └── figures/hcmut.png                       # Logo ĐH Bách Khoa TP.HCM
-└── requirements.txt
-```
+### C. Các phát hiện và đánh đổi trung thực rút ra từ thực nghiệm
+- **Hiệu ứng thứ tự trường JSON (`B` → `B-CoT`):** Đảo `reasoning` lên trước `decision` (giữ nguyên Top-5 & prompt) giảm FAR trên `gemini-3.5-flash-lite` từ **23,5% → 0,0%** và tăng Acc từ **86,7% → 97,8%** (44/45), cho thấy phần lớn lỗi FAR trước đây đến từ thiết kế schema *Decision-first*.
+- **Full-Context (`FC`) vs. RAG & Rule Engine:** Trên quy tắc đơn lẻ 34K ký tự, `FC` đạt trích dẫn NLP cao nhất (**97,8%** trên Gemini, 20/20 trên Gemma 4 Held-out), nhưng `gemini-3.5-flash-lite` vẫn chia nhẩm sai tỷ lệ quá tải ở `CLM-018` (`38,82%` thay vì `55,29%`) và `CLM-039` (`36%` thay vì `56,0%`) dẫn tới `FAR = 11,8%`.
+- **Đánh đổi của Cấu hình C (Non-RAG):** Đạt 45/45 (gồm 20/20 Held-out trên cả 2 mô hình) sau khi xóa rò rỉ dữ liệu, nhưng **không cập nhật quy tắc nóng bằng văn bản** (đổi luật phải sửa và kiểm thử lại mã Python). Ngoài ra, với `n = 45`, các khoảng tin cậy 95% Wilson giữa `B-CoT`, `FC` và `C` giao nhau đáng kể.
 
 ---
 
-## 3. Hướng dẫn kiểm chứng và tái lập thực nghiệm
+## 3. Hướng dẫn kiểm chứng nhanh offline (0 API call) và tái lập
 
-### Cài đặt môi trường (Python 3.12, chạy 100% trên CPU)
 ```bash
+# Cài đặt môi trường Python 3.12 (chạy 100% CPU)
 python -m venv .venv
-# Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
 
-### Bước 1: Kiểm chứng nhanh offline (0 API call, <2 giây)
-Kiểm tra bộ chia đoạn, các chỉ số đánh giá, logic `Deterministic Rule Engine` và tái tính trực tiếp kết quả Retriever Recall + ma trận nhầm lẫn từ log lưu sẵn:
-```bash
+# 1. Kiểm thử nhanh offline (0 API): kiểm tra schema 19 trường, Rule Engine đóng băng,
+#    4 biến thể Retriever trên n=45 và tổng hợp số liệu từ log lưu sẵn
 python -m src.run_experiment --self-test
 python -m src.evaluate_retriever
-```
 
-### Bước 2: Chạy lại toàn bộ thực nghiệm qua Google AI Studio API (tùy chọn)
-Tạo file `.env` ở thư mục gốc với nội dung `GEMINI_API_KEY=<your_api_key>` (file `.env` đã được loại trừ trong `.gitignore`), sau đó chạy:
-```bash
-# Chạy với mô hình thương mại đám mây (75 lượt):
-python -m src.run_experiment --configs A B C --model gemini-3.5-flash-lite --output-dir results/gemini_3_5_flash_lite --no-resume
-
-# Chạy với mô hình trọng số mở (75 lượt):
-python -m src.run_experiment --configs A B C --model gemma-4-31b-it --thinking-level MINIMAL --output-dir results/gemma_4_31b_it --no-resume
-```
-
-### Biên dịch lại báo cáo PDF từ LaTeX (MiKTeX / TeX Live)
-```bash
-cd report
-pdflatex -interaction=nonstopmode main.tex
-bibtex main
-pdflatex -interaction=nonstopmode main.tex
-pdflatex -interaction=nonstopmode main.tex
+# 2. Chạy lại toàn bộ 6 cấu hình qua Google AI Studio API (tạo file .env chứa GEMINI_API_KEY=...)
+python -m src.run_experiment --configs 0 A B B_COT FC C --benchmark data/claims_benchmark.jsonl --top-k 5 --model gemini-3.5-flash-lite --output-dir results/v2_dev_gemini --no-resume
+python -m src.run_experiment --configs 0 A B B_COT FC C --benchmark data/claims_heldout.jsonl --top-k 5 --model gemini-3.5-flash-lite --output-dir results/v2_heldout_gemini --no-resume
+python -m src.run_experiment --configs B B_COT FC C --benchmark data/claims_heldout.jsonl --top-k 5 --model gemma-4-31b-it --thinking-level MINIMAL --output-dir results/v2_heldout_gemma --no-resume
 ```
