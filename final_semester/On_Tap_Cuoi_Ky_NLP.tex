@@ -1,0 +1,2563 @@
+% !TEX program = xelatex
+\documentclass[10pt,a4paper]{article}
+
+% ==================== PAGE GEOMETRY (PRINT-OPTIMIZED) ====================
+\usepackage[
+  top=1.65cm,
+  bottom=1.65cm,
+  left=1.65cm,
+  right=1.65cm,
+  headheight=20pt,
+  headsep=8pt,
+  footskip=18pt
+]{geometry}
+
+% ==================== FONTS & VIETNAMESE (XeLaTeX) ====================
+\usepackage[no-math]{fontspec}
+\usepackage[vietnamese]{babel}
+
+\setmainfont{Cambria}[
+  BoldFont={Cambria Bold},
+  ItalicFont={Cambria Italic},
+  BoldItalicFont={Cambria Bold Italic}
+]
+\setsansfont{Segoe UI}[
+  BoldFont={Segoe UI Bold},
+  ItalicFont={Segoe UI Italic},
+  BoldItalicFont={Segoe UI Bold Italic}
+]
+\setmonofont{Consolas}[Scale=0.88]
+
+% ==================== CORE PACKAGES ====================
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{fontawesome5}
+\usepackage{needspace}
+\usepackage{multicol}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
+\usepackage[
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=black,
+  citecolor=black,
+  bookmarksnumbered=true,
+  pdftitle={Tài liệu Ôn tập Cuối kỳ: Xử lý Ngôn ngữ Tự nhiên (NLP)},
+  pdfauthor={Ôn tập cuối kỳ NLP}
+]{hyperref}
+
+% ==================== MONOCHROME / INK-SAVING PALETTE ====================
+% Designed for crisp B&W laser printing in exam room (minimal toner, max contrast)
+\definecolor{inkBlack}{HTML}{111827}
+\definecolor{inkDark}{HTML}{1F2937}
+\definecolor{inkMuted}{HTML}{4B5563}
+\definecolor{ruleDark}{HTML}{374151}
+\definecolor{ruleLight}{HTML}{9CA3AF}
+\definecolor{tintLight}{HTML}{F5F6F8}   % ~4% gray: subtle, prints clean
+\definecolor{tintHeader}{HTML}{E5E7EB}  % ~10% gray: table header & title bars
+\definecolor{rowAlt}{HTML}{F9FAFB}      % ~2% gray: gentle zebra stripe
+
+\color{inkBlack}
+
+% ==================== SPACING & LISTS ====================
+\setstretch{1.12}
+\setlength{\parskip}{3.5pt}
+\setlength{\parindent}{0pt}
+
+\setlist[itemize]{topsep=1.5pt, itemsep=2pt, parsep=0pt, leftmargin=1.35em, label=\textcolor{inkDark}{\scriptsize$\blacktriangleright$}}
+\setlist[itemize,2]{topsep=1pt, itemsep=1.5pt, leftmargin=1.25em, label=\textcolor{inkMuted}{\tiny$\bullet$}}
+\setlist[enumerate]{topsep=1.5pt, itemsep=2pt, parsep=0pt, leftmargin=1.55em}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ==================== SECTION STYLING (INK-SAVING) ====================
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+
+% Print-Friendly Part Banner (light gray tint + crisp dark border + thick left bar)
+\newcommand{\partbanner}[3]{%
+  \needspace{5\baselineskip}%
+  \vspace{5pt}%
+  \phantomsection%
+  \addcontentsline{toc}{section}{PHẦN #1: #2}%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=tintLight,
+    colframe=ruleDark,
+    boxrule=0.65pt,
+    arc=2.5pt,
+    left=10pt, right=10pt, top=5.5pt, bottom=5.5pt,
+    borderline west={3.5pt}{0pt}{inkBlack}
+  ]
+    {\sffamily\scriptsize\bfseries\color{inkMuted}\MakeUppercase{PHẦN #1}}\\[-1pt]
+    {\sffamily\large\bfseries\color{inkBlack}#2}%
+    \if\relax\detokenize{#3}\relax\else\\[1.5pt]{\sffamily\footnotesize\color{inkMuted}#3}\fi
+  \end{tcolorbox}%
+  \markright{\sffamily Phần #1: #2}%
+  \vspace{1pt}%
+}
+
+% Custom Subsection Styling
+\titleformat{\subsection}
+  {\needspace{4\baselineskip}\sffamily\bfseries\normalsize\color{inkBlack}}
+  {}{0pt}
+  {\textcolor{inkBlack}{\rule[-2pt]{2.6pt}{11pt}}\hspace{5.5pt}}
+  [\vspace{-4pt}\textcolor{ruleLight}{\rule{\linewidth}{0.45pt}}]
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+
+\newcommand{\nlpsec}[2]{%
+  \subsection*{#1}%
+  \phantomsection%
+  \addcontentsline{toc}{subsection}{#2}%
+}
+
+% ==================== PRINT-FRIENDLY TCOLORBOXES (WHITE BACKGROUNDS) ====================
+% 1. Formula Box (pure white bg, thick solid left bar, crisp light title tab)
+\newtcolorbox{formulabox}[1][]{
+  enhanced,
+  breakable,
+  colback=white,
+  colframe=ruleDark,
+  boxrule=0.55pt,
+  arc=2.5pt,
+  left=9pt, right=9pt, top=5pt, bottom=5pt,
+  borderline west={2.5pt}{0pt}{inkBlack},
+  fonttitle=\sffamily\bfseries\small\color{inkBlack},
+  coltitle=inkBlack,
+  colbacktitle=tintHeader,
+  attach boxed title to top left={yshift=-2.3mm, xshift=9pt},
+  boxed title style={
+    colframe=ruleDark,
+    boxrule=0.5pt,
+    arc=2pt,
+    top=1.2pt, bottom=1.2pt, left=6pt, right=6pt
+  },
+  title={#1},
+  before skip=5.5pt, after skip=5pt
+}
+
+% 2. Exam Tip / Warning Box (white bg, double left rule)
+\newtcolorbox{tipbox}[1][Lưu ý phòng thi]{
+  enhanced,
+  breakable,
+  colback=white,
+  colframe=ruleLight,
+  boxrule=0.5pt,
+  arc=2pt,
+  left=9pt, right=9pt, top=4.5pt, bottom=4.5pt,
+  borderline west={2.2pt}{0pt}{inkDark},
+  borderline west={0.6pt}{3.2pt}{ruleLight},
+  before skip=4pt, after skip=5pt,
+  fontupper=\small
+}
+\newcommand{\tiplabel}[1]{\textcolor{inkBlack}{\sffamily\bfseries\faLightbulb\;\;#1:}\;}
+\newcommand{\warnlabel}[1]{\textcolor{inkBlack}{\sffamily\bfseries\faExclamationTriangle\;\;#1:}\;}
+
+% 3. Pitfall / Limitation Box (white bg, dashed frame + dark left bar)
+\newtcolorbox{pitfallbox}{
+  enhanced,
+  breakable,
+  colback=white,
+  colframe=ruleDark,
+  boxrule=0.5pt,
+  frame style={dashed},
+  arc=2pt,
+  left=9pt, right=9pt, top=4.5pt, bottom=4.5pt,
+  borderline west={2.4pt}{0pt}{inkBlack},
+  before skip=4pt, after skip=5pt,
+  fontupper=\small
+}
+\newcommand{\pitlabel}[1]{\textcolor{inkBlack}{\sffamily\bfseries\faExclamationCircle\;\;#1:}\;}
+
+% 4. Problem Statement Box (white bg, light gray header strip with bold black title)
+\newtcolorbox{problembox}[1]{
+  enhanced,
+  breakable,
+  colback=white,
+  colframe=ruleDark,
+  boxrule=0.65pt,
+  arc=2.5pt,
+  left=9pt, right=9pt, top=5.5pt, bottom=5.5pt,
+  colbacktitle=tintHeader,
+  coltitle=inkBlack,
+  fonttitle=\sffamily\bfseries\small,
+  title={\faEdit\;\;#1},
+  before skip=6pt, after skip=4pt
+}
+
+% 5. Solution Box (white bg, subtle left bar + ultra-light title strip)
+\newtcolorbox{solutionbox}[1][Lời giải chi tiết]{
+  enhanced,
+  breakable,
+  colback=white,
+  colframe=ruleLight,
+  boxrule=0.55pt,
+  arc=2.5pt,
+  left=9pt, right=9pt, top=5pt, bottom=5.5pt,
+  borderline west={2.5pt}{0pt}{inkDark},
+  colbacktitle=tintLight,
+  coltitle=inkBlack,
+  fonttitle=\sffamily\bfseries\small,
+  title={\faCheckCircle\;\;#1},
+  before skip=3.5pt, after skip=6.5pt
+}
+
+% Inline Code / Token Pill & Monochrome Badges
+\newcommand{\tok}[1]{\texttt{\color{inkBlack}#1}}
+\DeclareRobustCommand{\badge}[2][inkDark]{%
+  \tikz[baseline=(X.base)] \node[fill=tintLight, draw=ruleDark, rounded corners=2pt, inner xsep=3pt, inner ysep=1pt, font=\sffamily\scriptsize\bfseries, text=inkBlack] (X) {#2};%
+}
+\newtcbox{\stepnumbox}{
+  on line,
+  colback=inkDark,
+  colframe=inkDark,
+  boxrule=0pt,
+  arc=2pt,
+  left=3.8pt, right=3.8pt, top=1.2pt, bottom=1.2pt,
+  boxsep=0pt,
+  fontupper=\sffamily\scriptsize\bfseries\color{white}
+}
+\DeclareRobustCommand{\stepnum}[1]{\stepnumbox{#1}}
+\newcommand{\substep}[1]{\textbf{\sffamily\color{inkBlack}#1}}
+
+% ==================== HEADER & FOOTER ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\scriptsize\color{inkMuted}\textbf{Ôn tập Cuối kỳ} \;|\; Xử lý Ngôn ngữ Tự nhiên (NLP)}
+\fancyhead[R]{\sffamily\scriptsize\color{inkBlack}\rightmark}
+\fancyfoot[L]{\sffamily\scriptsize\color{inkMuted}Bản in phòng thi (70 phút): 2 câu tính toán + 1 câu thiết kế Pipeline + Bonus Assignment}
+\fancyfoot[R]{\sffamily\scriptsize\color{inkBlack}\textbf{Trang \thepage\,/\,\pageref{LastPage}}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ruleLight}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.35pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{ruleLight}\leaders\hrule height \footrulewidth\hfill}}
+
+% ==================== DOCUMENT START ====================
+\begin{document}
+\thispagestyle{empty}
+
+% ==================== INK-SAVING HEADER BANNER (PAGE 1) ====================
+\begin{tcolorbox}[
+  enhanced,
+  colback=white,
+  colframe=inkBlack,
+  boxrule=0.9pt,
+  arc=3pt,
+  left=13pt, right=13pt, top=10pt, bottom=10pt,
+  borderline north={3.2pt}{0pt}{inkBlack}
+]
+  \begin{minipage}[c]{0.72\linewidth}
+    {\sffamily\scriptsize\bfseries\color{inkMuted}\MakeUppercase{Tài liệu ôn thi cuối kỳ (Bản tối ưu in ấn trắng đen)}}\\[3pt]
+    {\sffamily\LARGE\bfseries\color{inkBlack}ÔN TẬP CUỐI KỲ}\\[1pt]
+    {\sffamily\Large\bfseries\color{inkDark}XỬ LÝ NGÔN NGỮ TỰ NHIÊN (NLP)}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.25\linewidth}
+    \raggedleft
+    \begin{tikzpicture}
+      \node[
+        rounded corners=3pt,
+        fill=tintLight,
+        draw=inkBlack,
+        line width=0.7pt,
+        inner sep=6pt,
+        align=center,
+        text=inkBlack,
+        font=\sffamily
+      ]{
+        {\scriptsize\color{inkMuted}\textbf{CẤU TRÚC ĐỀ THI}}\\[2pt]
+        {\large\bfseries 3 CÂU TỰ LUẬN}\\[1.5pt]
+        {\scriptsize 2 Tính toán \;+\; 1 Thiết kế}\\[1.5pt]
+        {\scriptsize\bfseries Thời gian: 70 phút}
+      };
+    \end{tikzpicture}
+  \end{minipage}
+
+  \vspace{6pt}
+  {\color{ruleLight}\hrule height 0.5pt}
+  \vspace{5pt}
+  {\sffamily\small\color{inkDark}
+    \faClipboardList\;\;\textbf{Phạm vi:} Công thức tính tay (TF-IDF, Word2Vec/Negative Sampling, N-gram/Smoothing/Perplexity, RNN/GRU/LSTM, Attention Luong/Self-Attention/Transformer, CNN/Pooling, Backprop/GD), khung thiết kế Pipeline 5 khối + ULMFiT/BERT + \textbf{Ngân hàng Lý thuyết \& So sánh nhanh}, đề thi thử, 4 chuỗi liên hoàn, lời giải 7 bài tập thầy, checklist và \textbf{Bài tập lớn (Bonus)}.
+  }
+\end{tcolorbox}
+
+% ==================== QUICK NAVIGATION BOX ====================
+\begin{tcolorbox}[
+  enhanced,
+  colback=tintLight,
+  colframe=ruleLight,
+  boxrule=0.5pt,
+  arc=2.5pt,
+  left=9pt, right=9pt, top=5pt, bottom=5pt,
+  before skip=3pt, after skip=4pt
+]
+  {\sffamily\footnotesize\bfseries\color{inkBlack}\faCompass\;\;MỤC LỤC NHANH}\par\vspace{1.5pt}
+  \begin{multicols}{2}
+    \sffamily\footnotesize
+    \begin{itemize}[leftmargin=1.1em, itemsep=1.5pt, topsep=0pt]
+      \item \hyperref[sec:p1]{\textbf{Phần 1:} Công thức tính toán (TF-IDF $\to$ Transformer, CNN, Backprop)}
+      \item \hyperref[sec:p2]{\textbf{Phần 2:} Pipeline, BERT/ULMFiT, \textbf{Lý thuyết \& Câu so sánh}}
+      \item \hyperref[sec:p3]{\textbf{Phần 3:} Đề thi thử \& \textbf{8 đề thiết kế Pipeline}}
+      \item \hyperref[sec:p4]{\textbf{Phần 4:} 4 chuỗi liên hoàn \& \textbf{6 đề tính toán}}
+      \item \hyperref[sec:pex]{\textbf{Phần 5:} Bộ bài tập tính tay của thầy (lời giải)}
+      \item \hyperref[sec:p5]{\textbf{Phần 6:} Checklist trước giờ thi \& Bảng tra $e^x, \sigma, \log_2$}
+      \item \hyperref[sec:p6]{\textbf{Phần 7:} Tóm tắt Bài tập lớn (Assignment — Bonus)}
+    \end{itemize}
+  \end{multicols}
+\end{tcolorbox}
+
+% ======================================================================
+% PHẦN 1: TỔNG HỢP CÔNG THỨC CHO 2 CÂU TÍNH TOÁN
+% ======================================================================
+\partbanner{1}{TỔNG HỢP CÔNG THỨC CHO 2 CÂU TÍNH TOÁN}{Nắm chắc ký hiệu, thứ tự bước tính tay và ý nghĩa từng thành phần để không mất điểm đáng tiếc}
+\label{sec:p1}
+
+% --- 1.1 TF-IDF & Word Embedding ---
+\nlpsec{1.1. Biểu diễn văn bản bằng TF-IDF \& Kết hợp Word Embedding}{1.1. TF-IDF \& Kết hợp Word Embedding}
+
+\begin{formulabox}[Công thức TF-IDF \& Vector đại diện tài liệu (DocVect)]
+  \vspace{-4pt}
+  \begin{equation*}
+    w(i, j) = \operatorname{tf}(i, j) \times \operatorname{idf}(i) = \operatorname{tf}(i, j) \times \log_2\!\left(\frac{N}{\operatorname{df}(i)}\right)
+  \end{equation*}
+  \vspace{-6pt}
+  \begin{itemize}
+    \item $f_{ij}$: số lần từ $i$ xuất hiện trong tài liệu $j$. \quad $N$: tổng số tài liệu trong kho. \quad $\operatorname{df}(i)$: số tài liệu chứa từ $i$.
+    \item \textbf{tf theo slide Bài 1 (chuẩn hóa):} $\operatorname{tf}(i,j) = \dfrac{f_{ij}}{\max_k f_{kj}}$ (chia cho tần suất của từ xuất hiện nhiều nhất trong tài liệu). \textbf{tf thô:} $\operatorname{tf}(i,j) = f_{ij}$.
+    \item \textit{Ví dụ trên slide:} $N = 10\,000$; $f$: $A(3), B(2), C(1)$; $\operatorname{df}$: $A(50), B(1300), C(250)$ \\
+    $\Rightarrow\; A: \tfrac{3}{3}\times\log_2 200 = 7.6; \quad B: \tfrac{2}{3}\times\log_2 7.69 = \tfrac{2}{3}\times 2.94 \approx 2.0; \quad C: \tfrac{1}{3}\times\log_2 40 = \tfrac{1}{3}\times 5.3 = 1.8$.
+  \end{itemize}
+  \vspace{2pt}
+  \textbf{\sffamily\small Kết hợp TF-IDF và Word Embedding (WE) để tạo vector tài liệu:}
+  Giả sử tài liệu có các trọng số $\{\text{tfidf}_1, \dots, \text{tfidf}_t\}$ và các vector từ tương ứng $\{\mathbf{W}_1, \dots, \mathbf{W}_t\}$:
+  \begin{equation*}
+    \mathbf{d}_i = \mathbf{W}_i \times \text{tfidf}_i, \qquad \mathbf{DocVect} = \frac{1}{t}\sum_{i=1}^{t} \mathbf{d}_i \quad (\text{trung bình cộng của tất cả } \mathbf{d}_i)
+  \end{equation*}
+\end{formulabox}
+
+\begin{tipbox}
+  \warnlabel{Lưu ý phòng thi} Kiểm tra kỹ \textbf{cơ số logarit} (slide môn học dùng $\log_2$). Từ xuất hiện ở tất cả tài liệu ($\operatorname{df}(i) = N$) sẽ có $\operatorname{idf} = \log_2(1) = 0$, dẫn đến trọng số bằng $0$ (thường là \textit{stopword}).
+  \textbf{Ghi rõ giả định về tf:} nếu đề không nói, làm theo slide (chia cho $\max f$) và ghi thêm $1$ dòng kết quả với tf thô. Máy tính không có $\log_2$: $\log_2 x = \ln x / 0.6931$.
+\end{tipbox}
+
+\begin{formulabox}[Các biến thể TF-IDF trên các nguồn chuẩn (đã đối chiếu) — công thức của thầy $=$ sách MMDS]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\linewidth}{@{}L{3.6cm} L{3.7cm} L{3.4cm} Y@{}}
+    \toprule
+    \rowcolor{tintHeader}
+    \textbf{\sffamily Nguồn} & \textbf{\sffamily tf} & \textbf{\sffamily idf} & \textbf{\sffamily Ghi chú} \\
+    \midrule
+    \textbf{Slide thầy (Bài 1) $=$ sách \textit{Mining of Massive Datasets}} (Leskovec, Rajaraman, Ullman, mục 1.3.1) & $f / \max f$ & $\log_2(N/\operatorname{df})$ & \textbf{Trùng khớp hoàn toàn}; $\operatorname{df} = N \Rightarrow \operatorname{idf} = 0$. Ví dụ sách: $N = 2^{20}$, $\operatorname{df} = 2^{10} \Rightarrow \operatorname{IDF} = 10$ \\
+    \rowcolor{rowAlt}
+    Sách IR Stanford (Manning và cộng sự) & $f$; \; $1 + \log f$; \; $0.4 + 0.6\, f / f_{\max}$ & $\log(N/\operatorname{df})$ & Chuẩn hóa theo max nhưng thêm hệ số làm mượt $a = 0.4$ \\
+    Wikipedia & $0/1$; \; $f$; \; $f / \sum f$; \; $\log(1 + f)$; \; $0.5 + 0.5\, f/\max f$ & $\log(N/n_t)$; \; $\log\frac{N}{1 + n_t} + 1$ & Ví dụ dùng $\log_{10}$; nhiều bài hướng dẫn trên mạng dùng $f/\sum f$ \\
+    \rowcolor{rowAlt}
+    Jurafsky--Martin (slide 2024) & $1 + \log_{10} f$ (nếu $f > 0$, ngược lại $0$) & $\log_{10}(N/\operatorname{df})$ & Sách NLP phổ biến nhất hiện nay \\
+    Thư viện scikit-learn & $f$ thô & $\ln\frac{1 + N}{1 + \operatorname{df}} + 1$ & Sau đó chuẩn hóa vector theo L2; $\operatorname{df} = N \Rightarrow \operatorname{idf} = 1$ (\textbf{khác} $0$) \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{3pt}
+  \begin{itemize}[itemsep=1pt, topsep=1pt]
+    \item \textbf{Cơ số log} chỉ nhân idf với $1$ hằng số nên thứ hạng các từ không đổi, nhưng con số khác $\Rightarrow$ dùng $\log_2$ theo thầy.
+    \item \textbf{Cách tính tf} làm đổi kết quả $\Rightarrow$ mặc định $f/\max f$ và ghi rõ giả định; nếu đề cho công thức khác thì \textbf{làm theo đề}.
+    \item \textbf{``$\operatorname{idf} = 0$ khi từ có ở mọi tài liệu''} chỉ đúng với công thức sách giáo khoa; scikit-learn cho $\operatorname{idf} = 1$.
+  \end{itemize}
+  {\scriptsize\color{inkMuted}Nguồn: MMDS (Cambridge UP, mục 1.3.1); \texttt{nlp.stanford.edu/IR-book}; \texttt{en.wikipedia.org/wiki/Tf-idf}; \texttt{web.stanford.edu/\textasciitilde jurafsky/slp3}; tài liệu \texttt{TfidfTransformer} của scikit-learn.}
+\end{formulabox}
+
+% --- 1.2 Word2Vec ---
+\nlpsec{1.2. Word2Vec: CBOW, Skip-gram \& Word Analogies}{1.2. Word2Vec: CBOW, Skip-gram \& Word Analogies}
+
+\begin{itemize}
+  \item \textbf{CBOW (Continuous Bag of Words):} Dùng các từ ngữ cảnh trong cửa sổ kích thước $m$ để dự đoán từ trung tâm. Lớp ẩn tính trung bình cộng các vector từ ngữ cảnh: $\mathbf{h} = \dfrac{1}{C} \sum_{k=1}^{C} \mathbf{W}^\top \mathbf{x}_k$.
+  \item \textbf{Skip-gram:} Dùng $1$ từ trung tâm $c$ để dự đoán các từ ngữ cảnh $o$ xung quanh trong cửa sổ kích thước $m$.
+\end{itemize}
+
+\begin{formulabox}[Skip-gram Softmax, Hàm mục tiêu \& Phép suy luận tương tự từ]
+  \textbf{\sffamily\small 1. Xác suất Softmax trong Skip-gram:}
+  \begin{equation*}
+    P(o \mid c) = \frac{\exp\!\left(\mathbf{u}_o^\top \mathbf{v}_c\right)}{\sum_{w \in V} \exp\!\left(\mathbf{u}_w^\top \mathbf{v}_c\right)}
+  \end{equation*}
+  Trong đó $\mathbf{v}_c$ là vector của từ trung tâm $c$, $\mathbf{u}_o$ là vector của từ ngữ cảnh $o$, và $V$ là toàn bộ tập từ vựng.
+
+  \vspace{3pt}
+  \textbf{\sffamily\small 2. Hàm mục tiêu (Average Negative Log Likelihood):}
+  \begin{equation*}
+    J(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \sum_{\substack{-m \le j \le m \\ j \neq 0}} \log P(w_{t+j} \mid w_t;\,\theta)
+  \end{equation*}
+  Tối thiểu hóa $J(\theta)$ tương đương với tối đa hóa độ chính xác dự đoán, sử dụng thuật toán \textbf{Gradient Descent}.
+
+  \vspace{3pt}
+  \textbf{\sffamily\small 3. Phép suy luận tương tự từ (Word Analogies — dạng $a : b :: c : \text{?}$):}
+  \begin{equation*}
+    d = \arg\max_{x} \frac{(\mathbf{w}_b - \mathbf{w}_a + \mathbf{w}_c)^\top \mathbf{w}_x}{\|\mathbf{w}_b - \mathbf{w}_a + \mathbf{w}_c\|}
+  \end{equation*}
+  \textit{Ví dụ kinh điển:} $\operatorname{vector}(\text{``king''}) - \operatorname{vector}(\text{``man''}) + \operatorname{vector}(\text{``woman''}) \approx \operatorname{vector}(\text{``queen''})$.
+
+  \vspace{3pt}
+  \textbf{\sffamily\small 4. Skip-gram với Negative Sampling (tối ưu thay Softmax toàn $|V|$) \& Cosine Similarity:}
+  \begin{equation*}
+    J_{\text{neg}}(\mathbf{u}_o, \mathbf{v}_c, U) = -\log\sigma(\mathbf{u}_o^\top \mathbf{v}_c) - \sum_{k=1}^{K} \log\sigma(-\mathbf{u}_k^\top \mathbf{v}_c), \qquad
+    \cos(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u}^\top \mathbf{v}}{\|\mathbf{u}\|\,\|\mathbf{v}\|}
+  \end{equation*}
+  \textit{Lý do dùng Negative Sampling:} mẫu số Softmax $\sum_{w \in V} \exp(\mathbf{u}_w^\top \mathbf{v}_c)$ tốn $O(|V|)$ mỗi bước (từ điển hàng trăm nghìn từ rất chậm); Negative Sampling chỉ cập nhật $1$ cặp thật + $K$ từ nhiễu ngẫu nhiên (thường $K=5\text{--}20$).
+\end{formulabox}
+
+\begin{tipbox}
+  \tiplabel{Mẹo tính tay \& Lý thuyết Embedding (Bài 2, CS224n L2)}
+  \begin{itemize}[topsep=1pt, itemsep=1.2pt]
+    \item \textbf{Nhân one-hot:} $\mathbf{W}^\top \mathbf{x}_{\text{one-hot}}$ thực chất là \textbf{trích xuất đúng hàng/cột} ứng với vị trí số $1$ của từ đó.
+    \item \textbf{SVD trên ma trận đồng xuất hiện vs Word2Vec vs GloVe:} \textit{One-hot} bị trực giao ($\mathbf{u}^\top\mathbf{v}=0$) và chiều $|V|$ quá lớn; \textit{SVD} giảm chiều ma trận đồng xuất hiện nhưng tốn $O(mn^2)$ và rất khó thêm từ/tài liệu mới $\Rightarrow$ chuyển sang \textbf{Word2Vec} (học lặp theo cửa sổ cục bộ) hoặc \textbf{GloVe} (kết hợp thống kê tỷ lệ xác suất đồng xuất hiện toàn cục với phép trừ tuyến tính kiểu Word2Vec).
+    \item \textbf{Đánh giá Word Vectors:} \textit{Intrinsic} (Word Analogies, tương quan WordSim353 — nhanh nhưng chưa chắc kéo điểm tác vụ thật) vs \textit{Extrinsic} (đưa vào bài toán cuối như NER, phân loại — tốn công hơn nhưng phản ánh đúng hiệu quả thực tế).
+  \end{itemize}
+\end{tipbox}
+
+% --- 1.3 N-gram Language Model ---
+\nlpsec{1.3. Mô hình ngôn ngữ (N-gram Language Model)}{1.3. Mô hình ngôn ngữ (N-gram Language Model)}
+
+\begin{formulabox}[Quy tắc dây chuyền \& Giả định Markov cho N-gram]
+  \textbf{\sffamily\small Xác suất chuỗi từ:}
+  \begin{equation*}
+    P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_{t-1}, \dots, x_1)
+  \end{equation*}
+  \textbf{\sffamily\small Giả định Markov ($n$-gram):} Từ tiếp theo chỉ phụ thuộc vào $(n - 1)$ từ đứng liền trước:
+  \begin{equation*}
+    P(x_{t+1} \mid x_t, \dots, x_{t-n+2}) \approx \frac{\operatorname{count}(n\text{-gram})}{\operatorname{count}((n-1)\text{-gram})}
+  \end{equation*}
+  \textbf{\sffamily\small Làm mượt Add-1 (Laplace Smoothing) \& Thước đo Perplexity (PPL):}
+  \begin{align*}
+    P_{\text{Add-1}}(w_t \mid w_{t-1}) &= \frac{\operatorname{count}(w_{t-1}, w_t) + 1}{\operatorname{count}(w_{t-1}) + |V|} \\
+    \operatorname{PP}(W) &= P(x_1, \dots, x_T)^{-1/T} = \exp\!\left(\frac{1}{T}\sum_{t=1}^{T} -\ln P(x_t \mid x_{<t})\right) = \exp(J_{\text{CE}})
+  \end{align*}
+  \textit{Ý nghĩa Perplexity:} nghịch đảo xác suất trung bình hình học mỗi từ (nếu dùng $\log_2$ thì $\operatorname{PP} = 2^{H}$); \textbf{Perplexity càng nhỏ mô hình ngôn ngữ càng tốt}. Nếu có $1$ xác suất bằng $0$ thì $\operatorname{PP} = \infty$.
+\end{formulabox}
+
+\begin{pitfallbox}
+  \pitlabel{Hạn chế cần nhớ để phân tích} Vấn đề \textbf{dữ liệu thưa (Sparsity problem)} khi tổ hợp từ chưa từng xuất hiện trong tập huấn luyện khiến xác suất cả chuỗi bằng $0$ ($\operatorname{PP}=\infty$), và \textbf{bộ nhớ lưu trữ tăng theo hàm mũ} khi $n$ lớn (thực tế hiếm khi $n > 5$). Khắc phục: thống kê dùng \textit{Smoothing} (Add-1/Add-$k$) hoặc \textit{Backoff / Interpolation}; học sâu dùng \textbf{Neural LM} (RNN-LM / Transformer LM).
+\end{pitfallbox}
+
+% --- 1.4 RNN & LSTM ---
+\nlpsec{1.4. Mạng nơ-ron hồi tiếp (RNN \& LSTM)}{1.4. Mạng nơ-ron hồi tiếp (RNN \& LSTM)}
+
+\begin{formulabox}[Lan truyền xuôi RNN \& Hàm mất mát Cross-Entropy]
+  \textbf{\sffamily\small Phương trình lan truyền xuôi (RNN cơ bản):}
+  \begin{align*}
+    \mathbf{h}_t &= \tanh\!\left(\mathbf{W}_{hh}\,\mathbf{h}_{t-1} + \mathbf{W}_{xh}\,\mathbf{x}_t + \mathbf{b}_h\right) && \text{(Trạng thái ẩn tại bước } t\text{)}\\
+    \mathbf{y}_t &= \mathbf{W}_{hy}\,\mathbf{h}_t && \text{(Qua Softmax hoặc Sigmoid tùy bài toán)}
+  \end{align*}
+  Khởi tạo thường đặt $\mathbf{h}_0 = \mathbf{0}$; dùng chung bộ trọng số $(\mathbf{W}_{hh}, \mathbf{W}_{xh}, \mathbf{W}_{hy})$ trên mọi bước thời gian.
+
+  \vspace{3pt}
+  \textbf{\sffamily\small Hàm mất mát (Cross-Entropy):}
+  \begin{align*}
+    L_t &= -y_t \log(\hat{y}_t) - (1 - y_t)\log(1 - \hat{y}_t) && \text{(Nhị phân tại bước } t\text{)}\\
+    L   &= \sum_{t=1}^{T} L_t \quad \left(\text{hoặc trung bình } \frac{1}{T}\sum_{t=1}^{T} L_t \text{ trong Seq2Seq}\right) && \text{(Tổng mất mát chuỗi)}\\
+    L_t &= -\log \hat{y}_t[\text{nhãn đúng}] && \text{(Đa lớp, sau Softmax)}
+  \end{align*}
+  \textbf{Cơ số log:} bài tập Excel của thầy dùng $\log_2$ (\tok{=-LOG(p;2)}); ghi rõ cơ số khi làm bài, đổi bằng $\log_2 p = \ln p / 0.6931$.
+\end{formulabox}
+
+\begin{pitfallbox}
+  \pitlabel{BPTT, Vanishing/Exploding Gradient \& Cách khắc phục (Bài 5, CS224n L4)}
+  Khi huấn luyện bằng \textbf{Backpropagation Through Time (BPTT)}, đạo hàm theo ma trận trọng số dùng chung $\mathbf{W}_{hh}$ phải cộng dồn và nhân lặp qua nhiều bước thời gian:
+  \begin{itemize}[topsep=1pt, itemsep=1.2pt]
+    \item \textbf{Vanishing Gradient (tiêu biến):} tích các đạo hàm $<1$ tiến về $0$ $\Rightarrow$ mất tín hiệu từ xa, chỉ nhớ vài từ cuối. \textit{Cách trị:} dùng \textbf{LSTM / GRU} (ô nhớ $c_t$ có đường cộng thẳng) hoặc \textbf{Residual Connection}.
+    \item \textbf{Exploding Gradient (bùng nổ):} gradient quá lớn làm bước cập nhật SGD vọt mất (ra \tok{NaN}). \textit{Cách trị:} \textbf{Gradient Clipping} — nếu $\|\mathbf{g}\| > \tau$ thì thu tỉ lệ $\mathbf{g} \leftarrow \dfrac{\tau}{\|\mathbf{g}\|}\,\mathbf{g}$ (giữ nguyên hướng, giảm độ dài bước).
+    \item \textbf{Character-level vs Word-level vs Subword LM (Bài 5):} Character-level không bao giờ bị OOV nhưng chuỗi quá dài (khó học phụ thuộc xa, tốn tính toán); Word-level dễ OOV; \textbf{Subword (BPE/WordPiece/SentencePiece)} cân bằng cả hai.
+  \end{itemize}
+\end{pitfallbox}
+
+\begin{formulabox}[Phương trình GRU \& LSTM (ký hiệu slide Bài 5: $c$ = ô nhớ, $a$ = kích hoạt, $*$ = nhân từng phần tử)]
+  \begin{minipage}[t]{0.47\linewidth}
+    \textbf{\sffamily\small GRU (2 cổng: cập nhật $\Gamma_u$, liên quan $\Gamma_r$):}
+    \begin{align*}
+      \tilde{c}^{\langle t\rangle} &= \tanh\!\big(W_c[\Gamma_r * c^{\langle t-1\rangle},\, x^{\langle t\rangle}] + b_c\big)\\
+      \Gamma_u &= \sigma\big(W_u[c^{\langle t-1\rangle},\, x^{\langle t\rangle}] + b_u\big)\\
+      \Gamma_r &= \sigma\big(W_r[c^{\langle t-1\rangle},\, x^{\langle t\rangle}] + b_r\big)\\
+      c^{\langle t\rangle} &= \Gamma_u * \tilde{c}^{\langle t\rangle} + (1-\Gamma_u) * c^{\langle t-1\rangle}, \quad a^{\langle t\rangle} = c^{\langle t\rangle}
+    \end{align*}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.50\linewidth}
+    \textbf{\sffamily\small LSTM (3 cổng: $\Gamma_u{\equiv}\mathbf{i}_t$ cập nhật, $\Gamma_f{\equiv}\mathbf{f}_t$ quên, $\Gamma_o{\equiv}\mathbf{o}_t$ ra):}
+    \begin{align*}
+      \tilde{c}^{\langle t\rangle} &= \tanh\!\big(W_c[a^{\langle t-1\rangle},\, x^{\langle t\rangle}] + b_c\big)\\
+      \Gamma_{u,f,o} &= \sigma\big(W_{u,f,o}[a^{\langle t-1\rangle},\, x^{\langle t\rangle}] + b_{u,f,o}\big)\\
+      c^{\langle t\rangle} &= \Gamma_u * \tilde{c}^{\langle t\rangle} + \Gamma_f * c^{\langle t-1\rangle}\\
+      a^{\langle t\rangle} &= \Gamma_o * \tanh c^{\langle t\rangle}
+    \end{align*}
+  \end{minipage}\par
+  \vspace{2pt}
+  \textit{Ý nghĩa để lập luận:} khi $\Gamma_u \approx 0$ thì $c^{\langle t\rangle} \approx c^{\langle t-1\rangle}$, ô nhớ được giữ nguyên qua nhiều bước (ví dụ slide: \textit{``The cat, which already ate \dots, was full''} nhớ chủ ngữ số ít đến tận \textit{``was''}) nên gradient không tiêu biến. GRU ít tham số hơn LSTM (2 cổng so với 3), huấn luyện nhanh hơn; LSTM linh hoạt hơn khi có nhiều dữ liệu.
+\end{formulabox}
+
+% --- 1.5 Attention & Self-Attention ---
+\nlpsec{1.5. Cơ chế Attention \& Self-Attention (Transformer)}{1.5. Cơ chế Attention \& Self-Attention (Transformer)}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=5mm,
+  box/.style={
+    rectangle, rounded corners=2.5pt, draw=inkBlack, fill=white, line width=0.65pt,
+    minimum height=9mm, inner xsep=6pt, inner ysep=3pt,
+    font=\sffamily\scriptsize, align=center
+  },
+  arr/.style={-{Stealth[length=2.1mm]}, thick, color=inkBlack}
+]
+  \node[box, fill=tintLight] (x) {\textbf{Input}\\[1pt]$\mathbf{x}_i + \text{PE}_i$};
+  \node[box, right=of x] (qkv) {\textbf{Bước 1: Chiếu}\\[1pt]$\mathbf{q}_i,\mathbf{k}_i,\mathbf{v}_i$};
+  \node[box, right=of qkv] (score) {\textbf{Bước 2: Điểm}\\[1pt]$e_{ij} = \frac{\mathbf{q}_i^\top \mathbf{k}_j}{\sqrt{d_k}}$};
+  \node[box, right=of score] (soft) {\textbf{Bước 3: Softmax}\\[1pt]$\alpha_{ij}$};
+  \node[box, right=of soft, fill=tintHeader, line width=0.85pt] (out) {\textbf{Bước 4: Output}\\[1pt]$\mathbf{o}_i = \sum_j \alpha_{ij}\mathbf{v}_j$};
+
+  \draw[arr] (x) -- (qkv);
+  \draw[arr] (qkv) -- (score);
+  \draw[arr] (score) -- (soft);
+  \draw[arr] (soft) -- (out);
+\end{tikzpicture}
+\end{center}
+
+\begin{formulabox}[4 bước tính tay Scaled Dot-Product Self-Attention]
+  \begin{enumerate}[label=\textbf{Bước \arabic* —}, leftmargin=4.8em, itemsep=2pt]
+    \item \textbf{Tạo Query, Key, Value từ embedding $\mathbf{x}_i$:} \quad
+    $\mathbf{q}_i = \mathbf{Q}\mathbf{x}_i, \qquad \mathbf{k}_i = \mathbf{K}\mathbf{x}_i, \qquad \mathbf{v}_i = \mathbf{V}\mathbf{x}_i$
+    \item \textbf{Tính điểm tương đồng (Scaled Dot-Product):}
+    \[
+      e_{ij} = \frac{\mathbf{q}_i^\top \mathbf{k}_j}{\sqrt{d_k}} \qquad \left(\text{Với Multi-Head Attention có } h \text{ đầu và chiều } d\text{, chia cho } \sqrt{d/h}\right)
+    \]
+    \item \textbf{Chuẩn hóa bằng Softmax để lấy trọng số chú ý:} \quad
+    $\alpha_{ij} = \dfrac{\exp(e_{ij})}{\sum_{j'} \exp(e_{ij'})}$
+    \item \textbf{Tính vector đầu ra (trung bình có trọng số các Value):} \quad
+    $\mathbf{o}_i = \sum_{j} \alpha_{ij}\,\mathbf{v}_j$
+  \end{enumerate}
+  \textbf{\sffamily\small Dạng ma trận tổng quát:}
+  \begin{equation*}
+    \operatorname{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \operatorname{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}\right)\mathbf{V}
+  \end{equation*}
+\end{formulabox}
+
+\begin{tipbox}
+  \warnlabel{Hai câu hỏi lý thuyết hay đi kèm \& Quy ước ma trận}
+  \begin{itemize}[topsep=1.5pt, itemsep=1.5pt]
+    \item \textbf{Lý do chia cho $\sqrt{d_k}$:} Khi số chiều $d$ lớn, tích vô hướng trở nên rất lớn, đẩy hàm Softmax vào vùng bão hòa khiến gradient cực nhỏ, gây khó khăn khi huấn luyện.
+    \item \textbf{Thứ tự từ:} Bản thân Self-Attention không có khái niệm về thứ tự từ trong câu, do đó bắt buộc phải cộng thêm \textbf{Positional Encoding} vào vector đầu vào (dạng \textit{Sinusoidal} không cần học, về lý thuyết có thể ngoại suy độ dài nhưng thực tế không hiệu quả lắm; dạng \textit{Learned} như BERT linh hoạt hơn nhưng không ngoại suy được quá độ dài tối đa, $512$ token).
+    \item \textbf{Quy ước vector hàng (bài BERT của thầy):} nếu $W_Q$ có kích thước $d_{\text{model}} \times d_k$ (vd $4\times3$) và embedding là vector hàng $1\times4$ thì tính $q = x\,W_Q$ (không phải $W_Q x$). Luôn kiểm tra kích thước trước khi nhân.
+  \end{itemize}
+\end{tipbox}
+
+\begin{formulabox}[Seq2Seq Attention (Luong 2015, Bài 6) \& Cấu tạo đầy đủ 1 khối Transformer Block (CS224n L5)]
+  \textbf{\sffamily\small 1. Ba hàm tính điểm \texttt{score} trong Seq2Seq Attention (Encoder $\bar{\mathbf{h}}_s$, Decoder $\mathbf{h}_t$, slide Bài 6 tr.\,35):}
+  \begin{equation*}
+    \operatorname{score}(\mathbf{h}_t, \bar{\mathbf{h}}_s) = \begin{cases}
+      \mathbf{h}_t^\top \bar{\mathbf{h}}_s & \text{(\textbf{dot} — nhanh, cùng số chiều)}\\
+      \mathbf{h}_t^\top \mathbf{W}_a \bar{\mathbf{h}}_s & \text{(\textbf{general / multiplicative} — cho phép khác chiều)}\\
+      \mathbf{v}_a^\top \tanh\!\big(\mathbf{W}_a[\mathbf{h}_t;\,\bar{\mathbf{h}}_s]\big) & \text{(\textbf{concat / additive} — Bahdanau 2014)}
+    \end{cases}
+  \end{equation*}
+  Chuẩn hóa $\alpha_{ts} = \dfrac{\exp(\operatorname{score}(\mathbf{h}_t,\bar{\mathbf{h}}_s))}{\sum_{s'}\exp(\operatorname{score}(\mathbf{h}_t,\bar{\mathbf{h}}_{s'}))}$, tính context $\mathbf{c}_t = \sum_s \alpha_{ts}\bar{\mathbf{h}}_s$, ghép thành \textbf{Attention Vector}: $\mathbf{a}_t = \tanh(\mathbf{W}_c[\mathbf{c}_t;\,\mathbf{h}_t])$ rồi đưa qua Softmax.
+
+  \vspace{4pt}
+  \textbf{\sffamily\small 2. Cấu tạo 1 khối Transformer Block (vượt qua 3 rào cản của Self-Attention thuần):}
+  \begin{center}
+  \resizebox{0.96\linewidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=4mm,
+    blk/.style={rectangle, rounded corners=2pt, draw=inkBlack, fill=white, line width=0.6pt,
+                font=\sffamily\scriptsize, align=center, minimum height=8.5mm, inner xsep=5pt, text=inkBlack},
+    arr/.style={-{Stealth[length=1.9mm]}, thick, color=inkBlack}
+  ]
+    \node[blk, fill=tintLight] (in) {$\mathbf{X}+\text{PE}$};
+    \node[blk, right=of in] (mha) {\textbf{Multi-Head}\\Self-Attention\\{\tiny (Masked ở Decoder)}};
+    \node[blk, right=of mha, fill=tintHeader] (an1) {\textbf{Add \& Norm}\\{\tiny Residual + LayerNorm}};
+    \node[blk, right=of an1] (ffn) {\textbf{Feed-Forward}\\{\tiny 2 lớp + ReLU/GELU}};
+    \node[blk, right=of ffn, fill=tintHeader] (an2) {\textbf{Add \& Norm}\\{\tiny Residual + LayerNorm}};
+    \draw[arr] (in) -- (mha);
+    \draw[arr] (mha) -- (an1);
+    \draw[arr] (an1) -- (ffn);
+    \draw[arr] (ffn) -- (an2);
+    \draw[arr, dashed] (in.north) -- ++(0,3.2mm) -| node[pos=0.25, above, font=\sffamily\tiny]{residual $+$} (an1.north);
+    \draw[arr, dashed] (an1.north) -- ++(0,3.2mm) -| node[pos=0.25, above, font=\sffamily\tiny]{residual $+$} (an2.north);
+  \end{tikzpicture}%
+  }
+  \end{center}
+  \vspace{-3pt}
+  \begin{itemize}[itemsep=1pt, topsep=1pt]
+    \item \textbf{3 rào cản \& cách giải:} (i) Không có thứ tự $\to$ \textbf{Positional Encoding}; (ii) Self-Attention chỉ là trung bình tuyến tính, thiếu phi tuyến $\to$ thêm lớp \textbf{FFN} từng vị trí; (iii) Decoder không được nhìn lén từ tương lai $\to$ \textbf{Masked (Causal) Self-Attention} (gán $-\infty$ cho $j>i$ trước Softmax).
+    \item \textbf{2 thủ thuật tối ưu:} \textbf{Residual Connection} ($\mathbf{X} + \operatorname{SubLayer}(\mathbf{X})$ — truyền thẳng gradient) và \textbf{Layer Normalization} (chuẩn hóa từng token về $\mu=0, \sigma=1$ giúp ổn định huấn luyện). Ở Encoder--Decoder còn có \textbf{Cross-Attention} ($Q$ từ Decoder; $K, V$ từ Encoder).
+    \item \textbf{Nhược điểm chính:} tính tương tác mọi cặp token nên độ phức tạp theo độ dài chuỗi $n$ là \textbf{bậc hai $O(n^2 d)$} (tốn bộ nhớ khi $n$ rất lớn).
+  \end{itemize}
+\end{formulabox}
+
+% --- 1.6 CNN, Pooling, Logistic Regression & Backpropagation ---
+\newpage
+\nlpsec{1.6. Công thức CNN, Pooling, Logistic Regression \& Lan truyền ngược (Backprop)}{1.6. CNN, Pooling, Logistic Regression \& Backprop}
+
+\begin{formulabox}[1. Kích thước đầu ra \& Số tham số lớp CNN / Pooling (Slide Bài 3 tr.\,19--28)]
+  Cho đầu vào kích thước $n \times n \times n_c^{[l-1]}$ (hoặc chuỗi 1D dài $L$ với embedding $d$), bộ lọc cỡ $f$ (1D: cửa sổ $h \times d$), padding $p$, stride $s$, số bộ lọc $n_c^{[l]}$ (1D: $m$):
+  \begin{align*}
+    \text{Kích thước đầu ra Conv:} \quad & n_{\text{out}} = \left\lfloor \frac{n + 2p - f}{s} + 1 \right\rfloor && \text{(1D văn bản, } p{=}0, s{=}1 \Rightarrow L - h + 1\text{)}\\
+    \text{Số tham số 1 lớp Conv:} \quad & \text{Params}_{\text{2D}} = \big(f \times f \times n_c^{[l-1]} + 1\big) \times n_c^{[l]}, && \text{Params}_{\text{1D}} = (h \times d + 1) \times m \quad (\text{+1 là bias})\\
+    \text{Lớp Pooling (Max / Avg):} \quad & n_{\text{pool}} = \left\lfloor \frac{n - f}{s} + 1 \right\rfloor \text{ mỗi chiều} && \textbf{(0 tham số; giữ nguyên } n_c\textbf{)}
+  \end{align*}
+  \textit{Ví dụ slide thầy:} $10$ filter cỡ $3\times 3\times 3 \Rightarrow (3\times 3\times 3 + 1)\times 10 = \mathbf{280}$ tham số. \; \textit{3 tính chất lý thuyết CNN:} \textbf{Sparse interactions} (kết nối cục bộ), \textbf{Parameter sharing} (dùng chung trọng số bộ lọc trên mọi vị trí), \textbf{Equivariant representations} (\textit{đẳng biến} với phép tịnh tiến: dịch đầu vào thì feature map dịch theo; tính \textit{bất biến} gần đúng là nhờ pooling).
+\end{formulabox}
+
+\begin{formulabox}[2. Logistic Regression, Hàm kích hoạt \& Lan truyền ngược (Bài 1--2, CS224n L3)]
+  \textbf{\sffamily\small Lan truyền xuôi \& 1 bước Gradient Descent cho Logistic Regression (Binary Cross-Entropy):}
+  \begin{equation*}
+    z = \mathbf{w}^\top \mathbf{x} + b, \quad \hat{y} = \sigma(z) = \frac{1}{1+e^{-z}}, \qquad
+    dz = \frac{\partial L}{\partial z} = \hat{y} - y, \quad
+    d\mathbf{w} = \frac{1}{m}\sum_{i=1}^{m} \mathbf{x}^{(i)} dz^{(i)}, \quad
+    db = \frac{1}{m}\sum_{i=1}^{m} dz^{(i)}
+  \end{equation*}
+  Cập nhật trọng số với learning rate $\alpha$: \quad $\mathbf{w} \leftarrow \mathbf{w} - \alpha\,d\mathbf{w}, \qquad b \leftarrow b - \alpha\,db$. \\
+  \textit{Ví dụ nối tiếp Chuỗi 1} ($\mathbf{DocVect}=[2.0, 1.5]^\top$, $\hat{y}=0.731$, $y=1$, $\alpha=0.1$):
+  $dz = 0.731 - 1 = -0.269$; \; $d\mathbf{w} = -0.269\,[2.0, 1.5]^\top = [-0.538, -0.404]^\top$; \; $db = -0.269 \;\Rightarrow\; \mathbf{w}_{\text{new}} = [0.554, 1.040]^\top$, $b_{\text{new}} = -1.473$.
+
+  \vspace{3pt}
+  \textbf{\sffamily\small Đạo hàm hàm kích hoạt \& Quy tắc Backprop mạng 2 lớp / Đồ thị tính toán:}
+  \begin{itemize}[itemsep=1pt, topsep=1pt]
+    \item \textbf{Đạo hàm hàm kích hoạt:} $\sigma'(z) = \sigma(z)(1-\sigma(z))$; \; $\tanh'(z) = 1-\tanh^2(z)$; \; $\operatorname{ReLU}'(z) = 1$ nếu $z>0$, $=0$ nếu $z<0$ (Leaky ReLU tránh ``dead zone'' khi $z<0$; Transformer hay dùng GELU/SiLU). \textbf{Vì sao cần phi tuyến?} Nếu không có hàm kích hoạt phi tuyến, chồng $L$ lớp mạng chỉ gộp lại thành $1$ phép biến đổi tuyến tính duy nhất.
+    \item \textbf{Backprop mạng 2 lớp (ký hiệu slide Bài 2):} $dz^{[2]} = a^{[2]} - y$; \; $dW^{[2]} = dz^{[2]} a^{[1]\top}$; \; $dz^{[1]} = (W^{[2]\top} dz^{[2]}) * g^{[1]'}(z^{[1]})$; \; $dW^{[1]} = dz^{[1]} x^\top$.
+    \item \textbf{Quy tắc Computation Graph (CS224n L3):} $\text{downstream} = \text{local} \times \text{upstream}$. Nút \textbf{cộng ($+$)} chia nguyên upstream cho các nhánh; nút \textbf{nhân ($*$)} nhân upstream với giá trị nhánh kia; nút \textbf{$\max$} chỉ truyền upstream qua nhánh có giá trị lớn hơn (nhánh còn lại $= 0$).
+  \end{itemize}
+\end{formulabox}
+
+% ======================================================================
+% PHẦN 2: KHUNG TƯ DUY CHO CÂU MỞ — THIẾT KẾ PIPELINE & KIẾN TRÚC NLP
+% ======================================================================
+\newpage
+\partbanner{2}{KHUNG TƯ DUY CHO CÂU MỞ — THIẾT KẾ PIPELINE \& KIẾN TRÚC NLP}{Chiến lược ăn trọn điểm câu tự luận thiết kế hệ thống: ánh xạ đúng dạng bài toán và lập luận theo 5 khối chuẩn}
+\label{sec:p2}
+
+\begin{tipbox}
+  \begin{minipage}[t]{0.40\linewidth}
+    \tiplabel{Gợi ý chia 70 phút}
+    \begin{itemize}[topsep=1pt, itemsep=1pt]
+      \item \textbf{0--3'}: đọc cả đề, xác định dạng từng câu.
+      \item \textbf{2 câu tính toán}: $\sim$17' mỗi câu (tra Phần 1, bài mẫu Phần 5, bảng tra Phần 6).
+      \item \textbf{Câu thiết kế}: $\sim$28'.
+      \item \textbf{5' cuối}: soát cơ số $\log$, giả định tf, đơn vị, đáp số in đậm.
+    \end{itemize}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.575\linewidth}
+    \tiplabel{Dàn ý viết nhanh câu thiết kế (chép đúng thứ tự)}
+    \begin{enumerate}[label=\textbf{\arabic*.}, topsep=1pt, itemsep=1pt, leftmargin=1.3em]
+      \item \textbf{Định vị:} Input? Output? $\Rightarrow$ dạng bài toán (tra bảng 2.1). Nêu giả định dữ liệu: có bao nhiêu nhãn, tiếng Việt, văn bản dài/ngắn.
+      \item \textbf{Vẽ sơ đồ khối 1 dòng} (Input $\to$ Tiền xử lý $\to$ Biểu diễn $\to$ Lõi $\to$ Đầu ra $\to$ Hậu xử lý).
+      \item \textbf{Mỗi khối 1--2 câu} theo mẫu \badge{Chọn X — vì khắc phục Y}.
+      \item \textbf{Huấn luyện:} loss + mất cân bằng nhãn; ít nhãn $\Rightarrow$ pre-train + fine-tune (mục 2.3); sinh chuỗi $\Rightarrow$ Teacher Forcing.
+      \item \textbf{Đánh giá:} thước đo đúng dạng + $1$ rủi ro thực tế.
+      \item \textit{(Còn giờ)} \textbf{Baseline} TF-IDF + Logistic Regression (Bài 1) $\to$ chỉ ra hạn chế $\to$ lý do chọn mô hình sâu.
+    \end{enumerate}
+  \end{minipage}
+\end{tipbox}
+
+\nlpsec{2.1. Bảng ánh xạ nhanh: Nhìn dạng Output $\rightarrow$ Chốt kiến trúc ở giữa}{2.1. Bảng ánh xạ nhanh Output → Kiến trúc}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{5pt}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.45cm} L{3.35cm} Y L{3.65cm}@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Dạng Output đề yêu cầu} &
+  \textbf{\sffamily Loại bài toán NLP} &
+  \textbf{\sffamily Kiến trúc lõi đề xuất} &
+  \textbf{\sffamily Lớp đầu ra \& Hàm mất mát} \\
+  \midrule
+  \textbf{1 nhãn cố định} (chọn $1$ trong $K$ lớp) &
+  Phân loại văn bản \newline \badge{Many-to-One} &
+  Embedding $\rightarrow$ CNN / Bi-LSTM / Transformer Encoder $\rightarrow$ Attention Pooling &
+  Dense + \textbf{Softmax}; \newline Categorical Cross-Entropy \\
+  \rowcolor{rowAlt}
+  \textbf{Nhiều nhãn đồng thời} (một đầu vào thuộc nhiều lớp) &
+  Phân loại đa nhãn \newline \badge{Many-to-One} &
+  Embedding $\rightarrow$ CNN + Bi-LSTM / Transformer Encoder $\rightarrow$ Pooling &
+  Dense + \textbf{Sigmoid} cho từng nhãn; \newline Binary Cross-Entropy \\
+  \textbf{Gán nhãn từng từ} trong Input (trích xuất thực thể, triệu chứng) &
+  Sequence Labeling / NER \newline \badge{Many-to-Many (cùng dài)} &
+  Embedding $\rightarrow$ Bi-LSTM / Transformer Encoder &
+  Dense + \textbf{Softmax} tại mỗi bước thời gian $t$ \\
+  \rowcolor{rowAlt}
+  \textbf{Một câu / đoạn văn tự do} (chẩn đoán chi tiết, dịch máy, tóm tắt) &
+  Sinh chuỗi / Seq2Seq \newline \badge{Many-to-Many (khác dài)} &
+  Encoder $\rightarrow$ Attention $\rightarrow$ Decoder (hoặc Transformer) &
+  Projection Layer (kích thước $|V|$) + \textbf{Softmax} từng bước sinh từ \\
+  \textbf{Một đoạn trích nằm sẵn trong văn bản} (hỏi đáp trên tài liệu, hợp đồng) &
+  Extractive QA \newline \badge{Span} &
+  \tok{[CLS]} câu hỏi \tok{[SEP]} đoạn văn \tok{[SEP]} $\rightarrow$ BERT; QA cần nối nhiều dữ kiện: \textbf{Dynamic Memory Network} &
+  $2$ vector $S, E$: Softmax vị trí \textbf{đầu/cuối}; loss $= -$log-likelihood $2$ vị trí đúng \\
+  \rowcolor{rowAlt}
+  \textbf{Quan hệ giữa 2 văn bản} (trùng câu hỏi, suy diễn, so khớp CV--tin tuyển dụng) &
+  Phân loại cặp câu \newline \badge{Many-to-One} &
+  \tok{[CLS]} A \tok{[SEP]} B \tok{[SEP]} $\rightarrow$ BERT (segment embedding A/B) &
+  Dense + \textbf{Softmax} trên vector \tok{[CLS]} (điểm tương đồng: hồi quy, MSE) \\
+  \textbf{Sinh chuỗi từ 1 đầu vào đơn} (sinh văn bản theo chủ đề, sinh nhạc) &
+  Sinh chuỗi \newline \badge{One-to-Many} &
+  RNN/LSTM Language Model: lấy mẫu từ vừa sinh làm input bước sau &
+  \textbf{Softmax} $|V|$ mỗi bước, dừng ở \tok{<EOS>} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+\vspace{-4pt}
+{\small\textit{Mọi dòng trên: khi có nhiều dữ liệu thô nhưng ít nhãn, thay khối Embedding + Encoder bằng \textbf{BERT / LM tiền huấn luyện rồi fine-tune} (mục 2.3).}}
+
+\nlpsec{2.2. Quy trình 5 khối chuẩn để trình bày bài thi}{2.2. Quy trình 5 khối chuẩn}
+
+% TikZ 5-block Pipeline Diagram (Monochrome)
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=3.2mm,
+  io/.style={
+    rectangle, rounded corners=7pt, draw=inkBlack, fill=tintHeader, line width=0.85pt,
+    font=\sffamily\scriptsize\bfseries, minimum height=10mm, inner xsep=6pt, align=center, text=inkBlack
+  },
+  blk/.style={
+    rectangle, rounded corners=2.5pt, draw=ruleDark, fill=white,
+    line width=0.65pt, font=\sffamily\scriptsize, minimum height=11.5mm,
+    text width=2.25cm, align=center, inner sep=3.5pt, text=inkBlack
+  },
+  arr/.style={-{Stealth[length=2mm]}, thick, color=inkBlack}
+]
+  \node[io] (in) {Dữ liệu\\đầu vào};
+  \node[blk, right=of in] (b1) {\textbf{(1) Tiền xử lý}\\[1pt]\& Tách từ};
+  \node[blk, right=of b1] (b2) {\textbf{(2) Biểu diễn}\\[1pt]văn bản};
+  \node[blk, right=of b2, fill=tintLight, line width=0.9pt] (b3) {\textbf{(3) Kiến trúc lõi}\\[1pt]Ngữ cảnh \& Suy luận};
+  \node[blk, right=of b3] (b4) {\textbf{(4) Huấn luyện}\\[1pt]Loss \& Tối ưu};
+  \node[blk, right=of b4] (b5) {\textbf{(5) Hậu xử lý}\\[1pt]Đánh giá \& Thực tế};
+  \node[io, right=of b5] (out) {Đầu ra};
+
+  \draw[arr] (in) -- (b1);
+  \draw[arr] (b1) -- (b2);
+  \draw[arr] (b2) -- (b3);
+  \draw[arr] (b3) -- (b4);
+  \draw[arr] (b4) -- (b5);
+  \draw[arr] (b5) -- (out);
+\end{tikzpicture}%
+}
+\end{center}
+
+\begin{enumerate}[label=\stepnum{\arabic*}, leftmargin=2.1em, itemsep=3.5pt]
+  \item \substep{Khối 1 — Tiền xử lý \& Tokenization:}
+  \begin{itemize}
+    \item Làm sạch nhiễu, chuẩn hóa chữ hoa/thường, xử lý viết tắt/lỗi chính tả.
+    \item \textbf{Cảnh báo ăn điểm:} Không xóa \textit{stopword} mù quáng (đặc biệt là từ phủ định như \textit{``không''}, \textit{``chưa''}, \textit{``ít''} trong y tế hoặc phân tích cảm xúc).
+    \item Chọn \textbf{Subword Tokenization} (BPE/WordPiece) để xử lý từ ghép chuyên ngành và tránh lỗi từ ngoài từ vựng (\textbf{OOV}).
+    \item \textbf{Riêng tiếng Việt:} từ có nhiều âm tiết (\textit{``học sinh''}, \textit{``bảo hiểm''}) nên cần tách từ hoặc dùng SentencePiece; chuẩn hóa văn bản không dấu, viết tắt, teencode (\textit{``bnhju''}, \textit{``Q10''}, \textit{``tr/m2''}).
+  \end{itemize}
+
+  \item \substep{Khối 2 — Biểu diễn văn bản (Text Representation):}
+  \begin{itemize}
+    \item Nêu rõ vì sao không dùng từ điển thủ công hay TF-IDF đơn thuần (TF-IDF là \textit{Bag-of-Words}, mất thứ tự từ và không hiểu từ đồng nghĩa).
+    \item Chọn \textbf{Word Embeddings} (Word2Vec huấn luyện trên dữ liệu chuyên miền) hoặc \textbf{Contextual Embeddings} (Transformer tiền huấn luyện).
+    \item Nhiều dữ liệu thô nhưng ít nhãn $\Rightarrow$ \textbf{BERT / LM tiền huấn luyện rồi fine-tune} (mục 2.3); kết hợp TF-IDF + WE thành DocVect (Bài 2) chỉ dùng làm baseline.
+  \end{itemize}
+
+  \item \substep{Khối 3 — Kiến trúc lõi (Core Architecture):}
+  Luôn giải thích theo công thức \badge{Chọn X — vì giải quyết nhược điểm Y}
+  \begin{itemize}
+    \item \textbf{CNN (1D Convolution):} Bắt tốt các cụm đặc trưng cục bộ dạng $n$-gram mà không cần cây cú pháp như Recursive Neural Network.
+    \item \textbf{Bi-LSTM:} Đọc ngữ cảnh $2$ chiều (trái-phải và phải-trái), kết nối từ phủ định hoặc trạng ngữ đứng xa nhau, giảm \textit{vanishing gradient} so với RNN thuần.
+    \item \textbf{Seq2Seq + Attention:} Giải quyết nút thắt cổ chai (\textit{Bottleneck problem}) khi Encoder phải nén toàn bộ câu nguồn dài vào $1$ vector ngữ cảnh cố định; giúp mỗi từ đầu ra căn chỉnh (\textit{aligned}) trực tiếp với đúng cụm từ tương ứng ở đầu vào.
+    \item \textbf{Transformer (Multi-Head Self-Attention + Positional Encoding):} Tính toán song song tốt, bắt phụ thuộc xa vượt trội so với LSTM/GRU trên văn bản rất dài.
+  \end{itemize}
+
+  \item \substep{Khối 4 — Chiến lược huấn luyện \& Siêu tham số:}
+  \begin{itemize}
+    \item Với Seq2Seq: Trình bày rõ sự khác biệt giữa \textbf{Teacher Forcing} khi Train (đưa từ Ground Truth vào Decoder để hội tụ nhanh, tránh lỗi dây chuyền) và \textbf{Dynamic Decoding / Beam Search} khi Test (lấy từ mô hình tự dự đoán đưa ngược lại làm đầu vào bước sau).
+    \item Xử lý mất cân bằng dữ liệu bằng \textbf{Class Weights} trong hàm mất mát.
+    \item Điều chuẩn chống \textit{overfitting}: Dropout, tinh chỉnh \textit{learning rate}, số lớp ẩn trên tập Validation.
+  \end{itemize}
+
+  \item \substep{Khối 5 — Đánh giá \& Ràng buộc thực tế:}
+  \begin{itemize}
+    \item \textbf{Chọn đúng thước đo:} Không dùng Accuracy khi dữ liệu lệch nhãn; dùng \textbf{Recall / Macro-F1} (phân loại/y tế), \textbf{Entity-level F1} (NER), \textbf{Perplexity} (Language Model), \textbf{BLEU/ROUGE} (Dịch máy/Tóm tắt).
+    \item \textbf{Yếu tố thực tế:} Xuất Top-$k$ kèm điểm tự tin, trực quan hóa trọng số Attention để giải thích quyết định (\textit{Explainability}), bảo mật dữ liệu và độ trễ suy luận.
+  \end{itemize}
+\end{enumerate}
+
+% --- 2.3 PRE-TRAINED LANGUAGE MODEL (BÀI 4) ---
+\nlpsec{2.3. Nhiều dữ liệu thô, ít nhãn: Mô hình ngôn ngữ tiền huấn luyện (Bài 4)}{2.3. Pre-trained LM: ULMFiT \& BERT fine-tuning}
+
+\textbf{Bối cảnh hay gặp ở doanh nghiệp (Bài 4):} dữ liệu thô (tin rao, bình luận, tin nhắn) \textit{nhiều và rẻ}, dữ liệu gán nhãn \textit{ít và đắt}. Huấn luyện từ đầu trên vài nghìn câu có nhãn dễ \textit{overfit} $\Rightarrow$ \textbf{tiền huấn luyện mô hình ngôn ngữ (LM) trên dữ liệu không nhãn, rồi tinh chỉnh (fine-tune) trên ít dữ liệu có nhãn.}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=3.5mm,
+  data/.style={rectangle, rounded corners=6pt, draw=inkBlack, fill=tintHeader, line width=0.7pt,
+               font=\sffamily\scriptsize, align=center, text width=3.7cm, minimum height=8.5mm, text=inkBlack},
+  stage/.style={rectangle, rounded corners=2.5pt, draw=inkBlack, fill=white, line width=0.75pt,
+                font=\sffamily\scriptsize, align=center, text width=3.7cm, minimum height=11mm, text=inkBlack},
+  arr/.style={-{Stealth[length=2mm]}, thick, color=inkBlack}
+]
+  \node[stage] (s1) {\textbf{(1) Tiền huấn luyện LM tổng quát}\\học ngữ pháp, ngữ nghĩa chung};
+  \node[stage, right=15mm of s1] (s2) {\textbf{(2) Fine-tune LM theo miền}\\học từ vựng, cách viết của miền};
+  \node[stage, right=15mm of s2, fill=tintLight, line width=0.95pt] (s3) {\textbf{(3) Fine-tune bộ phân loại}\\thêm lớp Softmax cho tác vụ};
+  \node[data, above=of s1] (d1) {Wikipedia tiếng Việt\\(không nhãn, rất lớn)};
+  \node[data, above=of s2] (d2) {Dữ liệu thô của miền, không nhãn\\(vd: bình luận về sữa)};
+  \node[data, above=of s3] (d3) {Ít câu có nhãn\\(vd: ý định \textit{hỏi giá})};
+  \draw[arr] (d1) -- (s1);
+  \draw[arr] (d2) -- (s2);
+  \draw[arr] (d3) -- (s3);
+  \draw[arr] (s1) -- node[above, font=\sffamily\tiny, text=inkBlack]{giữ trọng số} (s2);
+  \draw[arr] (s2) -- node[above, font=\sffamily\tiny, text=inkBlack]{giữ trọng số} (s3);
+\end{tikzpicture}
+\end{center}
+\vspace{-3pt}
+{\small Ví dụ trong bài giảng (kiểu \textbf{ULMFiT}): Wiki-vi $\to$ miền sữa $\to$ phân loại ý định hỏi giá. Ở bước (2) mô hình tự học được \textit{``bnhju''} $\approx$ \textit{``bao nhiêu''} vì hai cách viết xuất hiện trong cùng ngữ cảnh (\textit{``giá \dots vậy''}), không cần từ điển viết tắt thủ công.}
+
+\begin{formulabox}[BERT (Devlin et al., 2018) — những điểm phải nhớ]
+  \begin{itemize}[itemsep=1.5pt]
+    \item \textbf{Kiến trúc:} nhiều lớp \textbf{Transformer Encoder hai chiều} (các khối không dùng chung trọng số). BASE: $L{=}12,\, H{=}768,\, A{=}12$ (110M tham số); LARGE: $L{=}24,\, H{=}1024,\, A{=}16$ (340M).
+    \item \textbf{Đầu vào} $=$ Token embedding (WordPiece) $+$ Segment embedding (câu A/B) $+$ Position embedding (học được). \tok{[CLS]} ở đầu chuỗi dùng cho phân loại; \tok{[SEP]} ngăn cách $2$ câu; độ dài tối đa khoảng $512$ token.
+    \item \textbf{Tiền huấn luyện 2 tác vụ:} \textbf{(1) Masked LM:} chọn ngẫu nhiên $15\%$ token; trong số đó $80\%$ thay bằng \tok{[MASK]}, $10\%$ thay bằng từ ngẫu nhiên, $10\%$ giữ nguyên; dự đoán từ gốc dựa trên ngữ cảnh \textit{cả hai phía}. \textbf{(2) Next Sentence Prediction:} $50\%$ câu B đúng là câu tiếp theo của A, $50\%$ là câu ngẫu nhiên. Loss $=$ trung bình MLM $+$ trung bình NSP.
+    \item \textbf{Vì sao hơn GPT và ELMo:} GPT chỉ đọc trái $\to$ phải; ELMo chỉ nối $2$ LM một chiều được huấn luyện riêng. Masked LM cho phép huấn luyện Transformer \textbf{hai chiều sâu}.
+    \item \textbf{2 cách dùng LM tiền huấn luyện:} \textit{Feature-based} (ELMo): giữ nguyên mô hình, lấy vector biểu diễn làm đặc trưng cho mô hình riêng (Bi-LSTM, CNN); rẻ, dùng lại cho nhiều tác vụ. \textit{Fine-tuning} (GPT, ULMFiT, BERT): thêm ít tham số cho tác vụ (ma trận $W$) và tinh chỉnh \textbf{toàn bộ} tham số; thường chính xác hơn. Khi fine-tune BERT chỉ chọn lại batch size, learning rate, số epoch.
+  \end{itemize}
+\end{formulabox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4.5pt}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.2cm} L{4.1cm} L{2.1cm} Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Tác vụ khi fine-tune BERT} & \textbf{\sffamily Cách đưa đầu vào} & \textbf{\sffamily Lấy vector nào} & \textbf{\sffamily Lớp trên cùng \& cách dự đoán} \\
+  \midrule
+  \textbf{Phân loại 1 câu} (cảm xúc, ý định) & \tok{[CLS]} câu \tok{[SEP]} & $C$ của \tok{[CLS]} & $\operatorname{softmax}(W C)$ \\
+  \rowcolor{rowAlt}
+  \textbf{Phân loại cặp câu} (suy diễn, trùng lặp) & \tok{[CLS]} A \tok{[SEP]} B \tok{[SEP]} & $C$ của \tok{[CLS]} & $\operatorname{softmax}(W C)$ \\
+  \textbf{Gán nhãn token} (NER, slot) & \tok{[CLS]} câu \tok{[SEP]} & $T_i$ từng token & $\operatorname{softmax}(W T_i)$; chỉ dự đoán ở \textbf{sub-token đầu} của mỗi từ, mảnh \tok{\#\#} gán \tok{X} (\tok{Jim Hen \#\#son} $\to$ \tok{I-PER I-PER X}) \\
+  \rowcolor{rowAlt}
+  \textbf{Hỏi đáp trích đoạn} (SQuAD) & \tok{[CLS]} câu hỏi \tok{[SEP]} đoạn văn \tok{[SEP]} & $T_i$ token đoạn văn & $P_i^{\text{đầu}} = \dfrac{e^{S\cdot T_i}}{\sum_j e^{S\cdot T_j}}$, tương tự với $E$ cho vị trí cuối; loss $= -$log-likelihood (NLL) của $2$ vị trí đúng \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tipbox}
+  \warnlabel{Tiếng Việt (slide Bài 4)} BERT đa ngữ có hỗ trợ tiếng Việt nhưng \textbf{phải cẩn thận khâu tách token} (từ nhiều âm tiết, văn bản không dấu); dùng \textbf{SentencePiece} hoặc tự tiền huấn luyện BERT trên dữ liệu tiếng Việt. Văn bản dài hơn $\sim$512 token: chia đoạn (chunk) rồi tổng hợp kết quả.
+\end{tipbox}
+
+% --- 2.4 KHO LẬP LUẬN THEO BÀI GIẢNG ---
+\nlpsec{2.4. Kho lập luận theo bài giảng: chọn thành phần nào, nói gì để ăn điểm}{2.4. Kho lập luận theo bài giảng}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{4.5pt}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{3.1cm} Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Thành phần (nguồn)} & \textbf{\sffamily Điểm cần viết} \\
+  \midrule
+  \textbf{CNN cho văn bản} \newline (Kim 2014, Bài 3) &
+  Bộ lọc trượt cửa sổ $h = 3, 4, 5$ từ (mỗi cỡ $100$ feature map) bắt cụm $n$-gram; \textbf{max-over-time pooling} cho vector cố định dù câu dài ngắn khác nhau; ReLU, dropout $p = 0.5$, word2vec $k = 300$; chọn siêu tham số trên tập dev. Ưu: nhanh, tính song song. Nhược: không bắt phụ thuộc xa. \\
+  \rowcolor{rowAlt}
+  \textbf{Ghép CNN + LSTM} \newline (Bài 3) &
+  (a) Embedding $\to$ CNN (đặc trưng cục bộ) $\to$ LSTM (thứ tự, phụ thuộc xa) $\to$ FC; \;
+  (b) Embedding $\to$ BiLSTM $\to$ Conv1D + MaxPooling $\to$ FC + dropout. Lập luận: CNN bắt cụm ngắn (\textit{``không được''}), LSTM nối ngữ cảnh xa, hai phần bổ trợ nhau. \\
+  \textbf{Phân tích cảm xúc} \newline (Bài 3) &
+  $3$ mức: tài liệu / câu / khía cạnh (ABSA). \textbf{Chưa có nhãn:} \textit{sentiment engine dựa tri thức} gồm từ điển cảm xúc (\textit{bắt mắt} $+0.75$, \textit{xấu} $-0.75$), luật mẫu (\textit{``không được'' A} $\to$ lấy phản nghĩa của A) và ontology miền (Domain, Brand, Product, Attribute); dùng làm baseline hoặc tạo nhãn ban đầu. Trích khía cạnh không giám sát: Topic Modeling (LDA, PLSA). \\
+  \rowcolor{rowAlt}
+  \textbf{Multitask learning} \newline (Bài 1, Collobert \& Weston 2008) &
+  Các tác vụ dùng chung bảng tra embedding, mỗi tác vụ có nhánh riêng (Conv $\to$ Max $\to$ NN $\to$ Softmax). Tác vụ ít dữ liệu hưởng lợi từ tác vụ nhiều dữ liệu, chỉ mã hóa đầu vào $1$ lần. Đây là cơ sở cho \textit{Shared Encoder} ở Chuỗi 4. \\
+  \textbf{Dynamic Memory Network} \newline (Bài 1) &
+  QA cần nối nhiều dữ kiện: Input module (mã hóa từng câu) $\to$ Question module $\to$ \textbf{Episodic Memory} (nhiều lượt attention qua các câu, mỗi lượt chọn $1$ dữ kiện liên quan) $\to$ Answer module sinh câu trả lời. Ví dụ: \textit{``Where is the football?''} cần nối \textit{``Mary got the football''} với \textit{``Mary travelled to the hallway''}. \\
+  \rowcolor{rowAlt}
+  \textbf{Các loại Attention} \newline (Bài 6) &
+  \textit{Global} (nhìn mọi trạng thái encoder) / \textit{Local} (chỉ một cửa sổ quanh vị trí căn chỉnh, rẻ hơn với câu dài); \textit{Soft} (trung bình có trọng số, khả vi, học bằng backprop) / \textit{Hard} (chọn đúng $1$ vị trí, không khả vi). Output attention được \textbf{nối với trạng thái ẩn decoder} để tính $\hat{y}_t$; có thể đưa output attention bước trước vào decoder cùng input. \\
+  \textbf{Neural Language Model} \newline (Bài 1, 2001) &
+  Bảng tra embedding $C$ dùng chung $\to$ tanh $\to$ Softmax: thay việc đếm $n$-gram bằng vector liên tục nên tổng quát hóa cho tổ hợp chưa gặp (khắc phục \textit{sparsity}). \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% --- 2.5 NGÂN HÀNG LÝ THUYẾT & SO SÁNH NHANH ---
+\nlpsec{2.5. Ngân hàng câu hỏi Lý thuyết ngắn \& Bảng so sánh kiến trúc}{2.5. Ngân hàng Lý thuyết \& So sánh nhanh}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{4.5pt}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{2.55cm} L{2.85cm} L{2.3cm} L{2.75cm} Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Kiến trúc} & \textbf{\sffamily Tính song song} & \textbf{\sffamily Đường phụ thuộc xa} & \textbf{\sffamily Độ phức tạp / lớp} & \textbf{\sffamily Khi nào chọn / Hạn chế} \\
+  \midrule
+  \textbf{RNN / LSTM / GRU} & Tuần tự ($O(n)$ bước, khó song song) & $O(n)$ bước (dễ quên khi rất dài) & $O(n \cdot d^2)$ & Hợp chuỗi ngắn--trung bình, ít tài nguyên; Bi-LSTM rất mạnh cho NER/cảm xúc. Nhược: chậm khi câu dài. \\
+  \rowcolor{rowAlt}
+  \textbf{1D CNN} & Song song hoàn toàn ($O(1)$) & $O(\log_k n)$ (cần nhiều lớp) & $O(k \cdot n \cdot d^2)$ & Rất nhanh, bắt tốt cụm $n$-gram cục bộ (Kim 2014). Nhược: yếu với phụ thuộc xa. \\
+  \textbf{Transformer (Self-Attention)} & Song song hoàn toàn ($O(1)$) & \textbf{$O(1)$} (nối trực tiếp mọi cặp) & $O(n^2 \cdot d)$ & Chuẩn hiện đại cho văn bản dài, tiền huấn luyện (BERT/GPT). Nhược: tốn bộ nhớ $O(n^2)$, cần nhiều dữ liệu nếu train từ đầu. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tcolorbox}[
+  enhanced,
+  breakable,
+  colback=white,
+  colframe=ruleDark,
+  boxrule=0.6pt,
+  arc=2.5pt,
+  left=9pt, right=9pt, top=5pt, bottom=5pt,
+  borderline west={2.5pt}{0pt}{inkBlack},
+  colbacktitle=tintLight,
+  coltitle=inkBlack,
+  fonttitle=\sffamily\bfseries\small,
+  title={\faBookOpen\;\;10 Câu hỏi Lý thuyết ngắn hay gặp trong đề thi (trả lời gọn 2--3 dòng ăn trọn điểm)},
+  before skip=5pt, after skip=4pt
+]
+\small
+\begin{enumerate}[label=\textbf{Q\arabic*.}, leftmargin=2.1em, itemsep=2.5pt]
+  \item \textbf{Tại sao không dùng One-hot / WordNet / Bag-of-Words mà dùng Word Embedding?}
+  One-hot có số chiều $|V|$ khổng lồ, thưa và mọi cặp từ đều trực giao ($\mathbf{u}^\top\mathbf{v}=0$, \textit{``hotel''} $\perp$ \textit{``motel''}); WordNet thiếu sắc thái ngữ cảnh, tốn công cập nhật thủ công; BoW/TF-IDF mất thứ tự từ và không hiểu đồng nghĩa. Word Embedding dựa trên \textit{ngữ nghĩa phân phối} (\textit{``You shall know a word by the company it keeps''} -- Firth 1957), biểu diễn từ bằng vector đặc chiều thấp nơi từ cùng ngữ cảnh nằm gần nhau.
+
+  \item \textbf{So sánh CBOW vs Skip-gram; tại sao Word2Vec dùng 2 vector ($\mathbf{v}_c, \mathbf{u}_o$) cho mỗi từ?}
+  CBOW dùng ngữ cảnh đoán từ giữa (nhanh hơn, mượt với từ phổ biến); Skip-gram dùng $1$ từ giữa đoán ngữ cảnh (tốt hơn với từ hiếm và tập dữ liệu nhỏ). Dùng 2 vector riêng cho vai trò trung tâm ($\mathbf{v}_c$) và ngữ cảnh ($\mathbf{u}_o$) giúp bài toán tối ưu dễ lấy đạo hàm và hội tụ ổn định hơn; cuối cùng có thể lấy trung bình hai vector.
+
+  \item \textbf{Tại sao Word2Vec thực tế dùng Negative Sampling và SGD thay vì Full Softmax \& Batch GD?}
+  Full Softmax tính tổng trên toàn bộ $|V|$ ở mọi bước rất chậm; Negative Sampling chuyển thành phân loại nhị phân phân biệt $1$ cặp thật với $K$ từ ngẫu nhiên. Batch GD phải duyệt toàn bộ kho (hàng tỷ cửa sổ) mới cập nhật $1$ lần; \textbf{SGD / Mini-batch} cập nhật nhanh theo từng cửa sổ nhỏ và gradient rất thưa (chỉ cập nhật các từ xuất hiện).
+
+  \item \textbf{So sánh N-gram LM vs Fixed-window Neural LM vs RNN-LM vs Transformer LM:}
+  N-gram bị \textit{sparsity} và bộ nhớ tăng hàm mũ theo $n$; Fixed-window Neural LM hết sparsity nhờ embedding nhưng cửa sổ ngữ cảnh cố định và không dùng chung trọng số theo vị trí; RNN-LM đọc độ dài bất kỳ, dùng chung trọng số nhưng chậm tuần tự và dễ \textit{vanishing gradient}; Transformer LM (Masked Self-Attention) song song hóa toàn bộ và kết nối trực tiếp mọi vị trí ($O(1)$ bước).
+
+  \item \textbf{Phân biệt Vanishing Gradient vs Exploding Gradient trong RNN và cách xử lý:}
+  \textit{Vanishing} (tích đạo hàm $<1 \to 0$) khiến mạng không học được phụ thuộc xa $\to$ sửa bằng \textbf{LSTM / GRU} (ô nhớ $c_t$ có đường cộng thẳng) hoặc Residual Connection. \textit{Exploding} (tích đạo hàm $>1 \to \infty$) làm bước cập nhật vọt hỏng / \tok{NaN} $\to$ sửa bằng \textbf{Gradient Clipping} (cắt chuẩn $\|\mathbf{g}\| \le \tau$).
+
+  \item \textbf{Phân biệt Cross-Attention (Seq2Seq) vs Self-Attention; Soft vs Hard; Global vs Local Attention:}
+  \textit{Cross-Attention} có Query từ Decoder còn Key/Value từ Encoder (căn chỉnh câu đích vào câu nguồn); \textit{Self-Attention} lấy cả $Q, K, V$ từ cùng một chuỗi (học quan hệ nội tại giữa các từ). \textit{Soft} lấy trung bình có trọng số nên khả vi (dùng backprop); \textit{Hard} chọn đúng $1$ vị trí (không khả vi). \textit{Global} chú ý toàn bộ encoder; \textit{Local} chỉ chú ý cửa sổ hẹp quanh vị trí căn chỉnh.
+
+  \item \textbf{AutoEncoder (Bài 2) hoạt động ra sao và liên hệ gì với Word Embedding / Pre-training?}
+  AutoEncoder gồm \textit{Encoder} nén đầu vào $\mathbf{x}$ xuống vector ẩn chiều thấp $\mathbf{h}$ (nút cổ chai) và \textit{Decoder} tái tạo lại chính $\mathbf{x}$ (học \textbf{không cần nhãn}). Nó là nền tảng cho tư tưởng học biểu diễn nén không giám sát dẫn tới Word2Vec và các mô hình tiền huấn luyện (như MLM của BERT là dạng \textit{Denoising AutoEncoder}).
+
+  \item \textbf{So sánh ELMo vs GPT vs BERT; Feature-based vs Fine-tuning:}
+  ELMo ghép $2$ LSTM 1 chiều riêng biệt (thường dùng kiểu \textit{feature-based}: đóng băng và trích vector đặc trưng); GPT dùng Transformer Decoder 1 chiều trái$\to$phải; BERT dùng Transformer Encoder \textbf{hai chiều sâu} nhờ Masked LM ($80/10/10$) và NSP. \textit{Fine-tuning} (thêm ít tham số đầu ra, tinh chỉnh toàn bộ mạng) thường chính xác hơn \textit{feature-based} nhưng tốn tài nguyên lưu riêng từng mô hình theo tác vụ.
+
+  \item \textbf{Phân biệt Parameters vs Hyperparameters (Bài 2) và cách chống Overfitting:}
+  \textit{Parameters} là trọng số mạng tự học qua tối ưu ($W, b$); \textit{Hyperparameters} do người thiết kế chọn trước trên tập Validation/Dev (learning rate $\alpha$, số lớp $L$, số ẩn, kích thước filter, batch size, số epoch, tỷ lệ dropout). Chống \textit{overfitting}: \textbf{Dropout} (tắt ngẫu nhiên nơ-ron khi train, tắt dropout khi test), Early Stopping, điều chuẩn L2, tăng dữ liệu hoặc dùng Pre-trained LM.
+
+  \item \textbf{Nguyên tắc chọn thước đo đánh giá (Evaluation Metrics) theo từng bài toán:}
+  \textit{Phân loại cân bằng:} Accuracy; \textit{Lệch nhãn / rủi ro bỏ sót cao (y tế, gian lận):} \textbf{Recall} lớp hiếm, \textbf{Macro-F1}, Precision--Recall AUC; \textit{NER / trích slot:} \textbf{Entity-level F1} (đúng cả biên và nhãn); \textit{Language Model:} \textbf{Perplexity}; \textit{Dịch máy / Tóm tắt:} \textbf{BLEU / ROUGE} (+ kiểm tra \textit{Factual Consistency} tránh ảo giác).
+\end{enumerate}
+\end{tcolorbox}
+
+% --- 2.6 DẠNG CÂU HỎI SO SÁNH ---
+\newpage
+\nlpsec{2.6. Dạng câu hỏi so sánh: khung trả lời \& 3 ví dụ mẫu}{2.6. Câu hỏi so sánh: khung \& ví dụ}
+
+\begin{tipbox}
+  \begin{minipage}[t]{0.47\linewidth}
+    \tiplabel{Câu so sánh hay nằm ở đâu}
+    \begin{itemize}[topsep=1pt, itemsep=1pt]
+      \item \textbf{Ý cuối của câu tính toán:} so sánh $2$ kết quả vừa tính rồi giải thích.
+      \item \textbf{Phần lập luận của câu thiết kế:} ``vì sao chọn X mà không chọn Y''.
+      \item \textbf{Dấu hiệu:} bài tập của thầy đều làm theo cặp đối chứng (TF / Non-TF, không / có Attention, $5$ vs $2$ tài liệu, ``Tôi'' trong $3$ câu); slide Bài 4 tr.\,64 có sẵn bảng BERT vs GPT.
+    \end{itemize}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.50\linewidth}
+    \tiplabel{Khung trả lời 4 bước (chép đúng thứ tự)}
+    \begin{enumerate}[label=\textbf{\arabic*.}, topsep=1pt, itemsep=1pt, leftmargin=1.3em]
+      \item \textbf{Một câu cho mỗi bên:} là gì, cùng giải quyết vấn đề gì.
+      \item \textbf{Bảng 4--6 tiêu chí:} cơ chế / kiến trúc; dữ liệu \& huấn luyện; ngữ cảnh, phụ thuộc xa; tốc độ \& tài nguyên; ưu điểm; nhược điểm.
+      \item \textbf{Kết luận có điều kiện:} ``Chọn A khi\dots, chọn B khi\dots'' (không chỉ ghi ``B tốt hơn'').
+      \item \textbf{Có số liệu thì dẫn số} vừa tính làm bằng chứng.
+    \end{enumerate}
+  \end{minipage}
+\end{tipbox}
+
+% --- Ví dụ 1 ---
+\begin{problembox}{Ví dụ 1 — So sánh kết quả vừa tính (dạng hay gặp nhất)}
+Ở câu (b) bạn đã tính loss của RNN ký tự ``hello'' khi dùng Teacher Forcing. Nếu không dùng Teacher Forcing thì loss thay đổi thế nào? Giải thích.
+\end{problembox}
+\begin{solutionbox}[Đáp án mẫu — Ví dụ 1 (số liệu từ Bài 5, Phần 5)]
+\small
+\begin{itemize}[itemsep=1pt, topsep=1pt]
+  \item \textbf{Số liệu:} có Teacher Forcing tổng loss $= \mathbf{10.01}$; không Teacher Forcing $= \mathbf{10.06}$ (lớn hơn).
+  \item \textbf{Giải thích:} bước $1$ mô hình đoán sai thành \tok{h} ($\arg\max\hat{y}_1$). Không có Teacher Forcing thì chữ sai này thành input của bước $2$, lỗi truyền sang các bước sau (\textbf{lỗi dây chuyền}).
+  \item \textbf{Kết luận:} khi train dùng Teacher Forcing để hội tụ nhanh và ổn định; khi test không có đáp án nên phải dùng chính dự đoán của mô hình (hoặc Beam Search). Chênh lệch giữa hai chế độ này gọi là \textit{exposure bias}.
+\end{itemize}
+\end{solutionbox}
+
+% --- Ví dụ 2 ---
+\begin{problembox}{Ví dụ 2 — So sánh hai khái niệm (trả lời bằng bảng)}
+So sánh BERT và GPT.
+\end{problembox}
+\begin{solutionbox}[Đáp án mẫu — Ví dụ 2 (theo bảng slide Bài 4 tr.\,64)]
+\small
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{@{}L{3.3cm} Y Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Tiêu chí} & \textbf{\sffamily GPT (OpenAI)} & \textbf{\sffamily BERT (Google)} \\
+  \midrule
+  Kiến trúc & Transformer \textbf{Decoder}, đọc $1$ chiều trái $\to$ phải & Transformer \textbf{Encoder}, đọc \textbf{hai chiều} \\
+  \rowcolor{rowAlt}
+  Mục tiêu tiền huấn luyện & Dự đoán từ tiếp theo (LM) & Masked LM (che $15\%$) $+$ Next Sentence Prediction \\
+  Dữ liệu tiền huấn luyện & BooksCorpus ($800$M từ) & BooksCorpus $+$ Wikipedia ($800$M $+$ $2{,}500$M từ) \\
+  \rowcolor{rowAlt}
+  Token \tok{[CLS]}, \tok{[SEP]} & Chỉ thêm vào khi fine-tune & Học ngay từ tiền huấn luyện, có thêm embedding câu A/B \\
+  Batch khi tiền huấn luyện & $32{,}000$ từ ($1$M bước) & $128{,}000$ từ ($1$M bước) \\
+  \rowcolor{rowAlt}
+  Learning rate khi fine-tune & Cố định $5\text{e-}5$ cho mọi tác vụ & Chọn riêng cho từng tác vụ dựa trên tập dev \\
+  Mạnh ở & \textbf{Sinh} văn bản & \textbf{Hiểu} văn bản: phân loại, NER, hỏi đáp \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Kết luận:} bài toán cần hiểu văn bản thì chọn BERT; cần sinh văn bản thì chọn GPT. (ELMo: nối $2$ LSTM một chiều huấn luyện riêng, thường dùng kiểu feature-based.)
+\end{solutionbox}
+
+% --- Ví dụ 3 ---
+\needspace{14\baselineskip}
+\begin{problembox}{Ví dụ 3 — So sánh hai phương án trong câu thiết kế}
+Phân loại bình luận sản phẩm tiếng Việt: so sánh TF-IDF $+$ Logistic Regression với fine-tune BERT. Bạn chọn phương án nào?
+\end{problembox}
+\begin{solutionbox}[Đáp án mẫu — Ví dụ 3]
+\small
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{@{}L{3.3cm} Y Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Tiêu chí} & \textbf{\sffamily TF-IDF $+$ Logistic Regression} & \textbf{\sffamily Fine-tune BERT} \\
+  \midrule
+  Biểu diễn & Bag-of-Words, mất thứ tự từ & Vector theo ngữ cảnh hai chiều \\
+  \rowcolor{rowAlt}
+  Phủ định (\textit{``không tốt''}), đồng nghĩa & Dễ sai & Xử lý tốt nhờ ngữ cảnh \\
+  Dữ liệu cần & Cần đủ dữ liệu có nhãn & Ít nhãn cũng được nhờ tiền huấn luyện \\
+  \rowcolor{rowAlt}
+  Tài nguyên, tốc độ & Rất nhẹ, chạy trên CPU & Cần GPU, chậm hơn, giới hạn $512$ token \\
+  Giải thích kết quả & Dễ (xem trọng số từng từ) & Khó hơn (có thể xem trọng số attention) \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Kết luận có điều kiện:} dùng TF-IDF $+$ LR làm \textbf{baseline} nhanh. Nếu có nhiều dữ liệu thô, ít nhãn và cần độ chính xác cao (câu phủ định, từ đồng nghĩa) thì chọn \textbf{BERT} theo quy trình $3$ bước ULMFiT (mục 2.3).
+\end{solutionbox}
+
+% --- Bảng cặp so sánh nên thuộc ---
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.5pt}
+\small
+\begin{tabularx}{\linewidth}{@{}Y L{5.6cm}@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Cặp so sánh nên thuộc} & \textbf{\sffamily Xem ở đâu trong tài liệu} \\
+  \midrule
+  RNN / LSTM / GRU; vanishing vs exploding gradient & Mục 1.4; câu Q5 (mục 2.5) \\
+  \rowcolor{rowAlt}
+  CBOW vs Skip-gram; Softmax đầy đủ vs Negative Sampling & Mục 1.2; câu Q2--Q3 \\
+  N-gram vs Neural LM vs RNN-LM vs Transformer LM & Mục 1.3; câu Q4 \\
+  \rowcolor{rowAlt}
+  Có / không Attention; Teacher Forcing vs suy luận & Bài 5, Bài 6 (Phần 5); Chuỗi 2 \\
+  Self vs Cross Attention; Soft / Hard; Global / Local; dot / general / concat & Mục 1.5, 2.4; câu Q6 \\
+  \rowcolor{rowAlt}
+  ELMo / GPT / BERT; feature-based vs fine-tuning & Mục 2.3; câu Q8; Ví dụ 2 \\
+  Embedding tĩnh vs embedding theo ngữ cảnh & Bài 7 (Phần 5) \\
+  \rowcolor{rowAlt}
+  CNN vs RNN vs Transformer (song song, phụ thuộc xa, độ phức tạp) & Bảng mục 2.5 \\
+  TF-IDF / One-hot vs Word Embedding & Câu Q1; Ví dụ 3 \\
+  \rowcolor{rowAlt}
+  Phân tích cảm xúc mức tài liệu / câu / khía cạnh (ABSA) & Mục 2.4; tình huống ABSA (Phần 3) \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% --- 2.7 BỘ ĐỀ SO SÁNH BỔ SUNG ---
+\newpage
+\nlpsec{2.7. Bộ 6 đề so sánh bổ sung (4 đề dạng bảng, 2 đề có tính toán)}{2.7. Bộ 6 đề so sánh bổ sung}
+
+% ========================= S1 =========================
+\begin{problembox}{Đề S1 — So sánh RNN, LSTM và GRU}
+So sánh RNN thuần, LSTM và GRU. Với kích thước ẩn $n = 100$ và đầu vào $m = 50$, mỗi mô hình có bao nhiêu tham số trong $1$ lớp hồi tiếp? Khi nào chọn mô hình nào?
+\end{problembox}
+\begin{solutionbox}[Đáp án mẫu — S1]
+\small
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}L{3.0cm} Y Y Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Tiêu chí} & \textbf{\sffamily RNN thuần} & \textbf{\sffamily LSTM} & \textbf{\sffamily GRU} \\
+  \midrule
+  Bộ nhớ & Chỉ trạng thái ẩn $h_t$ & $a_t$ và \textbf{ô nhớ} $c_t$ riêng & $1$ trạng thái ($c_t = a_t$) \\
+  \rowcolor{rowAlt}
+  Số cổng & $0$ & $3$: quên, cập nhật, ra & $2$: cập nhật, liên quan \\
+  Tham số ($n{=}100$, $m{=}50$) & $n(n{+}m){+}n = 15{,}100$ & $4\times$ khối $= 60{,}400$ & $3\times$ khối $= 45{,}300$ \\
+  \rowcolor{rowAlt}
+  Vanishing gradient & Nặng (nhân $W_{hh}$ lặp lại) & Giảm mạnh nhờ đường \textbf{cộng} của $c_t$ & Giảm nhờ cổng cập nhật $\Gamma_u$ \\
+  Tốc độ & Nhanh nhất & Chậm nhất & Ở giữa \\
+  \rowcolor{rowAlt}
+  Khi nào chọn & Chuỗi ngắn, baseline & Chuỗi dài, nhiều dữ liệu & Ít dữ liệu, cần nhanh \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Kết luận:} cần nhớ xa và có đủ dữ liệu thì chọn LSTM; cần nhẹ, nhanh mà vẫn nhớ khá xa thì chọn GRU; RNN thuần chỉ hợp với chuỗi ngắn. (Mỗi ``khối'' gồm ma trận $n \times (n + m)$ và bias $n$.)
+\end{solutionbox}
+
+% ========================= S2 =========================
+\begin{problembox}{Đề S2 — Embedding tĩnh (Word2Vec) vs embedding theo ngữ cảnh (BERT)}
+So sánh hai cách biểu diễn từ. Lấy ví dụ từ \textit{``đường''} trong \textit{``Tôi mua một cân đường''} và \textit{``Con đường này rất đẹp''}.
+\end{problembox}
+\begin{solutionbox}[Đáp án mẫu — S2]
+\small
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}L{3.0cm} Y Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Tiêu chí} & \textbf{\sffamily Tĩnh: Word2Vec, GloVe} & \textbf{\sffamily Theo ngữ cảnh: ELMo, BERT} \\
+  \midrule
+  Vector của $1$ từ & Một vector cố định cho mọi câu & Thay đổi theo câu chứa nó \\
+  \rowcolor{rowAlt}
+  Từ nhiều nghĩa (\textit{``đường''}) & Gộp cả hai nghĩa vào $1$ vector & Phân biệt được nghĩa ``đồ ăn'' và ``lối đi'' \\
+  Cách học & Dự đoán từ lân cận trong cửa sổ (CBOW / Skip-gram) & Mô hình ngôn ngữ / Masked LM trên cả câu \\
+  \rowcolor{rowAlt}
+  Chi phí khi dùng & Tra bảng, rất nhẹ & Phải chạy cả mạng (Transformer / LSTM) \\
+  Từ chưa gặp (OOV) & Không có vector & Tách thành subword (WordPiece) nên vẫn biểu diễn được \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Bằng chứng từ Bài 7 (Phần 5):} cùng một hàng embedding của ``Tôi'' nhưng đầu ra self-attention là $[0.718, 1.061, 0.626]$, $[0.802, 1.150, 0.814]$, $[0.804, 1.135, 0.662]$ trong $3$ câu khác nhau. \;
+\textbf{Kết luận:} tài nguyên ít hoặc chỉ cần đặc trưng đơn giản thì dùng embedding tĩnh; cần hiểu nghĩa theo ngữ cảnh thì dùng BERT.
+\end{solutionbox}
+
+% ========================= S3 =========================
+\needspace{20\baselineskip}
+\begin{problembox}{Đề S3 — Seq2Seq không Attention, có Attention và Transformer}
+So sánh ba kiến trúc cho bài toán dịch máy câu dài.
+\end{problembox}
+\begin{solutionbox}[Đáp án mẫu — S3]
+\small
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}L{2.9cm} Y Y Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Tiêu chí} & \textbf{\sffamily Seq2Seq RNN} & \textbf{\sffamily Seq2Seq $+$ Attention} & \textbf{\sffamily Transformer} \\
+  \midrule
+  Câu nguồn đến decoder & Chỉ vector cuối $h_T$ (\textbf{nút thắt cổ chai}) & Mọi $h_i$, trọng số $\alpha$ đổi theo từng bước & Mọi token qua cross-attention nhiều đầu \\
+  \rowcolor{rowAlt}
+  Câu dài & Chất lượng giảm mạnh & Tốt hơn nhiều & Tốt nhất \\
+  Tính song song & Tuần tự & Tuần tự & Song song (decoder khi train nhờ mask) \\
+  \rowcolor{rowAlt}
+  Giải thích & Không có & Xem $\alpha$ để thấy từ nào căn với từ nào & Xem attention map (khó hơn vì nhiều đầu, nhiều lớp) \\
+  Chi phí & $O(n)$ bước & Thêm $O(n \cdot m)$ điểm attention & $O(n^2 d)$ mỗi lớp \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Kết luận:} câu ngắn, ít tài nguyên thì Seq2Seq $+$ Attention đủ dùng; câu dài, nhiều dữ liệu, cần huấn luyện nhanh thì chọn Transformer.
+\end{solutionbox}
+
+% ========================= S4 =========================
+\begin{problembox}{Đề S4 — Self-Attention, Masked Self-Attention và Cross-Attention}
+Phân biệt ba loại attention trong Transformer: $Q$, $K$, $V$ lấy từ đâu, có mask không, dùng ở mô hình nào?
+\end{problembox}
+\begin{solutionbox}[Đáp án mẫu — S4]
+\small
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}L{2.4cm} Y Y Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Tiêu chí} & \textbf{\sffamily Self-Attention (Encoder)} & \textbf{\sffamily Masked Self-Attention (Decoder)} & \textbf{\sffamily Cross-Attention} \\
+  \midrule
+  $Q$ lấy từ & Chính câu đầu vào & Chính câu đích & Decoder \\
+  \rowcolor{rowAlt}
+  $K, V$ lấy từ & Chính câu đầu vào & Câu đích, chỉ các vị trí $\le t$ & Đầu ra của Encoder \\
+  Mask & Không & $-\infty$ cho mọi $j > t$ & Không \\
+  \rowcolor{rowAlt}
+  Mục đích & Quan hệ giữa các từ, nhìn hai chiều & Sinh từng từ, không nhìn lén tương lai & Căn câu đích với câu nguồn \\
+  Có trong & BERT; Encoder của Transformer & GPT; Decoder của Transformer & Decoder của Transformer dịch máy (giống attention Seq2Seq Bài 6) \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Kết luận:} BERT chỉ có self-attention hai chiều nên mạnh về \textbf{hiểu}; GPT chỉ có masked self-attention nên mạnh về \textbf{sinh}; Transformer dịch máy dùng cả ba.
+\end{solutionbox}
+
+% ========================= S5 =========================
+\begin{problembox}{Đề S5 — So sánh có và không chia $\sqrt{d_k}$ (có tính toán)}
+Một query có tích vô hướng với $3$ key là $[8, 4, 0]$, $d_k = 16$.
+\textbf{a)} Tính trọng số attention khi \textbf{có} chia $\sqrt{d_k}$ và khi \textbf{không} chia. \quad
+\textbf{b)} Tính đạo hàm $\partial\alpha_1/\partial e_1 = \alpha_1(1 - \alpha_1)$ trong hai trường hợp. \quad
+\textbf{c)} So sánh và giải thích vì sao Transformer chia $\sqrt{d_k}$.
+\end{problembox}
+\begin{solutionbox}[Đáp án mẫu — S5]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Có chia:} $\sqrt{16} = 4 \Rightarrow e = [2, 1, 0]$; $e^{(\cdot)} = [7.389, 2.718, 1]$, tổng $11.107 \Rightarrow \alpha = \mathbf{[0.665,\; 0.245,\; 0.090]}$. \\
+  \textbf{Không chia:} $e^{(\cdot)} = [2981.0, 54.6, 1]$, tổng $3036.6 \Rightarrow \alpha = \mathbf{[0.982,\; 0.018,\; 0.0003]}$ (gần như one-hot).
+  \item Có chia: $0.665 \times 0.335 = \mathbf{0.223}$; \quad không chia: $0.982 \times 0.018 = \mathbf{0.018}$ (nhỏ hơn khoảng $12$ lần).
+  \item Không chia thì điểm lớn đẩy softmax vào \textbf{vùng bão hòa}: một key chiếm gần hết trọng số và gradient rất nhỏ nên khó học. Tích vô hướng của $d_k$ chiều có độ lớn tăng theo $\sqrt{d_k}$, nên chia $\sqrt{d_k}$ đưa điểm về thang ổn định, phân phối mềm hơn và gradient đủ lớn.
+\end{enumerate}
+\end{solutionbox}
+
+% ========================= S6 =========================
+\needspace{18\baselineskip}
+\begin{problembox}{Đề S6 — So sánh Greedy Decoding và Beam Search (có tính toán)}
+Decoder sinh $2$ từ. Bước $1$: $P(A) = 0.5$, $P(B) = 0.4$, $P(C) = 0.1$. Bước $2$: sau $A$: $P(x) = 0.4$, $P(y) = 0.35$, $P(\text{\tok{</s>}}) = 0.25$; sau $B$: $P(x) = 0.9$, $P(y) = 0.1$.
+\textbf{a)} Greedy chọn chuỗi nào, xác suất bao nhiêu? \quad
+\textbf{b)} Beam Search với $k = 2$ chọn chuỗi nào? \quad
+\textbf{c)} So sánh hai cách giải mã.
+\end{problembox}
+\begin{solutionbox}[Đáp án mẫu — S6]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item Greedy: bước $1$ chọn $A$ ($0.5$), bước $2$ chọn $x$ ($0.4$) $\Rightarrow$ ``$A\,x$'' với $P = 0.5 \times 0.4 = \mathbf{0.20}$.
+  \item Beam $k = 2$: giữ $A$ ($0.5$) và $B$ ($0.4$). Mở rộng: $A\,x = 0.20$, $A\,y = 0.175$, $A\,\text{\tok{</s>}} = 0.125$, $B\,x = 0.4 \times 0.9 = 0.36$, $B\,y = 0.04$. Giữ $2$ chuỗi tốt nhất: $B\,x$ và $A\,x$ $\Rightarrow$ chọn \textbf{``$B\,x$'' với $P = 0.36$} $> 0.20$.
+  \item \textbf{So sánh:}\\[2pt]
+  \begin{tabular}[t]{@{}l l l@{}}
+    \toprule
+    Tiêu chí & Greedy & Beam Search ($k$) \\
+    \midrule
+    Số giả thuyết giữ lại & $1$ & $k$ \\
+    Chất lượng & Dễ kẹt ở lựa chọn tốt trước mắt & Tốt hơn, nhưng không đảm bảo tối ưu \\
+    Chi phí & Nhanh nhất & Khoảng $k$ lần Greedy \\
+    \bottomrule
+  \end{tabular} \\
+  Thực tế cộng $\log P$ thay vì nhân $P$, và chia theo độ dài câu để không ưu tiên câu ngắn. Duyệt hết mọi chuỗi ($|V|^T$) là không khả thi.
+\end{enumerate}
+\end{solutionbox}
+
+% ======================================================================
+% PHẦN 3: ĐỀ THI THỬ MẪU & LỜI GIẢI CHI TIẾT
+% ======================================================================
+\newpage
+\partbanner{3}{ĐỀ THI THỬ MẪU \& LỜI GIẢI CHI TIẾT}{Gồm 2 câu tính toán chuẩn định dạng, 1 câu mở thiết kế Pipeline Y tế, 2 tình huống tự luyện (ABSA, Chatbot) và 5 đề thiết kế bổ sung}
+\label{sec:p3}
+
+% --- CÂU 1 ---
+\nlpsec{CÂU 1 (Tính toán — TF-IDF, Skip-gram \& Word Analogy)}{Câu 1: TF-IDF, Skip-gram \& Word Analogy}
+
+\begin{problembox}{Đề bài — Câu 1}
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em]
+  \item Kho văn bản có $N = 1024$ tài liệu. Trong tài liệu $d$, các từ $A, B, C$ có tần suất $\operatorname{tf}_A = 3$, $\operatorname{tf}_B = 2$, $\operatorname{tf}_C = 5$. Biết số tài liệu chứa từng từ là $\operatorname{df}_A = 16$, $\operatorname{df}_B = 128$, $\operatorname{df}_C = 1024$. Tính TF-IDF của $A, B, C$ (dùng $\log_2$) và nhận xét từ $C$.
+  \item Trong Skip-gram với từ vựng $V = \{\text{cat}, \text{sat}, \text{mat}\}$, cho vector trung tâm $\mathbf{v}_{\text{cat}} = [1,\,0]^\top$ và các vector ngữ cảnh $\mathbf{u}_{\text{cat}} = [0,\,1]^\top$, $\mathbf{u}_{\text{sat}} = [2,\,1]^\top$, $\mathbf{u}_{\text{mat}} = [0,\,-1]^\top$. Tính xác suất $P(\text{sat} \mid \text{cat})$.
+  \item Cho các vector: $\text{king} = [0.30,\,0.70]$, $\text{man} = [0.20,\,0.20]$, $\text{woman} = [0.60,\,0.30]$. Tính vector truy vấn cho bài toán tương tự ``$\text{man} : \text{woman} :: \text{king} : \text{?}$''.
+\end{enumerate}
+\end{problembox}
+
+\begin{solutionbox}[Lời giải chi tiết — Câu 1]
+\begin{enumerate}[label=\textbf{Phần \alph*:}, leftmargin=4.2em]
+  \item \textbf{Tính TF-IDF (cơ số $2$):}
+  \begin{align*}
+    w_A &= 3 \times \log_2\!\left(\frac{1024}{16}\right) = 3 \times \log_2(64) = 3 \times 6 = \mathbf{18} \\
+    w_B &= 2 \times \log_2\!\left(\frac{1024}{128}\right) = 2 \times \log_2(8) = 2 \times 3 = \mathbf{6} \\
+    w_C &= 5 \times \log_2\!\left(\frac{1024}{1024}\right) = 5 \times \log_2(1) = 5 \times 0 = \mathbf{0}
+  \end{align*}
+  \textit{Nếu dùng tf chuẩn hóa theo slide} ($\max f = f_C = 5$): \quad
+  $w_A = \tfrac{3}{5}\times 6 = \mathbf{3.6}$, \quad $w_B = \tfrac{2}{5}\times 3 = \mathbf{1.2}$, \quad $w_C = 1 \times 0 = \mathbf{0}$ (thứ hạng $A > B > C$ không đổi).\\
+  \textit{Nhận xét:} Từ $C$ xuất hiện nhiều nhất trong tài liệu $d$ nhưng lại có mặt ở mọi tài liệu ($\operatorname{df}_C = N$) nên không có giá trị phân biệt (\textit{stopword}), trọng số bằng $0$.
+
+  \item \textbf{Tính tích vô hướng \& Softmax trong Skip-gram:}
+  \begin{align*}
+    \mathbf{u}_{\text{cat}}^\top \mathbf{v}_{\text{cat}} &= 0\times 1 + 1\times 0 = 0, \qquad
+    \mathbf{u}_{\text{sat}}^\top \mathbf{v}_{\text{cat}} = 2\times 1 + 1\times 0 = 2, \qquad
+    \mathbf{u}_{\text{mat}}^\top \mathbf{v}_{\text{cat}} = 0\times 1 + (-1)\times 0 = 0
+  \end{align*}
+  Áp dụng Softmax:
+  \[
+    P(\text{sat} \mid \text{cat}) = \frac{e^2}{e^0 + e^2 + e^0} \approx \frac{7.389}{1 + 7.389 + 1} = \frac{7.389}{9.389} \approx \mathbf{0.787}
+  \]
+
+  \item \textbf{Tính vector truy vấn Word Analogy:}
+  \[
+    \mathbf{v}_{\text{target}} = \mathbf{w}_{\text{king}} - \mathbf{w}_{\text{man}} + \mathbf{w}_{\text{woman}} = [0.30 - 0.20 + 0.60,\;\; 0.70 - 0.20 + 0.30] = \mathbf{[0.70,\; 0.80]}
+  \]
+  (tương ứng gần nhất với vector của từ \textit{``queen''}).
+\end{enumerate}
+\end{solutionbox}
+
+% --- CÂU 2 ---
+\nlpsec{CÂU 2 (Tính toán — Scaled Dot-Product Self-Attention)}{Câu 2: Scaled Dot-Product Self-Attention}
+
+\begin{problembox}{Đề bài — Câu 2}
+Cho chuỗi $2$ từ $w_1, w_2$ với chiều khóa $d_k = 4$. Sau khi chiếu qua $\mathbf{Q}, \mathbf{K}, \mathbf{V}$ ta có:
+\begin{itemize}
+  \item Từ $w_1$: $\mathbf{q}_1 = [1, 0, 1, 0]^\top$; \quad $\mathbf{k}_1 = [1, 0, 1, 0]^\top$; \quad $\mathbf{v}_1 = [2, 0]^\top$.
+  \item Từ $w_2$: $\mathbf{q}_2 = [0, 1, 0, 1]^\top$; \quad $\mathbf{k}_2 = [0, 2, 0, 0]^\top$; \quad $\mathbf{v}_2 = [0, 4]^\top$.
+\end{itemize}
+Tính vector đầu ra $\mathbf{o}_1$ của từ $w_1$.
+\end{problembox}
+
+\begin{solutionbox}[Lời giải chi tiết — Câu 2]
+\begin{enumerate}[label=\textbf{Bước \arabic*:}, leftmargin=4.2em]
+  \item \textbf{Hệ số chia tỷ lệ:} $\sqrt{d_k} = \sqrt{4} = 2$.
+  \item \textbf{Tính điểm tương đồng đã chia tỷ lệ} $e_{1j} = \dfrac{\mathbf{q}_1^\top \mathbf{k}_j}{\sqrt{d_k}}$:
+  \begin{align*}
+    \mathbf{q}_1^\top \mathbf{k}_1 &= 1\times 1 + 0\times 0 + 1\times 1 + 0\times 0 = 2 \;\Longrightarrow\; e_{11} = \frac{2}{2} = 1 \\
+    \mathbf{q}_1^\top \mathbf{k}_2 &= 1\times 0 + 0\times 2 + 1\times 0 + 0\times 0 = 0 \;\Longrightarrow\; e_{12} = \frac{0}{2} = 0
+  \end{align*}
+  \item \textbf{Tính trọng số Attention bằng Softmax:}
+  \[
+    \alpha_{11} = \frac{e^1}{e^1 + e^0} \approx \frac{2.718}{3.718} \approx \mathbf{0.731}, \qquad
+    \alpha_{12} = \frac{e^0}{e^1 + e^0} \approx \frac{1}{3.718} \approx \mathbf{0.269}
+  \]
+  \item \textbf{Tính tổng có trọng số các vector giá trị $\mathbf{v}_j$:}
+  \[
+    \mathbf{o}_1 = \alpha_{11}\mathbf{v}_1 + \alpha_{12}\mathbf{v}_2 = 0.731\begin{bmatrix}2\\0\end{bmatrix} + 0.269\begin{bmatrix}0\\4\end{bmatrix} = \mathbf{\begin{bmatrix}1.462\\1.076\end{bmatrix}} = [1.462,\; 1.076]^\top
+  \]
+\end{enumerate}
+\end{solutionbox}
+
+% --- CÂU 3 ---
+\nlpsec{CÂU 3 (Câu hỏi mở — Thiết kế Pipeline Y tế: Mô tả triệu chứng $\rightarrow$ Chẩn đoán)}{Câu 3: Thiết kế Pipeline Y tế (Triệu chứng → Chẩn đoán)}
+
+\begin{problembox}{Đề bài — Câu 3}
+Thiết kế một hệ thống/pipeline NLP nhận đầu vào là văn bản mô tả triệu chứng của bệnh nhân và trả về kết quả chẩn đoán. Phân tích rõ các khối ở giữa, lựa chọn kiến trúc, cách huấn luyện và đánh giá.
+\end{problembox}
+
+\begin{solutionbox}[Bài giải mẫu đạt điểm tối đa — Câu 3]
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.6em, itemsep=3pt]
+  \item \textbf{Định vị bài toán \& Giả định:} Tùy yêu cầu nghiệp vụ, đầu ra chẩn đoán có thể ở $2$ dạng:
+  \textbf{(A)} Chọn $1$ hoặc nhiều mã bệnh cố định (\textit{Phân loại văn bản / Many-to-One}), hoặc
+  \textbf{(B)} Sinh một đoạn văn bản chẩn đoán kèm giải thích (\textit{Seq2Seq / Many-to-Many khác độ dài}).
+
+  \item \textbf{Khối 1 — Tiền xử lý:} Chuẩn hóa văn bản, giữ nguyên từ phủ định (\textit{``không sốt''}, \textit{``không khó thở''}) và định lượng (\textit{``sốt 39.5 độ trong 3 ngày''}). Sử dụng \textbf{Subword Tokenization} để tách tốt thuật ngữ y khoa dài và tránh OOV.
+
+  \item \textbf{Khối 2 — Biểu diễn văn bản:} Dùng Word Embeddings chuyên miền y tế hoặc Contextual Embeddings thay cho TF-IDF (tránh mất thứ tự từ như \textit{``đau đầu, không buồn nôn''} khác hoàn toàn \textit{``không đau đầu, buồn nôn''}). Bệnh án gán nhãn thường rất ít $\Rightarrow$ tiền huấn luyện LM/BERT trên văn bản y khoa không nhãn rồi fine-tune (mục 2.3).
+
+  \item \textbf{Khối 3 — Kiến trúc lõi (trình bày 2 phương án):}
+  \begin{itemize}
+    \item \textit{Phương án A (Output là mã bệnh cố định):} Embedding $\rightarrow$ \textbf{CNN} (bắt cụm triệu chứng ngắn dạng $n$-gram như \textit{``ho ra máu''}) + \textbf{Bi-LSTM} (đọc ngữ cảnh hai chiều nối phủ định và mốc thời gian) $\rightarrow$ \textbf{Attention Pooling} (tập trung vào triệu chứng chính, bỏ qua chi tiết kể lể) $\rightarrow$ Dense + \textbf{Softmax} ($1$ bệnh) hoặc \textbf{Sigmoid} (đa bệnh).
+    \item \textit{Phương án B (Output là văn bản chẩn đoán tự do):} Kiến trúc \textbf{Encoder--Decoder kết hợp Attention} (hoặc \textbf{Transformer}). Encoder mã hóa toàn bộ triệu chứng thành chuỗi trạng thái ẩn; Attention tính \textit{context vector} động giúp mỗi câu kết luận căn chỉnh trực tiếp vào đúng triệu chứng tương ứng, khắc phục nút thắt cổ chai và hạn chế của LSTM/GRU với bệnh án dài; Decoder sinh lần lượt từng từ đến token kết thúc \tok{</s>}.
+  \end{itemize}
+
+  \item \textbf{Khối 4 — Huấn luyện \& Tối ưu:} Dùng Cross-Entropy gắn \textbf{Class Weights} để phạt nặng lỗi bỏ sót bệnh hiếm nhưng nguy hiểm. Nếu dùng Phương án B, áp dụng \textbf{Teacher Forcing} lúc huấn luyện (đưa Ground Truth làm đầu vào Decoder) và \textbf{Beam Search} lúc suy luận thực tế.
+
+  \item \textbf{Khối 5 — Đánh giá \& An toàn lâm sàng:} Ưu tiên \textbf{Recall} (giảm thiểu \textit{False Negative} — bỏ sót bệnh) và \textbf{Macro-F1} thay vì Accuracy đơn thuần. Xuất Top-$k$ chẩn đoán kèm xác suất tự tin và bản đồ trọng số Attention bôi sáng triệu chứng quan trọng để hỗ trợ bác sĩ quyết định, tuyệt đối không thay thế bác sĩ.
+\end{enumerate}
+\end{solutionbox}
+
+% --- TÌNH HUỐNG TỰ LUYỆN THÊM ---
+\nlpsec{Tình huống tự luyện thêm (Thương mại điện tử — ABSA)}{Tình huống tự luyện thêm: Thương mại điện tử (ABSA)}
+
+\begin{problembox}{Đề bài — Tình huống ABSA}
+Xây dựng pipeline đọc bình luận kiểu \textit{``Điện thoại S5 thiết kế đẹp nhưng camera độ phân giải không cao lắm''} và tổng hợp đánh giá cho bộ phận sản phẩm.
+\end{problembox}
+
+\begin{solutionbox}[Gợi ý chốt ý]
+\begin{itemize}
+  \item Không dùng phân loại cảm xúc mức câu đơn thuần (dễ gán nhãn \textit{Trung tính} gây mất thông tin).
+  \item Tách thành \textbf{Aspect-Based Sentiment Analysis (ABSA)} gồm $2$ nhánh/tác vụ:
+  \begin{itemize}
+    \item Trích xuất khía cạnh sản phẩm (\textit{thiết kế}, \textit{camera}) như bài toán \textbf{Sequence Labeling/NER}, kết hợp \textbf{Entity Linking} chuẩn hóa tên sản phẩm (\textit{S5} $\rightarrow$ \textit{Galaxy S5}).
+    \item Phân loại cảm xúc từng khía cạnh (\textit{thiết kế: $+$}, \textit{camera: $-$}) bằng \textbf{Transformer Encoder} (Multi-Head Self-Attention giúp \textit{``camera''} chỉ chú ý vào \textit{``không cao lắm''}) hoặc CNN + Bi-LSTM.
+  \end{itemize}
+  \item Đánh giá bằng \textbf{Entity-level F1} (trích xuất khía cạnh) và \textbf{Macro-F1} (cảm xúc, tránh lệch nhãn 5 sao).
+\end{itemize}
+\end{solutionbox}
+
+% --- TÌNH HUỐNG CHATBOT (CASE STUDY BÀI 4) ---
+\nlpsec{Tình huống tự luyện thêm 2 (case study Bài 4 — Chatbot: Ý định + Slot)}{Tình huống tự luyện thêm 2: Chatbot (Ý định + Slot)}
+
+\begin{problembox}{Đề bài — Tình huống Chatbot}
+Xây dựng chatbot cho trang rao bán bất động sản. Người dùng nhắn kiểu \textit{``à tôi muốn mua một căn nhà mặt tiền ở Quận 10 để kinh doanh''} hoặc (fanpage bán sữa) \textit{``Sua pediasure giá bnhju vay''}. Hệ thống cần hiểu yêu cầu và trả về danh sách tin rao phù hợp hoặc câu trả lời về giá. Có hàng triệu tin rao/bình luận thô nhưng chỉ vài nghìn câu được gán nhãn.
+\end{problembox}
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=4mm and 5mm,
+  base/.style={rectangle, rounded corners=2.5pt, font=\sffamily\scriptsize, align=center, inner sep=3.5pt, minimum height=9mm, text=inkBlack},
+  inp/.style={base, fill=tintHeader, draw=inkBlack, line width=0.85pt, font=\sffamily\scriptsize\bfseries},
+  enc/.style={base, fill=tintLight, draw=inkBlack, line width=0.7pt, text width=2.6cm},
+  head/.style={base, fill=white, draw=ruleDark, line width=0.65pt, text width=3.3cm},
+  arr/.style={-{Stealth[length=2mm]}, thick, color=inkBlack}
+]
+  \node[inp] (msg) {Tin nhắn\\người dùng};
+  \node[enc, right=of msg, text width=2.3cm] (prep) {\textbf{Chuẩn hóa}\\không dấu, viết tắt,\\đơn vị (tỷ, m$^2$)};
+  \node[enc, right=of prep] (bert) {\textbf{Encoder dùng chung}\\BERT / LM đã fine-tune\\theo miền (ULMFiT)};
+  \node[head, right=7mm of bert, yshift=9.5mm] (h1) {\textbf{Nhánh ý định}\\\tok{[CLS]} $\to$ Softmax\\(mua / thuê / hỏi giá \dots)};
+  \node[head, right=7mm of bert, yshift=-9.5mm] (h2) {\textbf{Nhánh slot (BIO)}\\$T_i \to$ Softmax / CRF\\(quận, giá, diện tích \dots)};
+  \node[enc, right=7mm of h1, yshift=-9.5mm, text width=2.7cm] (db) {\textbf{Truy vấn CSDL}\\theo slot; thiếu slot\\$\Rightarrow$ hỏi lại người dùng};
+  \node[inp, right=of db] (out) {Top-$5$ tin rao\\/ câu trả lời giá};
+  \draw[arr] (msg) -- (prep);
+  \draw[arr] (prep) -- (bert);
+  \draw[arr] (bert.east) -- ++(3mm,0) |- (h1.west);
+  \draw[arr] (bert.east) -- ++(3mm,0) |- (h2.west);
+  \draw[arr] (h1.east) -- ++(3mm,0) |- (db.west);
+  \draw[arr] (h2.east) -- ++(3mm,0) |- (db.west);
+  \draw[arr] (db) -- (out);
+\end{tikzpicture}%
+}
+\end{center}
+
+\begin{solutionbox}[Gợi ý chốt ý — Tình huống Chatbot]
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Định vị:} $2$ tác vụ trên cùng $1$ câu: \textbf{phân loại ý định} \badge{Many-to-One} và \textbf{trích slot} như NER gán nhãn BIO \badge{Many-to-Many cùng độ dài}, với các nhãn theo slide: \tok{addr\_street}, \tok{addr\_district}, \tok{area}, \tok{price}, \tok{position}, \tok{realestate\_type}\dots{} Câu trả lời lấy từ CSDL hoặc template, \textbf{không sinh tự do} để tránh bịa giá.
+  \item \textbf{Tiền xử lý:} chuẩn hóa không dấu, viết tắt (\textit{``Q10''} $\to$ \textit{Quận 10}, \textit{``8T''} $\to$ \textit{8 tầng}, \textit{``3PN''} $\to$ \textit{3 phòng ngủ}, \textit{``MT''} $\to$ \textit{mặt tiền}); giữ số và đơn vị; không xóa stopword; tách token bằng SentencePiece.
+  \item \textbf{Biểu diễn + lõi:} vì ít nhãn nên dùng quy trình $3$ bước của mục 2.3: LM tổng quát (Wiki-vi) $\to$ fine-tune LM trên hàng triệu tin rao/bình luận thô (tự học \textit{``bnhju''} $\approx$ \textit{``bao nhiêu''}) $\to$ fine-tune $2$ đầu ra dùng chung encoder (\textbf{multitask}): \tok{[CLS]} $\to$ Softmax cho ý định; $T_i \to$ Softmax (hoặc CRF) cho nhãn BIO.
+  \textit{Phương án không dùng BERT:} Word2Vec huấn luyện trên tin rao $\to$ Bi-LSTM $\to$ (pooling $\to$ Softmax ý định) + (Softmax tại mỗi bước cho slot).
+  \item \textbf{Huấn luyện:} $\mathcal{L} = \mathcal{L}_{\text{ý định}} + \lambda\,\mathcal{L}_{\text{slot}}$ (Cross-Entropy); class weights cho ý định hiếm; chọn learning rate, số epoch trên tập dev.
+  \item \textbf{Đánh giá \& hậu xử lý:} ý định: Accuracy + Macro-F1; slot: Entity-level F1; toàn hệ thống: tỷ lệ hội thoại thành công. Chuẩn hóa giá trị slot trước khi truy vấn; thiếu slot bắt buộc (chưa có quận, chưa có ngân sách) thì hỏi lại người dùng.
+\end{enumerate}
+\end{solutionbox}
+
+% --- BỘ 5 ĐỀ THIẾT KẾ PIPELINE BỔ SUNG ---
+\newpage
+\nlpsec{Bộ 5 đề thiết kế Pipeline bổ sung (mỗi đề một dạng Output khác nhau)}{Bộ 5 đề thiết kế Pipeline bổ sung}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\small
+\begin{tabularx}{\linewidth}{@{}L{2.8cm} L{3.3cm} L{3.15cm} Y L{2.6cm}@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Đề} & \textbf{\sffamily Input $\to$ Output} & \textbf{\sffamily Dạng bài toán} & \textbf{\sffamily Lõi đề xuất} & \textbf{\sffamily Thước đo chính} \\
+  \midrule
+  \textbf{A.} Phục hồi dấu tiếng Việt & Câu không dấu $\to$ câu có dấu (cùng số âm tiết) & Sequence Labeling \newline \badge{Many-to-Many cùng dài} & Bi-LSTM / Transformer Encoder $+$ Softmax mỗi vị trí & Accuracy âm tiết, \% câu đúng hết \\
+  \rowcolor{rowAlt}
+  \textbf{B.} Hỏi đáp quy chế học vụ & Câu hỏi $+$ quy chế $100$ trang $\to$ đoạn trả lời & Retrieval $+$ Extractive QA \newline \badge{Span} & BM25 $+$ embedding $\to$ BERT span (vector $S, E$) & Recall@k, EM, F1 \\
+  \textbf{C.} Tóm tắt tin tức & Bài báo $\to$ $2$--$3$ câu tóm tắt & Seq2Seq \newline \badge{Many-to-Many khác dài} & Encoder--Attention--Decoder / Transformer & ROUGE, độ trung thực \\
+  \rowcolor{rowAlt}
+  \textbf{D.} Kiểm duyệt bình luận độc hại & Bình luận $\to$ nhiều nhãn vi phạm $+$ đoạn vi phạm & Đa nhãn \badge{Many-to-One} $+$ gán nhãn đoạn & BERT fine-tune $\to$ Sigmoid từng nhãn & F1 từng nhãn, Macro-F1 \\
+  \textbf{E.} So khớp CV -- tin tuyển dụng & (CV, JD) $\to$ điểm phù hợp $+$ kỹ năng khớp/thiếu & NER $+$ Phân loại cặp câu & BERT gán nhãn token $+$ BERT cặp câu & Entity F1, Precision@k \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% ========================= ĐỀ A =========================
+\nlpsec{ĐỀ A (Thiết kế — Phục hồi dấu tiếng Việt)}{Đề A: Phục hồi dấu tiếng Việt}
+
+\begin{problembox}{Đề bài — Đề A}
+Người dùng hay gõ tiếng Việt không dấu, ví dụ \textit{``toi dang hoc xu ly ngon ngu tu nhien''}. Hãy thiết kế hệ thống tự động thêm dấu để được \textit{``tôi đang học xử lý ngôn ngữ tự nhiên''}.
+\textbf{a)} Xác định dạng bài toán và vẽ sơ đồ pipeline. \quad
+\textbf{b)} Lấy dữ liệu huấn luyện ở đâu, biểu diễn đầu vào thế nào? \quad
+\textbf{c)} Đề xuất kiến trúc lõi và giải thích. \quad
+\textbf{d)} Hàm mất mát và cách đánh giá.
+\end{problembox}
+
+\begin{solutionbox}[Lời giải gợi ý — Đề A]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Định vị:} mỗi âm tiết không dấu ứng với đúng $1$ âm tiết có dấu, nên input và output \textbf{cùng độ dài} $\Rightarrow$ \textbf{Sequence Labeling} \badge{Many-to-Many cùng dài}, không cần Seq2Seq. Nhãn của mỗi vị trí là dạng có dấu của âm tiết (chỉ chọn trong các ứng viên hợp lệ: \textit{ma} $\to$ ma, mà, má, mả, mã, mạ).\\
+  \textbf{Sơ đồ:} Câu không dấu $\to$ Tách âm tiết, chuẩn hóa $\to$ Embedding (âm tiết $+$ ký tự) $\to$ Bi-LSTM / Transformer Encoder $\to$ Softmax tại mỗi vị trí (trên ứng viên hợp lệ) $\to$ Ghép câu có dấu.
+  \item \textbf{Dữ liệu tự sinh, không cần gán nhãn tay:} lấy văn bản có dấu (Wikipedia, báo điện tử), bỏ dấu để tạo cặp (input, nhãn), nên có hàng triệu câu miễn phí. Biểu diễn bằng embedding âm tiết, kèm đặc trưng ký tự để xử lý âm tiết hiếm hoặc gõ sai.
+  \item \textbf{Bi-LSTM} vì dấu phụ thuộc \textbf{ngữ cảnh hai phía}: \textit{``con ma''} $\to$ ma, \textit{``ma túy''} $\to$ ma, \textit{``ma la''} $\to$ mà là. Transformer Encoder bắt phụ thuộc xa tốt hơn và tính song song; có thể thêm CRF để nhãn liền kề nhất quán. Không dùng $N$-gram vì \textit{sparsity}. Không dùng Seq2Seq vì độ dài và căn chỉnh $1$--$1$ đã biết trước; Seq2Seq chậm hơn và có thể sinh thừa hoặc thiếu từ.
+  \item \textbf{Loss:} Cross-Entropy tại mỗi vị trí, cộng hoặc lấy trung bình theo câu. \textbf{Đánh giá:} Accuracy theo âm tiết, tỷ lệ câu đúng hoàn toàn, phân tích riêng các âm tiết nhiều nghĩa.
+\end{enumerate}
+\pitlabel{Bẫy mất điểm} chọn Seq2Seq hoặc phân loại cả câu; quên rằng dữ liệu có thể tự sinh nên không cần gán nhãn tay.
+\end{solutionbox}
+
+% ========================= ĐỀ B =========================
+\nlpsec{ĐỀ B (Thiết kế — Hỏi đáp quy chế học vụ có trích dẫn)}{Đề B: Hỏi đáp quy chế học vụ}
+
+\begin{problembox}{Đề bài — Đề B}
+Trường đại học muốn có chatbot trả lời câu hỏi của sinh viên dựa trên quy chế đào tạo dài $100$ trang, ví dụ \textit{``Điểm trung bình bao nhiêu thì bị cảnh báo học vụ?''}. Câu trả lời phải đúng với quy chế và chỉ rõ Điều/Khoản.
+\textbf{a)} Dạng bài toán và sơ đồ pipeline. \quad
+\textbf{b)} Tiền xử lý quy chế. \quad
+\textbf{c)} Kiến trúc lõi, lý do. \quad
+\textbf{d)} Huấn luyện và đánh giá.
+\end{problembox}
+
+\begin{solutionbox}[Lời giải gợi ý — Đề B]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Định vị:} câu trả lời nằm sẵn trong quy chế $\Rightarrow$ \textbf{Extractive QA} \badge{Span} kết hợp \textbf{truy xuất} (retrieval).\\
+  \textbf{Sơ đồ:} Câu hỏi $\to$ Retriever chọn top-$k$ đoạn $\to$ Reader BERT (\tok{[CLS]} câu hỏi \tok{[SEP]} đoạn \tok{[SEP]}) $\to$ vị trí bắt đầu/kết thúc $\to$ Câu trả lời $+$ Điều/Khoản. Độ tin cậy thấp $\Rightarrow$ trả lời ``không tìm thấy'' và chuyển phòng đào tạo.
+  \item Chia quy chế theo cấu trúc \textbf{Chương / Điều / Khoản}, giữ tiêu đề cha trong mỗi đoạn, mỗi đoạn $\le 512$ token; chuẩn hóa viết tắt trong câu hỏi (\textit{``đtb''}, \textit{``ctđt''}); tách từ tiếng Việt.
+  \item \textbf{Retriever:} quy chế dài hơn nhiều so với $512$ token nên không đưa hết vào BERT. BM25 (họ hàng của TF-IDF) bắt từ khóa chính xác như \textit{``cảnh báo học vụ''}; vector embedding bắt cách nói khác (\textit{``bị đuổi học''} $\leftrightarrow$ \textit{``buộc thôi học''}).
+  \textbf{Reader:} BERT fine-tune dạng span: $P_i^{\text{đầu}} = \operatorname{softmax}_i(S\cdot T_i)$, tương tự với $E$. Trích nguyên văn nên \textbf{không bịa quy định} và trích dẫn được. Câu hỏi cần nối nhiều dữ kiện thì có thể dùng ý tưởng Dynamic Memory Network.
+  \item \textbf{Huấn luyện:} ít cặp hỏi--đáp của trường $\Rightarrow$ fine-tune trước trên bộ QA tiếng Việt tổng quát, rồi trên vài trăm cặp tự gán nhãn. Loss $= -\log P(\text{đầu đúng}) - \log P(\text{cuối đúng})$.
+  \textbf{Đánh giá:} Retriever đo Recall@$k$ (đoạn đúng có nằm trong top-$k$ không); Reader đo Exact Match và F1 theo token; toàn hệ thống đo tỷ lệ trả lời đúng và trích đúng điều khoản.
+\end{enumerate}
+\pitlabel{Bẫy mất điểm} đưa cả quy chế vào BERT (vượt $512$ token); dùng Seq2Seq sinh tự do khiến chatbot bịa quy định.
+\end{solutionbox}
+
+% ========================= ĐỀ C =========================
+\nlpsec{ĐỀ C (Thiết kế — Tóm tắt tin tức tiếng Việt)}{Đề C: Tóm tắt tin tức}
+
+\begin{problembox}{Đề bài — Đề C}
+Một báo điện tử muốn tự động viết đoạn tóm tắt $2$--$3$ câu cho mỗi bài báo dài $500$--$1000$ từ.
+\textbf{a)} Dạng bài toán và sơ đồ pipeline. \quad
+\textbf{b)} Dữ liệu và biểu diễn. \quad
+\textbf{c)} Kiến trúc lõi, vì sao cần Attention. \quad
+\textbf{d)} Khác biệt giữa lúc huấn luyện và lúc sinh; cách đánh giá.
+\end{problembox}
+
+\begin{solutionbox}[Lời giải gợi ý — Đề C]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Định vị:} input dài, output ngắn và tự do $\Rightarrow$ \textbf{Seq2Seq} \badge{Many-to-Many khác dài} (tóm tắt trừu tượng). Baseline đơn giản: tóm tắt trích xuất, tức phân loại từng câu có được chọn vào tóm tắt hay không.\\
+  \textbf{Sơ đồ:} Bài báo $\to$ Tách câu, subword $\to$ Encoder $\to$ Attention $\to$ Decoder sinh từng từ $\to$ Beam Search $\to$ Hậu xử lý (bỏ câu lặp, đối chiếu tên riêng và số liệu với bài gốc).
+  \item \textbf{Dữ liệu sẵn có:} mỗi bài báo đã có đoạn sapo, dùng làm tóm tắt mẫu nên có rất nhiều cặp (bài, sapo). Dùng \textbf{subword (BPE)} để xử lý tên riêng và từ mới, tránh OOV.
+  \item Encoder (Bi-LSTM hoặc Transformer) $+$ \textbf{Attention} $+$ Decoder. Nếu chỉ dùng trạng thái cuối $h_T$ của bài $1000$ từ thì gặp \textbf{nút thắt cổ chai}; Attention cho mỗi từ tóm tắt nhìn lại đúng câu liên quan. Transformer song song tốt và nối trực tiếp các vị trí xa. Ít dữ liệu thì dùng mô hình encoder--decoder đã tiền huấn luyện rồi fine-tune.
+  \item \textbf{Train:} Teacher Forcing $+$ Cross-Entropy từng bước. \textbf{Sinh:} không có đáp án nên dùng chính từ vừa sinh làm input bước sau, chọn bằng \textbf{Beam Search} (kèm phạt lặp từ). \textbf{Đánh giá:} ROUGE-1/2/L so với sapo, cộng với người đánh giá \textbf{độ trung thực} (không bịa số liệu, tên riêng).
+\end{enumerate}
+\pitlabel{Bẫy mất điểm} không nêu Teacher Forcing và Beam Search; không nhắc rủi ro bịa thông tin (\textit{hallucination}).
+\end{solutionbox}
+
+% ========================= ĐỀ D =========================
+\nlpsec{ĐỀ D (Thiết kế — Kiểm duyệt bình luận độc hại trên mạng xã hội)}{Đề D: Kiểm duyệt bình luận độc hại}
+
+\begin{problembox}{Đề bài — Đề D}
+Một mạng xã hội cần tự động phát hiện bình luận vi phạm. Một bình luận có thể vi phạm \textbf{nhiều loại cùng lúc}: xúc phạm, thù ghét/phân biệt, khiêu dâm, spam. Người dùng hay viết teencode, không dấu, cố tình lách luật (\textit{``n.g.u''}, \textit{``đ*''}). Hệ thống cần trả về các loại vi phạm và đánh dấu đoạn vi phạm để làm mờ.
+\textbf{a)} Dạng bài toán và sơ đồ. \quad
+\textbf{b)} Tiền xử lý và biểu diễn. \quad
+\textbf{c)} Kiến trúc lõi. \quad
+\textbf{d)} Hàm mất mát, xử lý mất cân bằng, đánh giá.
+\end{problembox}
+
+\begin{solutionbox}[Lời giải gợi ý — Đề D]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Định vị:} (1) \textbf{phân loại đa nhãn} \badge{Many-to-One}, mỗi nhãn một \textbf{Sigmoid} riêng; (2) đánh dấu đoạn vi phạm là \textbf{gán nhãn BIO} \badge{Many-to-Many cùng dài}.\\
+  \textbf{Sơ đồ:} Bình luận $\to$ Chuẩn hóa $\to$ Subword $+$ ký tự $\to$ Encoder dùng chung (BERT fine-tune) $\to$ \{\tok{[CLS]} $\to$ Sigmoid từng nhãn\} $+$ \{$T_i \to$ BIO\} $\to$ Ngưỡng riêng từng nhãn $\to$ Tự ẩn, hoặc chuyển người kiểm duyệt khi không chắc.
+  \item Chuẩn hóa teencode và ký tự lách luật (\textit{``n.g.u''} $\to$ \textit{ngu}), giữ emoji như token; \textbf{không xóa stopword} (\textit{``không''} đảo nghĩa); dùng thêm biểu diễn \textbf{ký tự} để bắt các biến thể cố tình viết sai.
+  \item Nhiều bình luận thô, ít nhãn $\Rightarrow$ \textbf{ULMFiT / BERT}: tiền huấn luyện, fine-tune LM trên dữ liệu mạng xã hội, rồi fine-tune $2$ đầu ra (\textbf{multitask}). Phương án nhẹ hơn: CNN (bắt cụm chửi ngắn) $+$ Bi-LSTM (ngữ cảnh, câu mỉa mai).
+  \item \textbf{Loss:} Binary Cross-Entropy cho từng nhãn (cộng loss BIO) với \textbf{class weights} cho nhãn hiếm (thù ghét). \textbf{Đánh giá:} Precision, Recall, F1 từng nhãn và Macro-F1. Ưu tiên Recall cho nhãn nghiêm trọng, nhưng cần Precision cao trước khi \textbf{tự động xóa} để không xóa nhầm (vùng không chắc chuyển cho người).
+\end{enumerate}
+\pitlabel{Bẫy mất điểm} dùng Softmax cho bài đa nhãn; chỉ báo Accuracy khi dữ liệu lệch nhãn; xóa stopword làm mất từ phủ định.
+\end{solutionbox}
+
+% ========================= ĐỀ E =========================
+\nlpsec{ĐỀ E (Thiết kế — So khớp CV với tin tuyển dụng)}{Đề E: So khớp CV -- tin tuyển dụng}
+
+\begin{problembox}{Đề bài — Đề E}
+Một công ty tuyển dụng nhận hàng nghìn CV cho mỗi tin tuyển dụng (JD). Hãy thiết kế hệ thống chấm \textbf{điểm phù hợp} giữa CV và JD, kèm danh sách kỹ năng \textbf{khớp} và \textbf{còn thiếu}.
+\textbf{a)} Dạng bài toán và sơ đồ. \quad
+\textbf{b)} Biểu diễn, vì sao không so từ khóa. \quad
+\textbf{c)} Kiến trúc lõi. \quad
+\textbf{d)} Dữ liệu nhãn, đánh giá, rủi ro thực tế.
+\end{problembox}
+
+\begin{solutionbox}[Lời giải gợi ý — Đề E]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Định vị:} (1) trích xuất kỹ năng, số năm kinh nghiệm, bằng cấp từ CV và JD là \textbf{NER} \badge{Many-to-Many cùng dài}; (2) chấm điểm cặp (CV, JD) là \textbf{phân loại cặp câu} \badge{Many-to-One}.\\
+  \textbf{Sơ đồ:} CV, JD $\to$ Chuyển PDF sang text, tách mục $\to$ NER (BERT gán nhãn token) $\to$ Chuẩn hóa kỹ năng (\textit{``ML''} $\to$ \textit{Machine Learning}) $\to$ Lọc nhanh bằng cosine giữa vector CV và JD (top-$N$) $\to$ Xếp hạng kỹ bằng BERT cặp câu \tok{[CLS]} JD \tok{[SEP]} CV \tok{[SEP]} $\to$ Điểm $+$ kỹ năng khớp/thiếu.
+  \item So từ khóa / TF-IDF không thấy \textit{``Python developer''} và \textit{``lập trình viên Python''} là một; embedding (Bài 2) và BERT bắt được đồng nghĩa. CV dài hơn $512$ token $\Rightarrow$ chỉ đưa các mục quan trọng hoặc các thực thể đã trích xuất.
+  \item Lọc bằng cosine nhanh, chạy được trên hàng nghìn CV; BERT cặp câu đọc \textbf{tương tác} giữa hai văn bản nên chính xác hơn nhưng chậm, chỉ dùng cho top-$N$. Danh sách kỹ năng khớp/thiếu lấy từ kết quả NER, giúp \textbf{giải thích} điểm.
+  \item \textbf{Nhãn:} lịch sử tuyển dụng (CV được mời phỏng vấn hay không) làm nhãn yếu; loss Cross-Entropy. \textbf{Đánh giá:} NER đo Entity-level F1; xếp hạng đo Precision@$k$ (trong top-$k$ có bao nhiêu CV phù hợp). \textbf{Rủi ro:} dữ liệu lịch sử có thể thiên lệch, nên bỏ giới tính, tuổi, ảnh khỏi đầu vào và để con người quyết định cuối cùng.
+\end{enumerate}
+\pitlabel{Bẫy mất điểm} chỉ so khớp từ khóa; quên giới hạn $512$ token; không nhắc thiên lệch dữ liệu.
+\end{solutionbox}
+
+% ======================================================================
+% PHẦN 4: BỘ CÂU HỎI LUYỆN TẬP DẠNG CHUỖI LIÊN HOÀN
+% ======================================================================
+\newpage
+\partbanner{4}{BỘ CÂU HỎI LUYỆN TẬP DẠNG CHUỖI LIÊN HOÀN (CHAINED QUESTIONS)}{Kết quả ý trước là đầu vào cho ý sau, từ tính toán đến suy luận lý thuyết — sát với cách chia mục (a, b, c, d, e) trong đề thi}
+\label{sec:p4}
+
+% --- CHUỖI 1 ---
+\nlpsec{CHUỖI 1 (TF-IDF $\rightarrow$ Vector tài liệu $\rightarrow$ Logistic Regression $\rightarrow$ Loss \& Phản biện)}{Chuỗi 1: TF-IDF → DocVect → Logistic Regression → Loss}
+
+\begin{problembox}{Đề bài — Chuỗi 1}
+Cho kho văn bản gồm $N = 100$ đánh giá sản phẩm. Xét một câu đánh giá $d$: \textit{``tốt nhanh''} (gồm $2$ từ $w_1 = \text{``tốt''}$, $w_2 = \text{``nhanh''}$, mỗi từ xuất hiện $1$ lần trong $d$ nên $\operatorname{tf}_1 = 1$, $\operatorname{tf}_2 = 1$).
+Biết số tài liệu chứa từng từ trong kho là $\operatorname{df}(\text{``tốt''}) = 25$ và $\operatorname{df}(\text{``nhanh''}) = 50$.
+Các vector Word Embedding $2$ chiều đã học trước là: $\mathbf{E}(\text{``tốt''}) = [1.0,\; 2.0]^\top$ và $\mathbf{E}(\text{``nhanh''}) = [2.0,\; -1.0]^\top$.
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em]
+  \item Tính trọng số TF-IDF của từ ``tốt'' và từ ``nhanh'' trong câu $d$ (sử dụng $\log_2$).
+  \item Sử dụng kết quả câu (a), tính vector đại diện cho câu $d$ ($\mathbf{DocVect}$) bằng cách kết hợp TF-IDF và Word Embedding (trung bình cộng các vector từ đã nhân trọng số TF-IDF).
+  \item Đưa $\mathbf{DocVect}$ từ câu (b) vào bộ phân loại nhị phân Logistic Regression với vector trọng số $\mathbf{w} = [0.5,\; 1.0]^\top$ và bias $b = -1.5$. Tính điểm tuyến tính $z = \mathbf{w}^\top \mathbf{DocVect} + b$ và xác suất dự đoán $\hat{y} = \sigma(z) = \dfrac{1}{1 + e^{-z}}$ rằng đánh giá này là Tích cực ($y = 1$).
+  \item Biết nhãn thực tế của câu $d$ là Tích cực ($y = 1$). Tính mất mát Binary Cross-Entropy $L(\hat{y}, y)$ (dùng logarit tự nhiên $\ln$). Sau đó nhận xét hạn chế của pipeline trên nếu đầu vào đổi thành câu \textit{``không tốt''}.
+\end{enumerate}
+\end{problembox}
+
+\begin{solutionbox}[Lời giải chi tiết — Chuỗi 1]
+\begin{enumerate}[label=\textbf{Câu \alph* —}, leftmargin=4.2em, itemsep=2.5pt]
+  \item \textbf{Tính TF-IDF:}
+  \begin{align*}
+    w(\text{``tốt''})   &= \operatorname{tf}_1 \times \log_2\!\left(\frac{100}{25}\right) = 1 \times \log_2(4) = 1 \times 2 = \mathbf{2} \\
+    w(\text{``nhanh''}) &= \operatorname{tf}_2 \times \log_2\!\left(\frac{100}{50}\right) = 1 \times \log_2(2) = 1 \times 1 = \mathbf{1}
+  \end{align*}
+  (Ở đây $\max f = 1$ nên tf chuẩn hóa $= 1/1 = 1$: hai cách tính tf cho cùng kết quả.)
+
+  \item \textbf{Tính $\mathbf{DocVect}$ (kết hợp TF-IDF + Word Embedding):}
+  \begin{align*}
+    \mathbf{d}_1 &= \mathbf{E}(\text{``tốt''}) \times w(\text{``tốt''}) = [1.0,\; 2.0]^\top \times 2 = [2.0,\; 4.0]^\top \\
+    \mathbf{d}_2 &= \mathbf{E}(\text{``nhanh''}) \times w(\text{``nhanh''}) = [2.0,\; -1.0]^\top \times 1 = [2.0,\; -1.0]^\top \\
+    \mathbf{DocVect} &= \frac{\mathbf{d}_1 + \mathbf{d}_2}{2} = \frac{[2.0 + 2.0,\;\; 4.0 - 1.0]^\top}{2} = \frac{[4.0,\; 3.0]^\top}{2} = \mathbf{[2.0,\; 1.5]^\top}
+  \end{align*}
+
+  \item \textbf{Dự đoán bằng Logistic Regression:}
+  \begin{align*}
+    z &= \mathbf{w}^\top \mathbf{DocVect} + b = (0.5 \times 2.0 + 1.0 \times 1.5) - 1.5 = (1.0 + 1.5) - 1.5 = \mathbf{1.0} \\
+    \hat{y} &= \frac{1}{1 + e^{-1}} \approx \frac{1}{1 + 0.3679} = \frac{1}{1.3679} \approx \mathbf{0.731} \quad (73.1\% \text{ là Tích cực})
+  \end{align*}
+
+  \item \textbf{Tính Loss \& Phân tích hạn chế:}
+  \begin{itemize}
+    \item Với $y = 1$: \quad $L(\hat{y}, y) = -\big[1 \times \ln(0.7311) + 0 \times \ln(1 - 0.7311)\big] = -\ln(0.7311) \approx \mathbf{0.313}$ \; (nếu dùng $\log_2$ như bài tập của thầy: $-\log_2 0.7311 = 0.452$).
+    \item \textit{Nhận xét với câu ``không tốt'':} Phép tính trung bình cộng có trọng số mang tính chất \textit{Bag-of-Words} nên làm mất thứ tự từ và không nắm bắt được quan hệ phủ định giữa \textit{``không''} và \textit{``tốt''} (vẫn có thể cho điểm dương cao do từ \textit{``tốt''} có trọng số mạnh). Để khắc phục, cần dùng kiến trúc đọc ngữ cảnh chuỗi như \textbf{CNN} (bộ lọc $n$-gram bắt cụm \textit{``không tốt''}), \textbf{Bi-LSTM} hoặc \textbf{Transformer}.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+% --- CHUỖI 2 ---
+\nlpsec{CHUỖI 2 (Lan truyền xuôi RNN $\rightarrow$ Dot-Product Attention $\rightarrow$ Context Vector $\rightarrow$ Seq2Seq)}{Chuỗi 2: RNN → Attention → Context Vector → Seq2Seq}
+
+\begin{problembox}{Đề bài — Chuỗi 2}
+Xét một Encoder RNN đọc chuỗi đầu vào gồm $2$ từ có vector biểu diễn $\mathbf{x}_1 = [1,\,0]^\top$ và $\mathbf{x}_2 = [0,\,1]^\top$.
+Cho trạng thái ẩn khởi tạo $\mathbf{h}_0 = [0,\,0]^\top$, bỏ qua bias ($\mathbf{b} = \mathbf{0}$), sử dụng hàm kích hoạt $\operatorname{ReLU}(z) = \max(0, z)$ để thuận tiện tính tay, và các ma trận trọng số dùng chung:
+\[
+  \mathbf{W}_{hh} = \begin{bmatrix}0 & 1 \\ 1 & 0\end{bmatrix}, \qquad \mathbf{W}_{xh} = \begin{bmatrix}1 & 0 \\ 0 & 1\end{bmatrix} \;\;(\text{ma trận đơn vị})
+\]
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em]
+  \item Tính các trạng thái ẩn $\mathbf{h}_1$ và $\mathbf{h}_2$ của Encoder theo công thức $\mathbf{h}_t = \operatorname{ReLU}(\mathbf{W}_{hh}\mathbf{h}_{t-1} + \mathbf{W}_{xh}\mathbf{x}_t)$.
+  \item Chuyển sang bước giải mã đầu tiên của Decoder có trạng thái ẩn $\mathbf{s}_1 = [1,\,0]^\top$. Sử dụng $\mathbf{h}_1, \mathbf{h}_2$ ở câu (a), tính điểm tương đồng Dot-Product Attention ($e_{11} = \mathbf{s}_1^\top \mathbf{h}_1$ và $e_{12} = \mathbf{s}_1^\top \mathbf{h}_2$) và trọng số chú ý chuẩn hóa $\alpha_{11}, \alpha_{12}$ bằng Softmax.
+  \item Sử dụng kết quả câu (a) và (b), tính vector ngữ cảnh $\mathbf{c}_1 = \alpha_{11}\mathbf{h}_1 + \alpha_{12}\mathbf{h}_2$.
+  \item Nếu bỏ cơ chế Attention và chỉ truyền trạng thái cuối $\mathbf{h}_T$ vào Decoder cho câu nguồn dài $50$ từ, hệ thống sẽ gặp vấn đề gì? Đồng thời phân biệt cách cung cấp đầu vào cho Decoder lúc huấn luyện (\textit{Teacher Forcing}) và lúc kiểm thử (\textit{Inference}).
+\end{enumerate}
+\end{problembox}
+
+\begin{solutionbox}[Lời giải chi tiết — Chuỗi 2]
+\begin{enumerate}[label=\textbf{Câu \alph* —}, leftmargin=4.2em, itemsep=1.5pt]
+  \item \textbf{Lan truyền xuôi Encoder RNN:}
+  \begin{itemize}[itemsep=1.5pt, topsep=1pt]
+    \item \textbf{Tại bước $t = 1$:}
+    $\mathbf{W}_{hh}\mathbf{h}_0 = \begin{bmatrix}0\\0\end{bmatrix},\;\;
+    \mathbf{W}_{xh}\mathbf{x}_1 = \begin{bmatrix}1\\0\end{bmatrix} \;\Longrightarrow\;
+    \mathbf{h}_1 = \operatorname{ReLU}\!\left(\begin{bmatrix}0\\0\end{bmatrix} + \begin{bmatrix}1\\0\end{bmatrix}\right) = \mathbf{\begin{bmatrix}1\\0\end{bmatrix}}$
+    \item \textbf{Tại bước $t = 2$:}
+    $\mathbf{W}_{hh}\mathbf{h}_1 = \begin{bmatrix}0\cdot 1 + 1\cdot 0 \\ 1\cdot 1 + 0\cdot 0\end{bmatrix} = \begin{bmatrix}0\\1\end{bmatrix},\;\;
+    \mathbf{W}_{xh}\mathbf{x}_2 = \begin{bmatrix}0\\1\end{bmatrix}$\\[2pt]
+    $\Longrightarrow\;
+    \mathbf{h}_2 = \operatorname{ReLU}\!\left(\begin{bmatrix}0\\1\end{bmatrix} + \begin{bmatrix}0\\1\end{bmatrix}\right) = \mathbf{\begin{bmatrix}0\\2\end{bmatrix}}$
+  \end{itemize}
+
+  \item \textbf{Tính điểm và trọng số Attention:}
+  \vspace{-3pt}
+  \begin{align*}
+    e_{11} &= \mathbf{s}_1^\top \mathbf{h}_1 = 1\times 1 + 0\times 0 = 1, \qquad
+    e_{12} = \mathbf{s}_1^\top \mathbf{h}_2 = 1\times 0 + 0\times 2 = 0 \\
+    \alpha_{11} &= \frac{e^1}{e^1 + e^0} \approx \frac{2.718}{3.718} \approx \mathbf{0.731}, \qquad
+    \alpha_{12} = \frac{e^0}{e^1 + e^0} \approx \frac{1}{3.718} \approx \mathbf{0.269}
+  \end{align*}
+  \vspace{-6pt}
+
+  \item \textbf{Tính Context Vector $\mathbf{c}_1$:}
+  $\mathbf{c}_1 = 0.731\begin{bmatrix}1\\0\end{bmatrix} + 0.269\begin{bmatrix}0\\2\end{bmatrix} = \mathbf{\begin{bmatrix}0.731\\0.538\end{bmatrix}}$\quad
+  (Trọng số $\alpha_{11} = 0.731$ cao hơn cho thấy tại bước giải mã này, Decoder đang tập trung chủ yếu vào thông tin ở vị trí từ đầu tiên $\mathbf{x}_1$.)
+
+  \item \textbf{Phân tích Bottleneck \& Teacher Forcing:}
+  \begin{itemize}[itemsep=1.5pt, topsep=1pt]
+    \item \textit{Vấn đề khi bỏ Attention:} Gặp \textbf{nút thắt cổ chai (Bottleneck problem)} vì toàn bộ ngữ nghĩa của $50$ từ bị ép vào một vector kích thước cố định duy nhất $\mathbf{h}_{50}$, đồng thời RNN/LSTM suy giảm trí nhớ (\textit{Vanishing Gradient}) với các từ ở đầu câu. Cơ chế Attention khắc phục bằng cách cho Decoder tra cứu trực tiếp toàn bộ chuỗi $\mathbf{h}_1 \dots \mathbf{h}_{50}$ tại mỗi bước sinh từ.
+    \item \textit{Teacher Forcing vs.\ Inference:} Khi huấn luyện (Train), dùng \textbf{Teacher Forcing} — đưa trực tiếp từ đúng trong dữ liệu nhãn (\textit{Ground Truth}) làm đầu vào cho bước tiếp theo của Decoder để mô hình hội tụ nhanh và tránh sai số dây chuyền. Khi kiểm thử thực tế (Inference/Test), không có Ground Truth nên phải đưa chính từ mô hình vừa dự đoán (chọn theo $\arg\max$ hoặc \textbf{Beam Search}) làm đầu vào động cho bước tiếp theo.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+% --- CHUỖI 3 ---
+\nlpsec{CHUỖI 3 (N-gram Language Model $\rightarrow$ Xác suất chuỗi $\rightarrow$ Vấn đề Sparsity)}{Chuỗi 3: N-gram LM → Xác suất chuỗi → Sparsity}
+
+\begin{problembox}{Đề bài — Chuỗi 3}
+Cho kho văn bản huấn luyện gồm $3$ câu đã gắn thẻ bắt đầu \tok{<s>} và kết thúc \tok{</s>}:
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.8em, itemsep=1pt]
+  \item \tok{<s>} tôi thích học nlp \tok{</s>} \qquad
+  \textbf{2.} \tok{<s>} tôi thích ăn phở \tok{</s>} \qquad
+  \textbf{3.} \tok{<s>} bạn thích học toán \tok{</s>}
+\end{enumerate}
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em]
+  \item Sử dụng mô hình Bigram ($n = 2$), tính xác suất của câu thử nghiệm $S_1 = \text{``\tok{<s>} tôi thích học toán \tok{</s>}''}$.
+  \item Tính xác suất Bigram của câu thử nghiệm $S_2 = \text{``\tok{<s>} tôi học nlp \tok{</s>}''}$.
+  \item Từ kết quả câu (b), gọi tên vấn đề mà mô hình Bigram đang gặp phải dù mọi từ trong $S_2$ đều đã có trong từ vựng. Nêu $2$ hướng giải quyết ($1$ hướng thống kê cổ điển và $1$ hướng dùng Deep Learning).
+\end{enumerate}
+\end{problembox}
+
+\begin{solutionbox}[Lời giải chi tiết — Chuỗi 3]
+\begin{enumerate}[label=\textbf{Câu \alph* —}, leftmargin=4.2em, itemsep=2.5pt]
+  \item \textbf{Tính $P(S_1)$:}
+  \begin{align*}
+    P(\text{tôi} \mid \text{\tok{<s>}}) &= \frac{\operatorname{count}(\text{\tok{<s>}}, \text{tôi})}{\operatorname{count}(\text{\tok{<s>}})} = \frac{2}{3}, &
+    P(\text{thích} \mid \text{tôi}) &= \frac{\operatorname{count}(\text{tôi}, \text{thích})}{\operatorname{count}(\text{tôi})} = \frac{2}{2} = 1 \\
+    P(\text{học} \mid \text{thích}) &= \frac{\operatorname{count}(\text{thích}, \text{học})}{\operatorname{count}(\text{thích})} = \frac{2}{3}, &
+    P(\text{toán} \mid \text{học}) &= \frac{\operatorname{count}(\text{học}, \text{toán})}{\operatorname{count}(\text{học})} = \frac{1}{2} \\
+    P(\text{\tok{</s>}} \mid \text{toán}) &= \frac{\operatorname{count}(\text{toán}, \text{\tok{</s>}})}{\operatorname{count}(\text{toán})} = \frac{1}{1} = 1
+  \end{align*}
+  Suy ra: \quad $P(S_1) = \dfrac{2}{3} \times 1 \times \dfrac{2}{3} \times \dfrac{1}{2} \times 1 = \dfrac{4}{18} = \dfrac{2}{9} \approx \mathbf{0.222}$.
+
+  \item \textbf{Tính $P(S_2)$:}
+  \begin{align*}
+    P(\text{tôi} \mid \text{\tok{<s>}}) &= \frac{2}{3}, &
+    P(\text{học} \mid \text{tôi}) &= \frac{\operatorname{count}(\text{tôi}, \text{học})}{\operatorname{count}(\text{tôi})} = \frac{0}{2} = 0 \\
+    P(\text{nlp} \mid \text{học}) &= \frac{1}{2}, &
+    P(\text{\tok{</s>}} \mid \text{nlp}) &= \frac{1}{1} = 1
+  \end{align*}
+  Suy ra: \quad $P(S_2) = \dfrac{2}{3} \times 0 \times \dfrac{1}{2} \times 1 = \mathbf{0}$.
+
+  \item \textbf{Phân tích Sparsity \& Hướng khắc phục:}
+  \begin{itemize}
+    \item \textit{Vấn đề:} \textbf{Sparsity Problem (Dữ liệu thưa)} — chỉ cần một cặp $2$ từ (\textit{``tôi''}, \textit{``học''}) chưa từng đứng cạnh nhau trong tập huấn luyện, xác suất cả câu hợp lệ về mặt ngữ pháp bị kéo về $0$.
+    \item \textit{Hướng khắc phục:}
+    \textbf{(1) Thống kê cổ điển:} dùng kỹ thuật làm mượt (\textit{Smoothing} như Add-1 / Laplace Smoothing) hoặc \textit{Backoff} về Unigram;
+    \textbf{(2) Deep Learning:} dùng \textbf{Neural Language Model (RNNLM / Transformer LM)} biểu diễn từ qua vector Embedding liên tục nên có thể tổng quát hóa cho các tổ hợp từ mới chưa từng thấy trực tiếp.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+% --- CHUỖI 4 ---
+\nlpsec{CHUỖI 4 (Câu hỏi mở liên hoàn 5 mục: Thiết kế \& Gỡ lỗi Pipeline Khiếu nại Ngân hàng)}{Chuỗi 4: Thiết kế \& Gỡ lỗi Pipeline Khiếu nại Ngân hàng}
+
+\begin{problembox}{Đề bài — Chuỗi 4}
+Một ngân hàng muốn xây dựng hệ thống NLP tự động tiếp nhận tin nhắn khiếu nại của khách hàng, ví dụ: \textit{``Tôi bị trừ tiền 2 lần ở giao dịch thẻ 4521 lúc 14h hôm nay nhưng chưa nhận hàng, khóa thẻ giúp tôi ngay!''}. Hệ thống cần xuất ra đồng thời $3$ kết quả:
+\textbf{(1)} Mức độ khẩn cấp (\textit{Khẩn cấp / Bình thường / Thấp}),
+\textbf{(2)} Các thông tin trích xuất (\textit{Mã thẻ: 4521, Thời gian: 14h hôm nay, Yêu cầu: khóa thẻ}), và
+\textbf{(3)} Một đoạn tin nhắn phản hồi gợi ý cho nhân viên chăm sóc khách hàng.
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em]
+  \item Xác định dạng bài toán NLP (Many-to-One, Many-to-Many cùng độ dài, hay Seq2Seq) tương ứng với từng kết quả (1), (2), (3) và phác thảo luồng pipeline tổng thể.
+  \item Thiết kế khối Tiền xử lý và Biểu diễn đầu vào. Giải thích vì sao không nên xóa stopword tùy tiện hoặc dùng TF-IDF thuần cho hệ thống này.
+  \item Đề xuất kiến trúc Deep Learning cho phần lõi ở giữa (nêu rõ cách kết hợp hoặc chia nhánh) và giải thích lý do lựa chọn từng thành phần.
+  \item \textit{Tình huống gỡ lỗi (Troubleshooting):} Sau khi chạy thử, hệ thống đạt Accuracy $95\%$ nhưng lại bỏ sót nhiều ca ``Khẩn cấp'' (bị lừa đảo/yêu cầu khóa thẻ), đồng thời nhánh (3) đôi lúc tự bịa ra mã thẻ hoặc số tiền sai sự thật. Hãy chẩn đoán nguyên nhân và đề xuất cách sửa ngay trong pipeline ở câu (c).
+  \item Đề xuất bộ thước đo đánh giá riêng cho từng nhánh (1), (2), (3).
+\end{enumerate}
+\end{problembox}
+
+\begin{solutionbox}[Hướng dẫn trả lời theo chuỗi đạt điểm tối đa — Chuỗi 4]
+\begin{enumerate}[label=\textbf{Câu \alph* —}, leftmargin=4.2em, itemsep=3pt]
+  \item \textbf{Định vị bài toán \& Sơ đồ pipeline:}
+  \begin{itemize}
+    \item Kết quả (1) Phân loại mức độ khẩn cấp $\rightarrow$ \textbf{Text Classification (Many-to-One)} ($3$ lớp rời rạc).
+    \item Kết quả (2) Trích xuất mã thẻ, thời gian, yêu cầu $\rightarrow$ \textbf{Sequence Labeling / NER (Many-to-Many cùng độ dài)} (gán nhãn BIO cho từng token).
+    \item Kết quả (3) Gợi ý đoạn phản hồi $\rightarrow$ \textbf{Sequence Generation / Seq2Seq (Many-to-Many khác độ dài)}.
+  \end{itemize}
+
+  \vspace{2pt}
+  \begin{center}
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=4.5mm and 5.5mm,
+    base/.style={rectangle, rounded corners=2.5pt, font=\sffamily\scriptsize, align=center, inner sep=4pt, minimum height=9mm, text=inkBlack},
+    inp/.style={base, fill=tintHeader, draw=inkBlack, line width=0.85pt, font=\sffamily\scriptsize\bfseries},
+    enc/.style={base, fill=tintLight, draw=inkBlack, line width=0.7pt, text width=2.55cm},
+    head/.style={base, fill=white, draw=ruleDark, line width=0.65pt, text width=3.55cm},
+    post/.style={base, fill=tintHeader, draw=inkBlack, line width=0.75pt, text width=2.2cm},
+    arr/.style={-{Stealth[length=2mm]}, thick, color=inkBlack}
+  ]
+    \node[inp] (msg) {Tin nhắn\\thô};
+    \node[enc, right=of msg, text width=2.15cm] (prep) {\textbf{Tiền xử lý}\\Subword Token.};
+    \node[enc, right=of prep] (shared) {\textbf{Shared Encoder}\\Contextual Emb.\\(Transformer / Bi-LSTM)};
+
+    \node[head, right=7mm of shared, yshift=16.5mm] (h1) {\textbf{Nhánh 1 (Khẩn cấp)}\\Attn Pooling / \tok{[CLS]} $\to$ Softmax};
+    \node[head, right=7mm of shared] (h2) {\textbf{Nhánh 2 (NER — BIO)}\\Dense + Softmax / CRF tại mỗi $t$};
+    \node[head, right=7mm of shared, yshift=-18mm] (h3) {\textbf{Nhánh 3 (Phản hồi)}\\Cross-Attn Decoder + Slot-filling};
+
+    \node[post, right=6mm of h2] (out) {\textbf{Hậu xử lý}\\\& Kiểm duyệt\\(Human-in-loop)};
+
+    \draw[arr] (msg) -- (prep);
+    \draw[arr] (prep) -- (shared);
+    \draw[arr] (shared.east) -- ++(3mm,0) |- (h1.west);
+    \draw[arr] (shared.east) -- (h2.west);
+    \draw[arr] (shared.east) -- ++(3mm,0) |- (h3.west);
+    \draw[arr, dashed, line width=0.85pt] (h2.south) -- node[midway, fill=white, inner xsep=3pt, inner ysep=1pt, font=\sffamily\tiny\bfseries, text=inkBlack]{điền slot chính xác} (h3.north);
+    \draw[arr] (h1.east) -- ++(2.5mm,0) |- (out.west);
+    \draw[arr] (h2.east) -- (out.west);
+    \draw[arr] (h3.east) -- ++(2.5mm,0) |- (out.west);
+  \end{tikzpicture}%
+  }
+  \end{center}
+
+  \item \textbf{Tiền xử lý \& Biểu diễn:}
+  \begin{itemize}
+    \item \textit{Tiền xử lý:} Giữ nguyên các con số, mốc thời gian, mã thẻ và đặc biệt \textbf{giữ nguyên từ phủ định} (\textit{``chưa nhận hàng''}, \textit{``không thực hiện giao dịch''}) vì xóa stopword sẽ làm sai lệch hoàn toàn bản chất khiếu nại. Dùng \textbf{Subword Tokenization} để xử lý tốt tên thương hiệu, mã giao dịch và lỗi gõ tiếng Việt không dấu.
+    \item \textit{Biểu diễn:} Không dùng TF-IDF thuần vì TF-IDF bỏ qua vị trí từng từ (không thể gán nhãn NER theo vị trí token) và không hiểu ngữ cảnh đa nghĩa để sinh câu phản hồi tự nhiên. Cần dùng \textbf{Contextual Word Embeddings} từ mô hình ngôn ngữ tiền huấn luyện (Transformer).
+  \end{itemize}
+
+  \item \textbf{Kiến trúc lõi:}
+  Dùng \textbf{Multi-task Shared Encoder} (Transformer Encoder với Multi-Head Self-Attention + Positional Encoding, hoặc Bi-LSTM) đọc tin nhắn đầu vào một lần để tiết kiệm chi phí tính toán và chia sẻ đặc trưng ngữ cảnh:
+  \begin{itemize}
+    \item \textit{Nhánh 1 (Khẩn cấp):} Lấy vector đại diện câu (Attention Pooling hoặc token \tok{[CLS]}) $\rightarrow$ Dense + Softmax ($3$ lớp).
+    \item \textit{Nhánh 2 (NER):} Đưa từng trạng thái ẩn $\mathbf{h}_t$ tại mỗi vị trí token qua Dense + Softmax (hoặc lớp CRF) để dự đoán nhãn thực thể.
+    \item \textit{Nhánh 3 (Sinh phản hồi):} Dùng \textbf{Decoder có Cross-Attention} nối vào các trạng thái ẩn của Encoder để sinh từng từ phản hồi, khắc phục nút thắt cổ chai khi tin nhắn khiếu nại dài.
+  \end{itemize}
+
+  \item \textbf{Chẩn đoán \& Khắc phục 2 lỗi triển khai:}
+  \begin{itemize}
+    \item \textbf{[Lỗi 1 — Accuracy 95\% nhưng bỏ sót ca Khẩn cấp]:} Nguyên nhân do \textbf{mất cân bằng dữ liệu (Class Imbalance)} — tin nhắn \textit{``Bình thường/Thấp''} chiếm đa số nên mô hình đoán bừa vào lớp đa số vẫn đạt Accuracy cao.\\
+    $\hookrightarrow$ \textit{Cách sửa:} Gắn \textbf{Class Weights} (trọng số phạt lớn hơn nhiều cho lớp Khẩn cấp) trong hàm mất mát Cross-Entropy, kết hợp lấy mẫu lại (\textit{oversampling} lớp hiếm) và hạ ngưỡng quyết định (\textit{threshold tuning}) cho nhãn Khẩn cấp.
+    \item \textbf{[Lỗi 2 — Nhánh 3 tự bịa mã thẻ/số tiền (Hallucination)]:} Nguyên nhân do Decoder sinh tự do dựa trên xác suất ngôn ngữ thay vì bám chặt dữ liệu thực tế.\\
+    $\hookrightarrow$ \textit{Cách sửa:} Nối trực tiếp kết quả thực thể trích xuất từ \textbf{Nhánh 2 (NER)} vào \textbf{Nhánh 3} theo cơ chế \textbf{Template/Slot-filling kết hợp} (hoặc sinh phản hồi chứa placeholder \tok{[MA\_THE]}, \tok{[THOI\_GIAN]} rồi điền chính xác giá trị từ Nhánh 2 ở bước hậu xử lý), tuyệt đối không để Decoder tự sinh số nhạy cảm; bổ sung cơ chế con người duyệt trước khi gửi (\textit{Human-in-the-loop}).
+  \end{itemize}
+
+  \item \textbf{Bộ thước đo đánh giá:}
+  \begin{itemize}
+    \item \textbf{Nhánh (1):} \textbf{Recall cho lớp Khẩn cấp} (ưu tiên hàng đầu để không bỏ sót sự cố khóa thẻ/gian lận) và \textbf{Macro-F1} (phản ánh công bằng cả $3$ lớp).
+    \item \textbf{Nhánh (2):} \textbf{Entity-level F1} (đo độ khớp chính xác cả biên và loại thực thể).
+    \item \textbf{Nhánh (3):} Kết hợp \textbf{ROUGE / BLEU} (độ trôi chảy so với câu mẫu) và đánh giá nghiệp vụ về \textbf{tỷ lệ chính xác thông tin (Factual Consistency / Hallucination Rate)}.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+% --- BỘ 6 ĐỀ TÍNH TOÁN BỔ SUNG ---
+\newpage
+\nlpsec{Bộ 6 đề tính toán bổ sung (dạng chuỗi a--d, ý cuối là giải thích / so sánh)}{Bộ 6 đề tính toán bổ sung}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4pt}
+\small
+\begin{tabularx}{\linewidth}{@{}L{1.0cm} L{4.3cm} Y L{3.6cm}@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Đề} & \textbf{\sffamily Chủ đề} & \textbf{\sffamily Kỹ năng tính tay} & \textbf{\sffamily Ý giải thích cuối} \\
+  \midrule
+  \textbf{T1} & TF-IDF $+$ Cosine (truy xuất văn bản) & tf chuẩn hóa, $\log_2$, tích vô hướng, chuẩn vector & Lệch từ vựng (đồng nghĩa) \\
+  \rowcolor{rowAlt}
+  \textbf{T2} & Bigram $+$ Add-1 $+$ Perplexity & Đếm cặp từ, làm mượt, căn bậc $T$ & Add-1 ``lấy bớt'' xác suất \\
+  \textbf{T3} & CBOW $+$ Softmax $+$ Negative Sampling & Trung bình vector, softmax, gradient $\hat{y} - y$ & Vì sao dùng Negative Sampling \\
+  \rowcolor{rowAlt}
+  \textbf{T4} & LSTM $1$ bước (số vô hướng) & Sigmoid, tanh, cổng quên/cập nhật/ra & Vì sao LSTM giảm vanishing \\
+  \textbf{T5} & CNN văn bản & Kích thước đầu ra, số tham số, ReLU, max pooling & Vì sao pooling cho vector cố định \\
+  \rowcolor{rowAlt}
+  \textbf{T6} & Masked Self-Attention (Decoder) & Chia $\sqrt{d_k}$, mask $-\infty$, softmax & Vì sao Decoder cần mask \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% ========================= T1 =========================
+\nlpsec{ĐỀ T1 (TF-IDF $+$ Cosine — truy xuất văn bản)}{Đề T1: TF-IDF + Cosine}
+
+\begin{problembox}{Đề bài — T1}
+Kho có $N = 4$ tài liệu đã tách từ. Bảng tần suất:
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{l c c c c}
+  \toprule
+  & bóng\_đá & ghi\_bàn & giá & hôm\_nay \\
+  \midrule
+  D1 & 2 & 0 & 0 & 1 \\
+  D2 & 1 & 2 & 0 & 1 \\
+  D3 & 0 & 0 & 2 & 1 \\
+  D4 & 0 & 0 & 1 & 2 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Truy vấn $q$ = \textit{``ghi\_bàn bóng\_đá hôm\_nay''}. Dùng $\operatorname{tf} = f/\max f$ và $\operatorname{idf} = \log_2(N/\operatorname{df})$.
+\textbf{a)} Tính idf của $4$ từ. \quad
+\textbf{b)} Tính vector TF-IDF của D1--D4 và $q$. \quad
+\textbf{c)} Tính cosine giữa $q$ và từng tài liệu, xếp hạng. \quad
+\textbf{d)} Nếu truy vấn là \textit{``bàn\_thắng''} (đồng nghĩa với ghi\_bàn) thì sao? Đề xuất cách khắc phục.
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — T1]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item $\operatorname{df} = [2, 1, 2, 4] \Rightarrow \operatorname{idf} = [\log_2 2, \log_2 4, \log_2 2, \log_2 1] = \mathbf{[1,\; 2,\; 1,\; 0]}$.
+  \item Mọi tài liệu có $\max f = 2$. Thứ tự chiều [bóng\_đá, ghi\_bàn, giá, hôm\_nay]: \\
+  D1 $= [\tfrac{2}{2}\cdot1, 0, 0, \tfrac{1}{2}\cdot0] = [1, 0, 0, 0]$; \;
+  D2 $= [\tfrac12\cdot1, \tfrac22\cdot2, 0, 0] = [0.5, 2, 0, 0]$; \;
+  D3 $= [0, 0, 1, 0]$; \; D4 $= [0, 0, 0.5, 0]$ \\
+  $q$: mỗi từ $1$ lần, $\max f = 1 \Rightarrow q = [1, 2, 0, 0]$.
+  \item $\|q\| = \sqrt{1 + 4} = 2.236$. \;
+  $\cos(q, \text{D1}) = \dfrac{1}{2.236 \times 1} = \mathbf{0.447}$; \;
+  $\cos(q, \text{D2}) = \dfrac{0.5 + 4}{2.236 \times \sqrt{4.25}} = \dfrac{4.5}{2.236 \times 2.062} = \mathbf{0.976}$; \;
+  $\cos(q, \text{D3}) = \cos(q, \text{D4}) = \mathbf{0}$. \\
+  Xếp hạng: \textbf{D2 $>$ D1 $>$ D3 $=$ D4}. Từ \textit{hôm\_nay} có $\operatorname{idf} = 0$ nên không ảnh hưởng.
+  \item \textit{``bàn\_thắng''} không có trong kho nên vector truy vấn $= \mathbf{0}$, cosine với mọi tài liệu bằng $0$ hoặc không xác định: \textbf{lệch từ vựng}. TF-IDF chỉ khớp đúng mặt chữ. Khắc phục: dùng \textbf{word embedding} hoặc BERT để biểu diễn (từ đồng nghĩa nằm gần nhau), hoặc kết hợp BM25 với vector ngữ nghĩa (truy xuất lai).
+\end{enumerate}
+\end{solutionbox}
+
+% ========================= T2 =========================
+\nlpsec{ĐỀ T2 (Bigram $+$ Add-1 Smoothing $+$ Perplexity)}{Đề T2: Bigram, Add-1, Perplexity}
+
+\begin{problembox}{Đề bài — T2}
+Kho huấn luyện: \tok{<s>} tôi học nlp \tok{</s>}; \quad \tok{<s>} tôi học toán \tok{</s>}; \quad \tok{<s>} bạn học nlp \tok{</s>}. \;
+Từ điển dùng cho Add-1 gồm $|V| = 6$ từ \{tôi, bạn, học, nlp, toán, \tok{</s>}\} (không tính \tok{<s>} vì không bao giờ được dự đoán).
+\textbf{a)} Tính $P(S_1)$ và Perplexity của $S_1$ = \tok{<s>} bạn học toán \tok{</s>} (bigram, không làm mượt). \quad
+\textbf{b)} Tính $P(S_2)$ với $S_2$ = \tok{<s>} bạn học \tok{</s>}; nhận xét Perplexity. \quad
+\textbf{c)} Làm mượt Add-1: tính lại $P(S_2)$ và Perplexity. \quad
+\textbf{d)} Với Add-1, $P(S_1)$ thay đổi thế nào? Giải thích.
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — T2]
+\small
+Đếm: $\operatorname{count}(\text{\tok{<s>}}) = 3$, $\operatorname{count}(\text{học}) = 3$, $\operatorname{count}(\text{bạn}) = 1$, $\operatorname{count}(\text{toán}) = 1$.
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item $P(S_1) = P(\text{bạn}|\text{\tok{<s>}})\,P(\text{học}|\text{bạn})\,P(\text{toán}|\text{học})\,P(\text{\tok{</s>}}|\text{toán}) = \tfrac13 \times \tfrac11 \times \tfrac13 \times \tfrac11 = \mathbf{\tfrac19 = 0.111}$. \\
+  $T = 4$ từ được dự đoán (tính cả \tok{</s>}): $\operatorname{PP} = P^{-1/T} = 9^{1/4} = \mathbf{1.732}$.
+  \item $P(\text{\tok{</s>}}|\text{học}) = \tfrac{0}{3} = 0 \Rightarrow P(S_2) = \mathbf{0}$, $\operatorname{PP} = \mathbf{\infty}$: câu hợp lệ nhưng chưa gặp cặp (học, \tok{</s>}) nên bị cho xác suất $0$ (\textbf{sparsity}).
+  \item $P_{\text{Add-1}} = \dfrac{\operatorname{count}(w_{t-1}, w_t) + 1}{\operatorname{count}(w_{t-1}) + |V|}$:
+  $P(\text{bạn}|\text{\tok{<s>}}) = \tfrac{1+1}{3+6} = \tfrac29$; \;
+  $P(\text{học}|\text{bạn}) = \tfrac{1+1}{1+6} = \tfrac27$; \;
+  $P(\text{\tok{</s>}}|\text{học}) = \tfrac{0+1}{3+6} = \tfrac19$ \\
+  $\Rightarrow P(S_2) = \tfrac29 \times \tfrac27 \times \tfrac19 = \mathbf{0.00706}$; \quad $T = 3$: $\operatorname{PP} = (1/0.00706)^{1/3} = \mathbf{5.21}$ (hữu hạn).
+  \item Add-1: $P(S_1) = \tfrac29 \times \tfrac27 \times \tfrac29 \times \tfrac27 = \mathbf{0.00403}$ (giảm từ $0.111$), $\operatorname{PP} = \mathbf{3.97}$ (tăng từ $1.73$). \\
+  \textit{Giải thích:} Add-1 \textbf{lấy bớt} xác suất của các cặp đã gặp để chia cho các cặp chưa gặp; với từ điển lớn thì lấy bớt quá nhiều. Cách tốt hơn: Add-$k$ ($k < 1$), Backoff/Interpolation, hoặc Neural LM.
+\end{enumerate}
+\end{solutionbox}
+
+% ========================= T3 =========================
+\nlpsec{ĐỀ T3 (CBOW $+$ Softmax $+$ Negative Sampling)}{Đề T3: CBOW, Negative Sampling}
+
+\begin{problembox}{Đề bài — T3}
+Từ điển $V = $ \{tôi, thích, học, nlp\}, embedding $2$ chiều. Vector \textbf{đầu vào} $v$: tôi $= [1, 0]$, thích $= [0, 1]$, học $= [1, 1]$, nlp $= [0, 2]$. Vector \textbf{đầu ra} $u$: tôi $= [1, 0]$, thích $= [0, 1]$, học $= [1, -1]$, nlp $= [0.5, 0.5]$. Câu \textit{``tôi học nlp''}, cửa sổ $m = 1$, từ trung tâm cần đoán là \textit{học}.
+\textbf{a)} Tính vector ẩn $h$ của CBOW. \quad
+\textbf{b)} Tính điểm $u_w \cdot h$, softmax và loss Cross-Entropy. \quad
+\textbf{c)} Tính gradient theo các điểm và cập nhật $u_{\text{học}}$ với learning rate $\eta = 0.5$. \quad
+\textbf{d)} Tính loss Negative Sampling với $1$ từ nhiễu là \textit{thích}; vì sao thực tế dùng cách này?
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — T3]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item $h = \tfrac12(v_{\text{tôi}} + v_{\text{nlp}}) = \tfrac12([1,0] + [0,2]) = \mathbf{[0.5,\; 1]}$.
+  \item Điểm [tôi, thích, học, nlp] $= [0.5,\; 1,\; 0.5 - 1,\; 0.25 + 0.5] = [0.5, 1, -0.5, 0.75]$ \\
+  $e^{(\cdot)} = [1.6487, 2.7183, 0.6065, 2.1170]$, tổng $7.0905 \Rightarrow \hat{y} = [0.2325, 0.3834, \mathbf{0.0855}, 0.2986]$ \\
+  $L = -\log_2 0.0855 = \mathbf{3.547}$ ($\ln$: $2.459$). Mô hình đang đoán nhầm là \textit{thích}.
+  \item Với softmax $+$ Cross-Entropy: $\dfrac{\partial L}{\partial s} = \hat{y} - y = [0.2325,\; 0.3834,\; \mathbf{-0.9145},\; 0.2986]$ (tăng điểm \textit{học}, giảm các từ khác). \\
+  $\dfrac{\partial L}{\partial u_{\text{học}}} = (\hat{y}_{\text{học}} - 1)\,h = -0.9145\,[0.5, 1] = [-0.457, -0.915]$ \\
+  $u_{\text{học}} \leftarrow [1, -1] - 0.5\,[-0.457, -0.915] = \mathbf{[1.229,\; -0.543]}$; điểm mới $= 0.072$ (tăng từ $-0.5$), $\hat{y}_{\text{học}}$ tăng lên $0.142$.
+  \item $J = -\log\sigma(u_{\text{học}}\cdot h) - \log\sigma(-u_{\text{thích}}\cdot h) = -\ln\sigma(-0.5) - \ln\sigma(-1) = -\ln 0.3775 - \ln 0.2689 = \mathbf{2.287}$ ($\log_2$: $3.300$). \\
+  \textit{Lý do:} softmax đầy đủ cần tính điểm cho cả $|V|$ từ (hàng trăm nghìn) ở mỗi bước; Negative Sampling chỉ cần $1 + K$ tích vô hướng ($K = 5$--$20$), nhanh hơn rất nhiều.
+\end{enumerate}
+\end{solutionbox}
+
+% ========================= T4 =========================
+\nlpsec{ĐỀ T4 (LSTM 1 bước tính tay — số vô hướng)}{Đề T4: LSTM 1 bước}
+
+\begin{problembox}{Đề bài — T4}
+LSTM $1$ chiều (ký hiệu slide Bài 5). Tại bước $t$: $a^{\langle t-1\rangle} = 0.5$, $c^{\langle t-1\rangle} = 1.0$, $x^{\langle t\rangle} = 1$. Mỗi cổng có dạng $\sigma(w_a a^{\langle t-1\rangle} + w_x x^{\langle t\rangle} + b)$:
+cổng quên $\Gamma_f$: $(w_a, w_x, b) = (1, 1, 0)$; \; cổng cập nhật $\Gamma_u$: $(-1, 1, 0)$; \; cổng ra $\Gamma_o$: $(0, 2, -1)$; \;
+ứng viên $\tilde{c} = \tanh(1\cdot a^{\langle t-1\rangle} - 1\cdot x^{\langle t\rangle} + 0)$.
+\textbf{a)} Tính $\Gamma_f, \Gamma_u, \Gamma_o, \tilde{c}$. \quad
+\textbf{b)} Tính $c^{\langle t\rangle}$ và $a^{\langle t\rangle}$. \quad
+\textbf{c)} Đầu ra $\hat{y} = \sigma(2\,a^{\langle t\rangle})$, nhãn $y = 1$: tính loss BCE. \quad
+\textbf{d)} Tính $\partial c^{\langle t\rangle} / \partial c^{\langle t-1\rangle}$ và giải thích vì sao LSTM giảm vanishing gradient.
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — T4]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item $\Gamma_f = \sigma(0.5 + 1) = \sigma(1.5) = \mathbf{0.8176}$; \;
+  $\Gamma_u = \sigma(-0.5 + 1) = \sigma(0.5) = \mathbf{0.6225}$; \;
+  $\Gamma_o = \sigma(0 + 2 - 1) = \sigma(1) = \mathbf{0.7311}$; \;
+  $\tilde{c} = \tanh(0.5 - 1) = \tanh(-0.5) = \mathbf{-0.4621}$.
+  \item $c^{\langle t\rangle} = \Gamma_u\,\tilde{c} + \Gamma_f\,c^{\langle t-1\rangle} = 0.6225 \times (-0.4621) + 0.8176 \times 1 = -0.2877 + 0.8176 = \mathbf{0.5299}$ \\
+  $a^{\langle t\rangle} = \Gamma_o \tanh(c^{\langle t\rangle}) = 0.7311 \times \tanh(0.5299) = 0.7311 \times 0.4853 = \mathbf{0.3548}$.
+  \item $\hat{y} = \sigma(0.7096) = 0.6703$; \; $L = -\log_2 0.6703 = \mathbf{0.577}$ ($\ln$: $0.400$).
+  \item Ở ký hiệu này các cổng chỉ phụ thuộc $a^{\langle t-1\rangle}$ và $x^{\langle t\rangle}$, nên $\dfrac{\partial c^{\langle t\rangle}}{\partial c^{\langle t-1\rangle}} = \Gamma_f = \mathbf{0.818}$. \\
+  \textit{Giải thích:} ô nhớ đi qua đường \textbf{cộng} và chỉ nhân với cổng quên; khi $\Gamma_f \approx 1$ gradient đi qua nhiều bước gần như không đổi. RNN thuần thì mỗi bước nhân với $W_{hh}\cdot\tanh'(\cdot)$, thường $< 1$, nên gradient tiêu biến theo cấp số nhân.
+\end{enumerate}
+\end{solutionbox}
+
+% ========================= T5 =========================
+\nlpsec{ĐỀ T5 (CNN văn bản — kích thước, tham số, feature map)}{Đề T5: CNN văn bản}
+
+\begin{problembox}{Đề bài — T5}
+Câu $5$ từ, embedding $2$ chiều: $x_1 = [1, 0]$, $x_2 = [0, 1]$, $x_3 = [1, 1]$, $x_4 = [2, 0]$, $x_5 = [0, 2]$.
+Bộ lọc 2-gram $F_2 = \begin{bmatrix} 1 & -1\\ 0 & 1 \end{bmatrix}$, bias $-0.5$; bộ lọc 3-gram $F_3 = \begin{bmatrix} 0 & 1\\ 1 & 0\\ -1 & 1 \end{bmatrix}$, bias $0$; kích hoạt \textbf{ReLU}.
+\textbf{a)} Độ dài feature map của $F_2$ khi stride $1$, không padding; và khi padding $p = 1$, stride $s = 2$. \quad
+\textbf{b)} Số tham số của mô hình Kim 2014: bộ lọc cỡ $3, 4, 5$, mỗi cỡ $100$ bộ lọc, embedding $300$ chiều. \quad
+\textbf{c)} Tính feature map của $F_2$, $F_3$ (sau ReLU) và vector sau 1-max pooling; cho qua FC $W = \begin{bmatrix} 0.2 & 0.4\\ 0.4 & 0.2 \end{bmatrix}$ (hàng $1$: positive, hàng $2$: negative) rồi softmax, tính loss nếu nhãn là positive. \quad
+\textbf{d)} Vì sao max pooling giúp xử lý câu dài ngắn khác nhau?
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — T5]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item $L - h + 1 = 5 - 2 + 1 = \mathbf{4}$; \; với $p = 1, s = 2$: $\left\lfloor \dfrac{5 + 2 - 2}{2} \right\rfloor + 1 = 2 + 1 = \mathbf{3}$.
+  \item $(3\cdot300 + 1)\cdot100 + (4\cdot300 + 1)\cdot100 + (5\cdot300 + 1)\cdot100 = 90{,}100 + 120{,}100 + 150{,}100 = \mathbf{360{,}300}$ tham số (chưa tính embedding và FC).
+  \item $F_2$: $(x_1,x_2) = (1 + 1) - 0.5 = 1.5$; \; $(x_2,x_3) = (-1 + 1) - 0.5 = -0.5$; \; $(x_3,x_4) = (0 + 0) - 0.5 = -0.5$; \; $(x_4,x_5) = (2 + 2) - 0.5 = 3.5$ \\
+  $\Rightarrow$ ReLU: $c_2 = [1.5, 0, 0, 3.5]$. \quad
+  $F_3$: $(x_1,x_2,x_3) = 0 + 0 + 0 = 0$; \; $(x_2,x_3,x_4) = 1 + 1 - 2 = 0$; \; $(x_3,x_4,x_5) = 1 + 2 + 2 = 5$ $\Rightarrow c_3 = [0, 0, 5]$. \\
+  1-max pooling: $z = [\max c_2, \max c_3] = \mathbf{[3.5,\; 5]}$. \;
+  FC: $[0.2\times3.5 + 0.4\times5,\; 0.4\times3.5 + 0.2\times5] = [2.7,\; 2.4]$ \\
+  $e^{2.7} = 14.880$, $e^{2.4} = 11.023 \Rightarrow \operatorname{softmax} = \mathbf{[0.574,\; 0.426]}$; \; $L = -\log_2 0.574 = \mathbf{0.800}$ ($\ln$: $0.554$).
+  \item Mỗi bộ lọc chỉ giữ $1$ giá trị lớn nhất (đặc trưng mạnh nhất, bất kể ở vị trí nào), nên số chiều đầu ra $=$ số bộ lọc, \textbf{không phụ thuộc độ dài câu}; lớp FC phía sau luôn nhận vector cố định.
+\end{enumerate}
+\end{solutionbox}
+
+% ========================= T6 =========================
+\nlpsec{ĐỀ T6 (Masked Self-Attention trong Decoder)}{Đề T6: Masked Self-Attention}
+
+\begin{problembox}{Đề bài — T6}
+Ba token đã được chiếu sang $q, k, v$ ($d_k = 2$):
+token $1$: $q = [1, 0]$, $k = [1, 0]$, $v = [1, 0]$; \;
+token $2$: $q = [0, 1]$, $k = [1, 1]$, $v = [0, 1]$; \;
+token $3$: $q = [1, 1]$, $k = [0, 1]$, $v = [1, 1]$.
+\textbf{a)} Tính đầu ra của token $2$ trong \textbf{Encoder} (không mask). \quad
+\textbf{b)} Tính đầu ra của token $1$ và token $2$ trong \textbf{Decoder} (có mask nhân quả). \quad
+\textbf{c)} Viết ma trận mask cho $3$ token. \quad
+\textbf{d)} Vì sao Decoder cần mask? Với $d_{\text{model}} = 512$ và $h = 8$ đầu thì chia cho bao nhiêu?
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — T6]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item $q_2 \cdot k_j = [0, 1, 1]$; chia $\sqrt{2} = 1.414$: $[0, 0.707, 0.707]$; \; $e^{(\cdot)} = [1, 2.028, 2.028]$, tổng $5.056$ \\
+  $\alpha = [0.198, 0.401, 0.401]$; \; $z_2 = 0.198[1,0] + 0.401[0,1] + 0.401[1,1] = \mathbf{[0.599,\; 0.802]}$.
+  \item Token $1$ chỉ được nhìn chính nó: $\alpha = [1] \Rightarrow z_1 = v_1 = \mathbf{[1,\; 0]}$. \\
+  Token $2$ chỉ nhìn token $1, 2$: điểm $[0, 0.707, -\infty] \Rightarrow \alpha = \left[\tfrac{1}{3.028}, \tfrac{2.028}{3.028}, 0\right] = [0.330, 0.670, 0]$ \\
+  $z_2 = 0.330[1,0] + 0.670[0,1] = \mathbf{[0.330,\; 0.670]}$ (khác với $[0.599, 0.802]$ ở câu a vì không được thấy token $3$).
+  \item $M = \begin{bmatrix} 0 & -\infty & -\infty\\ 0 & 0 & -\infty\\ 0 & 0 & 0 \end{bmatrix}$, cộng vào $\dfrac{QK^\top}{\sqrt{d_k}}$ trước softmax $\Rightarrow$ $e^{-\infty} = 0$.
+  \item Khi huấn luyện, Decoder nhận cả câu đích một lúc (Teacher Forcing, tính song song); nếu không mask, vị trí $t$ ``nhìn lén'' được từ $t+1$ mà nó cần dự đoán, còn lúc suy luận thì tương lai chưa có. \;
+  Multi-head: $d_k = 512 / 8 = 64$ nên chia cho $\sqrt{64} = \mathbf{8}$.
+\end{enumerate}
+\end{solutionbox}
+
+% ======================================================================
+% PHẦN 5: BỘ BÀI TẬP TÍNH TAY CỦA THẦY — LỜI GIẢI THEO FORMAT BÀI THI
+% ======================================================================
+\newpage
+\partbanner{5}{BỘ BÀI TẬP TÍNH TAY CỦA THẦY — LỜI GIẢI THEO FORMAT BÀI THI}{7 bài từ thư mục bài tập (TF-IDF, Cross-Entropy, AutoEncoder, CNN, RNN, Seq2Seq + Attention, BERT). Mỗi bài: đề $\to$ lời giải từng bước $\to$ đáp số in đậm $\to$ 1 câu nhận xét}
+\label{sec:pex}
+
+\begin{tipbox}
+  \warnlabel{Quy ước trong bài tập của thầy (ghi ngay đầu bài làm)}
+  \begin{itemize}[topsep=1.5pt, itemsep=1pt]
+    \item \textbf{Loss = Cross-Entropy dùng $\log_2$} (file Excel của thầy: \tok{=-LOG(p;2)}). Nếu đề không nói, ghi rõ ``dùng $\log_2$'' và có thể ghi kèm giá trị $\ln$ ($\log_2 p = \ln p / 0.6931$). Đa lớp: $L = -\log_2 \hat{y}_{\text{đúng}}$.
+    \item \textbf{One-hot nhân ma trận $=$ lấy đúng 1 cột:} $W_{xh}$ ($3\times 4$) nhân $x_{\text{h}}$ ($4 \times 1$) cho cột của ký tự \tok{h}. Mỗi cột của $W_{xh}$ là embedding của $1$ ký tự.
+    \item \textbf{RNN:} $h_0 = \mathbf{0}$; bias $b$ là $1$ số cộng vào mọi thành phần; tầng ẩn \textbf{tanh}, tầng ra \textbf{softmax}.
+    \item \textbf{BERT:} embedding là \textbf{vector hàng} $1\times 4$, nên $q = x\,W_Q$ ($1\times4 \cdot 4\times3 = 1\times3$).
+    \item \textbf{Khung trình bày mỗi câu:} (1) ghi giả định $\to$ (2) kiểm tra kích thước ma trận $\to$ (3) tính từng bước, giữ $4$ chữ số $\to$ (4) in đậm đáp số $\to$ (5) $1$ câu nhận xét ý nghĩa.
+  \end{itemize}
+\end{tipbox}
+
+\begin{formulabox}[Dữ liệu dùng chung cho Bài 3--6: chuỗi ký tự ``hello'' (làm tròn 4 chữ số)]
+  \small
+  Từ điển $V = \{\text{h}, \text{e}, \text{l}, \text{o}\}$, mã hóa one-hot $4$ chiều; tầng ẩn $3$ chiều; $b = 0.567$; $h_0 = \mathbf{0}$.
+  \setlength{\arraycolsep}{3.5pt}
+  \[
+    W_{xh} = \begin{bmatrix} 0.2870 & 0.8461 & 0.5724 & 0.4868\\ 0.9029 & 0.8715 & 0.6911 & 0.1900\\ 0.5375 & 0.0922 & 0.5582 & 0.4915 \end{bmatrix}_{3\times4}
+    \;\;
+    W_{hh} = \begin{bmatrix} 0.427 & 0.17 & 0.23\\ 0.33 & 0.12 & 0.40\\ 0.80 & 0.66 & 0.90 \end{bmatrix}_{3\times3}
+    \;\;
+    W_{hy} = \begin{bmatrix} 0.3717 & 0.9748 & 0.8300\\ 0.3914 & 0.2826 & 0.6598\\ 0.6499 & 0.0982 & 0.3343\\ 0.9127 & 0.3258 & 0.1446 \end{bmatrix}_{4\times3}
+  \]
+  Cột của $W_{xh}$ (embedding ký tự): \;
+  $\text{h} = [0.2870, 0.9029, 0.5375]$, \;
+  $\text{e} = [0.8461, 0.8715, 0.0922]$, \;
+  $\text{l} = [0.5724, 0.6911, 0.5582]$, \;
+  $\text{o} = [0.4868, 0.1900, 0.4915]$.
+\end{formulabox}
+
+% --- BÀI 1: TF-IDF ---
+\nlpsec{BÀI 1 (TF-IDF — phân tích lại khi gộp tài liệu)}{Bài 1: TF-IDF (gộp tài liệu)}
+
+\begin{problembox}{Đề bài — Bài 1}
+Cho $5$ tài liệu: D1 \textit{``Tôi yêu search engine Google''}; D2 \textit{``Tôi ghét Bing''}; D3 \textit{``Search engine Google là số một''}; D4 \textit{``Tôi yêu Puskin''}; D5 \textit{``Puskin là số một''}.
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=1pt]
+  \item Tính TF-IDF của các từ trong từng tài liệu ($\operatorname{tf} = f / \max f$, $\operatorname{idf} = \log_2(N/\operatorname{df})$).
+  \item Gộp thành $2$ tài liệu: D1$'$ $=$ D1 $+$ D2 $+$ D3 và D2$'$ $=$ D4 $+$ D5. Tính lại TF-IDF.
+  \item Nhận xét sự thay đổi.
+\end{enumerate}
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — Bài 1]
+\small
+Tách từ theo khoảng trắng, đưa về chữ thường.
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item $N = 5$. Mỗi từ xuất hiện $1$ lần trong tài liệu chứa nó $\Rightarrow \max f = 1$, $\operatorname{tf} = 1 \Rightarrow w = \operatorname{idf}$.
+  \begin{itemize}[itemsep=0.5pt, topsep=1pt]
+    \item $\operatorname{df}(\text{tôi}) = 3 \Rightarrow \log_2(5/3) = \mathbf{0.737}$; \quad $\operatorname{df}(\text{ghét}) = \operatorname{df}(\text{bing}) = 1 \Rightarrow \log_2 5 = \mathbf{2.322}$.
+    \item Các từ còn lại (yêu, search, engine, google, là, số, một, puskin) có $\operatorname{df} = 2 \Rightarrow \log_2 2.5 = \mathbf{1.322}$.
+  \end{itemize}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}l l@{}}
+    D1: & tôi $0.737$; yêu, search, engine, google $1.322$ \\
+    D2: & tôi $0.737$; ghét $2.322$; bing $2.322$ \\
+    D3: & search, engine, google, là, số, một $1.322$ \\
+    D4: & tôi $0.737$; yêu $1.322$; puskin $1.322$ \\
+    D5: & puskin, là, số, một $1.322$
+  \end{tabular}
+  \item $N = 2$. Từ có ở \textbf{cả 2} tài liệu (tôi, yêu, là, số, một): $\operatorname{idf} = \log_2(2/2) = 0$. Từ chỉ có ở $1$ tài liệu: $\operatorname{idf} = \log_2 2 = 1$.
+  \begin{itemize}[itemsep=0.5pt, topsep=1pt]
+    \item D1$'$: $\max f = 2$ (tôi, search, engine, google xuất hiện $2$ lần) $\Rightarrow$ search $=$ engine $=$ google $= \tfrac{2}{2}\times 1 = \mathbf{1}$; ghét $=$ bing $= \tfrac{1}{2}\times 1 = \mathbf{0.5}$; tôi, yêu, là, số, một $= \mathbf{0}$.
+    \item D2$'$: $\max f = 2$ (puskin) $\Rightarrow$ puskin $= \mathbf{1}$; các từ còn lại $= \mathbf{0}$.
+    \item \textit{(tf thô: search $=$ engine $=$ google $= 2$; ghét $=$ bing $= 1$; puskin $= 2$.)}
+  \end{itemize}
+  \item \textbf{Nhận xét:} cùng nội dung nhưng \textbf{cách chia tài liệu làm đổi idf}. Khi gộp, từ cảm xúc \textit{``yêu''} về $0$ vì có ở cả hai tài liệu; vector chỉ còn phản ánh \textbf{chủ đề} (D1$'$: công cụ tìm kiếm, D2$'$: Puskin). TF-IDF đo độ phân biệt chủ đề, không hiểu cảm xúc hay thứ tự từ (\textit{``yêu Google''} và \textit{``ghét Bing''} chỉ là các chiều rời rạc).
+\end{enumerate}
+\end{solutionbox}
+
+% --- BÀI 2: CROSS-ENTROPY ---
+\nlpsec{BÀI 2 (Cross-Entropy — Logistic Regression \& Softmax)}{Bài 2: Cross-Entropy}
+
+\begin{problembox}{Đề bài — Bài 2}
+Bài toán phân loại nhị phân, tập nhãn $L = \{1, 0\}$. Vector $X = [2, 1, 3]$ có nhãn $y = 0$.
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=1pt]
+  \item Cho biết phân phối xác suất ứng với $y$.
+  \item Dùng logistic regression với $W = [0.2, 0.7, 0.4]$ và hàm sigmoid: tính $\tilde{y}$ và phân phối xác suất tương ứng.
+  \item Tính cross-entropy giữa $y$ và $\tilde{y}$.
+  \item Bài toán $3$ nhãn \{yes, no, unknown\}: nhãn đúng là \textit{unknown}, vector confidence $[0.7, 0.9, 0.1]$ đi qua softmax. Tính cross-entropy.
+\end{enumerate}
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — Bài 2]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item $y = 0 \Leftrightarrow$ phân phối $[P(y{=}0), P(y{=}1)] = \mathbf{[1, 0]}$.
+  \item $z = W \cdot X = 0.2\times2 + 0.7\times1 + 0.4\times3 = 2.3$; \quad
+  $\tilde{y} = \sigma(2.3) = \dfrac{1}{1 + e^{-2.3}} = \dfrac{1}{1 + 0.1003} = \mathbf{0.9089}$ $= P(y{=}1)$ \\
+  $\Rightarrow$ phân phối $[P(y{=}0), P(y{=}1)] = \mathbf{[0.0911,\; 0.9089]}$.
+  \item $H(y, \tilde{y}) = -\sum p \log_2 q = -\big[1 \times \log_2 0.0911 + 0 \times \log_2 0.9089\big] = \mathbf{3.456}$ \;($\ln$: $2.396$). \\
+  \textit{Nhận xét:} mô hình tự tin $91\%$ vào lớp sai nên loss lớn.
+  \item $y = [0, 0, 1]$. \; $e^{0.7} = 2.0138$, $e^{0.9} = 2.4596$, $e^{0.1} = 1.1052$, tổng $= 5.5786$ \\
+  $\Rightarrow \tilde{y} = [0.361,\; 0.441,\; 0.198]$; \quad $H = -\log_2 0.198 = \mathbf{2.336}$ \;($\ln$: $1.619$).
+\end{enumerate}
+\end{solutionbox}
+
+% --- BÀI 3: AUTOENCODER ---
+\nlpsec{BÀI 3 (AutoEncoder ký tự ``hello'' — tính loss)}{Bài 3: AutoEncoder ``hello''}
+
+\begin{problembox}{Đề bài — Bài 3}
+Dùng $W_{xh}$ ($3\times4$, từ input đến tầng ẩn) và $W_{hy}$ ($4\times3$, từ tầng ẩn đến output) trong khung dữ liệu dùng chung. Tầng ẩn dùng \textbf{tanh}, tầng output dùng \textbf{softmax}; AutoEncoder phải tái tạo lại chính ký tự đầu vào.
+\textbf{a)} Tính loss khi xử lý \tok{h}. \quad \textbf{b)} Tính loss khi xử lý \tok{e}.
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — Bài 3]
+\small
+Kích thước: $(3\times4)(4\times1) = 3\times1$ (mã hóa); $(4\times3)(3\times1) = 4\times1$ (giải mã).
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Ký tự \tok{h}:}
+  $h_{\text{enc}} = W_{xh} x_{\text{h}} = $ cột $1$ $= [0.2870, 0.9029, 0.5375]$
+  $\;\to\; a = \tanh(h_{\text{enc}}) = [0.2794, 0.7177, 0.4911]$ \\
+  $o = W_{hy} a = [1.2111, 0.6362, 0.4162, 0.5599]$; \;
+  $e^{o} = [3.3572, 1.8893, 1.5162, 1.7504]$, tổng $8.5132$ \\
+  $\Rightarrow \operatorname{softmax} = [\mathbf{0.3944}, 0.2219, 0.1781, 0.2056]$; \quad
+  $L = -\log_2 0.3944 = \mathbf{1.342}$.
+  \item \textbf{Ký tự \tok{e}:}
+  $h_{\text{enc}} = $ cột $2$ $= [0.8461, 0.8715, 0.0922] \;\to\; a = [0.6890, 0.7021, 0.0920]$ \\
+  $o = [1.0169, 0.5288, 0.5475, 0.8709]$ $\Rightarrow \operatorname{softmax} = [0.3222, \mathbf{0.1978}, 0.2015, 0.2785]$; \quad
+  $L = -\log_2 0.1978 = \mathbf{2.338}$.
+\end{enumerate}
+\textit{Nhận xét:} mô hình chưa huấn luyện nên xác suất dồn về \tok{h}; loss của \tok{e} lớn hơn. (File Excel lưu giá trị hơi khác, $L_{\text{h}} = 1.387$, có thể do ô tính tham chiếu số ngẫu nhiên; khi thi cứ tính đúng theo ma trận đề cho.)
+\end{solutionbox}
+
+% --- BÀI 4: CNN ---
+\nlpsec{BÀI 4 (CNN — bộ lọc 3-gram, 2-gram, 1-max pooling, FC, loss)}{Bài 4: CNN cho ``hello''}
+
+\begin{problembox}{Đề bài — Bài 4}
+Embedding (cột của $W_{xh}$, làm tròn 2 chữ số): h $= [0.29, 0.90, 0.54]$, e $= [0.85, 0.87, 0.09]$, l $= [0.57, 0.69, 0.56]$, o $= [0.49, 0.19, 0.49]$. Câu ``hello'' tạo ma trận $5\times3$.
+\[
+  F_3 = \begin{bmatrix} 0 & 0.7 & 0.9\\ 0.2 & 0.9 & 0.7\\ 0.3 & 0.3 & 0 \end{bmatrix} \;(\text{bộ lọc 3-gram}), \qquad
+  F_2 = \begin{bmatrix} 0.1 & 0.5 & 0.1\\ 0.3 & 0.8 & 0.1 \end{bmatrix} \;(\text{bộ lọc 2-gram}), \qquad
+  W_{fc} = \begin{bmatrix} 0.3 & 0.6\\ 0.2 & 0.4 \end{bmatrix}
+\]
+\textbf{a)} Tính các feature map và vector sau \textbf{1-max pooling}. \quad
+\textbf{b)} Cho qua lớp fully connected $W_{fc}$ rồi softmax. \quad
+\textbf{c)} Tính loss nếu nhãn mong đợi là \textit{positive}.
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — Bài 4]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item Mỗi vị trí cửa sổ: nhân từng phần tử bộ lọc với cửa sổ rồi cộng tất cả.
+  \begin{itemize}[itemsep=0.5pt, topsep=1pt]
+    \item \textbf{3-gram} ($5 - 3 + 1 = 3$ vị trí): (h,e,l) $= (0.63 + 0.486) + (0.17 + 0.783 + 0.063) + (0.171 + 0.207) = 2.510$; \; (e,l,l) $= 2.195$; \; (l,l,o) $= 2.318$ \\
+    $\Rightarrow c_3 = [2.510,\; 2.195,\; 2.318]$.
+    \item \textbf{2-gram} ($5 - 2 + 1 = 4$ vị trí): (h,e) $= 0.533 + 0.960 = 1.493$; \; (e,l) $= 1.308$; \; (l,l) $= 1.237$; \; (l,o) $= 0.806$ \\
+    $\Rightarrow c_2 = [1.493,\; 1.308,\; 1.237,\; 0.806]$.
+    \item \textbf{1-max pooling:} $z = [\max c_3,\; \max c_2] = \mathbf{[2.510,\; 1.493]}$ (đề ghi $2{,}5$; $1{,}49$).
+  \end{itemize}
+  \item \textit{Giả định:} mỗi hàng của $W_{fc}$ là trọng số của $1$ nơ-ron đầu ra. \\
+  $W_{fc} z = [0.3\times2.510 + 0.6\times1.493,\;\; 0.2\times2.510 + 0.4\times1.493] = [1.649,\; 1.099]$ \\
+  $e^{1.649} = 5.201$, $e^{1.099} = 3.002$ $\Rightarrow \operatorname{softmax} = \mathbf{[0.634,\; 0.366]}$.
+  \item Giả sử thứ tự [positive, negative]: $L = -\log_2 0.634 = \mathbf{0.657}$ \;($\ln$: $0.456$).
+\end{enumerate}
+\textit{Nếu hiểu $W_{fc}$ theo cột} ($z\,W_{fc}$): logits $[1.052, 2.103]$, softmax $[0.259, 0.741]$, $L = 1.949$. Khi thi, ghi rõ cách hiểu đã chọn.
+\textit{Nhận xét:} max pooling cho vector cố định $2$ chiều (bằng số bộ lọc) bất kể câu dài ngắn.
+\end{solutionbox}
+
+% --- BÀI 5: RNN ---
+\nlpsec{BÀI 5 (RNN ký tự ``hello'' — có và không có Teacher Forcing)}{Bài 5: RNN — Teacher Forcing}
+
+\begin{problembox}{Đề bài — Bài 5}
+RNN dự đoán ký tự tiếp theo: input \tok{h, e, l, l} $\to$ target \tok{e, l, l, o}. Dùng $W_{xh}, W_{hh}, W_{hy}, b$ trong khung dữ liệu dùng chung:
+$h_t = \tanh(W_{xh} x_t + W_{hh} h_{t-1} + b)$, \; $\hat{y}_t = \operatorname{softmax}(W_{hy} h_t)$.
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=1pt]
+  \item Tính $h_1$, $\hat{y}_1$ và loss tại bước $1$.
+  \item Tính tổng loss cả chuỗi khi dùng \textbf{Teacher Forcing} (input bước sau là ký tự đúng).
+  \item Không dùng Teacher Forcing (input bước sau là ký tự mô hình vừa dự đoán, theo $\arg\max$): tính tổng loss và so sánh.
+\end{enumerate}
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — Bài 5]
+\small
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item $W_{xh} x_{\text{h}} = [0.2870, 0.9029, 0.5375]$; \; $W_{hh} h_0 = \mathbf{0}$; \; cộng $b$: $[0.8540, 1.4699, 1.1045]$ \\
+  $h_1 = \tanh(\cdot) = \mathbf{[0.6932,\; 0.8996,\; 0.8021]}$; \quad
+  $o_1 = W_{hy} h_1 = [1.8003, 1.0548, 0.8069, 1.0417]$ \\
+  $e^{o_1} = [6.0517, 2.8713, 2.2410, 2.8341]$, tổng $13.998$ $\Rightarrow \hat{y}_1 = [0.4323, \mathbf{0.2051}, 0.1601, 0.2025]$ \\
+  Target \tok{e}: $L_1 = -\log_2 0.2051 = \mathbf{2.285}$.
+  \item Bước $2$: $W_{hh} h_1 = [0.6334, 0.6575, 1.8701]$, cộng $W_{xh} x_{\text{e}} + b$ được $[2.0465, 2.0961, 2.5294]$, $h_2 = [0.9672, 0.9702, 0.9874]$. Làm tương tự:
+  \begin{center}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{c c c c c}
+    \toprule
+    $t$ & input & $h_t$ & $\hat{y}_t[\text{target}]$ & $L_t$ \\
+    \midrule
+    1 & h & $[0.693, 0.900, 0.802]$ & $p(\text{e}) = 0.2051$ & $2.285$ \\
+    2 & e & $[0.967, 0.970, 0.987]$ & $p(\text{l}) = 0.1530$ & $2.708$ \\
+    3 & l & $[0.960, 0.970, 0.998]$ & $p(\text{l}) = 0.1525$ & $2.713$ \\
+    4 & l & $[0.960, 0.970, 0.998]$ & $p(\text{o}) = 0.2025$ & $2.304$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  Tổng $L = \mathbf{10.01}$ (trung bình $2.50$/bước).
+  \item $\arg\max \hat{y}_1 = $ \tok{h} ($0.4323$) nên bước $2$ nhận \tok{h} thay vì \tok{e}, và mô hình tiếp tục đoán \tok{h} ở mọi bước:
+  $L_2 = 2.724$, $L_3 = 2.726$, $L_4 = 2.325$ $\Rightarrow$ tổng $L = \mathbf{10.06} > 10.01$. \\
+  \textit{Nhận xét:} sai ở bước đầu kéo theo sai ở các bước sau (\textbf{lỗi dây chuyền}). Vì vậy khi train dùng Teacher Forcing để hội tụ nhanh; khi test không có đáp án nên phải dùng dự đoán của mô hình (hoặc Beam Search).
+\end{enumerate}
+\end{solutionbox}
+
+% --- BÀI 6: SEQ2SEQ ---
+\nlpsec{BÀI 6 (Seq2Seq ``hello'' $\to$ ``bonjour'' — không và có Attention)}{Bài 6: Seq2Seq có/không Attention}
+
+\begin{problembox}{Đề bài — Bài 6}
+\textbf{Encoder:} RNN của Bài 5 chạy trên ``hello'', cho $h_1, \dots, h_5$.
+\textbf{Decoder:} từ điển $\{\text{b, o, n, j, u, r}\}$ ($6$ ký tự), $s_0 = h_5$, $b = 0.567$, $s_t = \tanh(W^{d}_{xh} x_t + W^{d}_{hh} s_{t-1} + b)$:
+\[
+  W^{d}_{xh} = \begin{bmatrix} 1 & 0.56 & 0.31 & 0.17 & 0.23 & 0.88\\ 0.84 & 0.39 & 0.02 & 0.89 & 0.03 & 0.31\\ 0.82 & 0.84 & 0.1 & 0.78 & 0.05 & 0.48 \end{bmatrix}_{3\times6}
+  \qquad
+  W^{d}_{hh} = \begin{bmatrix} 0.24 & 0.15 & 0.09\\ 0.35 & 0.35 & 0.57\\ 0.54 & 0.52 & 0.35 \end{bmatrix}
+\]
+\textbf{Không attention:} $\hat{y}_t = \operatorname{softmax}(W_{hy} s_t)$. \quad
+\textbf{Có attention:} $e_i = s_t \cdot h_i$, $\alpha = \operatorname{softmax}(e)$, $c_t = \sum_i \alpha_i h_i$, $\hat{y}_t = \operatorname{softmax}(W'_{hy}[s_t; c_t])$.
+{\setlength{\arraycolsep}{3.5pt}
+\[
+  W_{hy} = \begin{bmatrix} 0.1 & 0.37 & 0.55\\ 0.06 & 0.07 & 0.23\\ 0.13 & 0.76 & 0.63\\ 0.03 & 0.2 & 0.24\\ 0.81 & 0.21 & 0.29\\ 0.63 & 0.91 & 0.11 \end{bmatrix}_{6\times3}
+  \qquad
+  W'_{hy} = \begin{bmatrix} 0.45 & 0.34 & 0.09 & 0.22 & 0.93 & 0.18\\ 0.96 & 0.07 & 0.51 & 0.79 & 0.63 & 0.72\\ 0.61 & 0.17 & 0.93 & 0.31 & 0.2 & 0.1\\ 0.02 & 0.16 & 0.08 & 0.05 & 0.32 & 0.18\\ 0.51 & 0.7 & 0.34 & 0.96 & 0.87 & 0.09\\ 0.25 & 0.95 & 0.7 & 0.1 & 0.18 & 0.12 \end{bmatrix}_{6\times6}
+\]}
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=1pt]
+  \item Tính $h_5$ của encoder.
+  \item Bước giải mã $1$ (input \tok{b}, target \tok{o}): tính $s_1$ và loss khi \textbf{không} có attention.
+  \item Tính $\alpha$, $c_1$ và loss khi \textbf{có} attention. Giải thích vì sao $W'_{hy}$ có kích thước $6\times6$.
+\end{enumerate}
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — Bài 6]
+\small
+\textit{Giả định:} decoder không có token \tok{<start>} nên bước $1$ nhận \tok{b} và dự đoán ký tự kế tiếp \tok{o}; ghép theo thứ tự $[s_t; c_t]$ như đề ghi. (Slide Bài 6 ghi \textit{``concatenate attention output with decoder hidden state''}; nếu ghép $[c_t; s_t]$ thì $L = 1.405$.)
+\begin{enumerate}[label=\textbf{\alph*)}, leftmargin=1.6em, itemsep=2pt]
+  \item $h_1, \dots, h_4$ như Bài 5. Với \tok{o}: $W_{xh} x_{\text{o}} + W_{hh} h_4 + b = [1.8581, 1.5893, 3.3646] \Rightarrow h_5 = \mathbf{[0.9525,\; 0.9200,\; 0.9976]}$.
+  \item $W^{d}_{xh} x_{\text{b}} = $ cột $1$ $= [1, 0.84, 0.82]$; \; $W^{d}_{hh} h_5 = [0.4564, 1.2240, 1.3419]$; \; cộng $b$: $[2.0234, 2.6310, 2.7289]$ \\
+  $s_1 = \tanh(\cdot) = \mathbf{[0.9656,\; 0.9897,\; 0.9915]}$ \\
+  $o = W_{hy} s_1 = [1.008, 0.355, 1.502, 0.465, 1.278, 1.618] \Rightarrow \hat{y} = [0.145, \mathbf{0.076}, 0.238, 0.084, 0.190, 0.267]$ \\
+  $L = -\log_2 p(\text{o}) = -\log_2 0.0756 = \mathbf{3.726}$.
+  \item Điểm: $e_i = s_1 \cdot h_i = [2.355, 2.873, 2.876, 2.876, 2.820]$; \; $\alpha = \operatorname{softmax}(e) = \mathbf{[0.131, 0.220, 0.221, 0.221, 0.208]}$ \\
+  $c_1 = \sum_i \alpha_i h_i = \mathbf{[0.925,\; 0.950,\; 0.970]}$; \; ghép $[s_1; c_1]$ ($6$ chiều) \\
+  $o = W'_{hy}[s_1; c_1] = [2.122, 3.530, 2.253, 0.782, 3.325, 2.256] \Rightarrow \hat{y} = [0.091, \mathbf{0.373}, 0.104, 0.024, 0.304, 0.104]$ \\
+  $L = -\log_2 0.3729 = \mathbf{1.423}$. \\
+  $W'_{hy}$ là $6\times6$ vì đầu vào lớp output là $[s_t; c_t]$ gồm $3 + 3 = 6$ chiều, còn đầu ra là $6$ ký tự.
+\end{enumerate}
+\textit{Nhận xét:} attention cho decoder nhìn lại \textbf{mọi} $h_i$ thay vì chỉ $h_5$, giảm nút thắt cổ chai. Hai mô hình có $W_{hy}$ khác nhau và chưa huấn luyện, nên không kết luận attention tốt hơn chỉ từ $2$ giá trị loss này; điểm cần trình bày là cơ chế.
+\end{solutionbox}
+
+% --- BÀI 7: BERT ---
+\nlpsec{BÀI 7 (BERT — vector ngữ cảnh của ``Tôi'' trong 3 câu)}{Bài 7: BERT — contextual embedding}
+
+\begin{problembox}{Đề bài — Bài 7}
+Ba câu: (1) \textit{``Tôi thích bạn''}, (2) \textit{``Tôi ghét bạn''}, (3) \textit{``Tôi vừa thích vừa ghét''}. Các hàng của $W_E$ lần lượt là Tôi, thích, bạn, ghét, vừa:
+{\setlength{\arraycolsep}{3pt}
+\[
+  W_E = \begin{bmatrix} 0.5 & 0.54 & 0.26 & 0.33\\ 0.16 & 0.37 & 0.78 & 0.26\\ 0.75 & 0.37 & 0.78 & 0.46\\ 0.47 & 0.88 & 0.8 & 0.26\\ 0.48 & 0.3 & 0.56 & 0.79 \end{bmatrix}
+  \;
+  W_Q = \begin{bmatrix} 0.76 & 0.37 & 0.47\\ 0.61 & 0.24 & 0.8\\ 0.4 & 0.98 & 0.12\\ 0.7 & 0.37 & 0.16 \end{bmatrix}
+  \;
+  W_K = \begin{bmatrix} 0.45 & 0.54 & 0.22\\ 0.43 & 0.66 & 0.36\\ 0.86 & 0.72 & 0.22\\ 0.64 & 0.46 & 0.35 \end{bmatrix}
+  \;
+  W_V = \begin{bmatrix} 0.5 & 0.4 & 0.42\\ 0.33 & 0.29 & 0.8\\ 0.04 & 0.67 & 0.09\\ 0.8 & 0.81 & 0.05 \end{bmatrix}
+\]}
+Cho biết vector embedding (đầu ra self-attention) của chữ \textit{``Tôi''} trong $3$ câu trên.
+\end{problembox}
+
+\begin{solutionbox}[Lời giải — Bài 7]
+\small
+\textit{Quy ước:} $x$ là vector hàng $1\times4$, nên $q = x W_Q$, $k = x W_K$, $v = x W_V$ ($1\times3$); $d_k = 3$ nên chia $\sqrt{3} = 1.732$; đề không cho positional encoding nên bỏ qua.
+
+\textbf{Bước 1 — q, k, v} (chỉ cần $q$ của ``Tôi''):
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{l l l}
+  \toprule
+  Từ & $k = x W_K$ & $v = x W_V$ \\
+  \midrule
+  Tôi ($q = [1.044, 0.692, 0.751]$) & $[0.892, 0.965, 0.477]$ & $[0.703, 0.798, 0.682]$ \\
+  thích & $[1.068, 1.012, 0.431]$ & $[0.441, 0.905, 0.446]$ \\
+  bạn & $[1.462, 1.422, 0.631]$ & $[0.896, 1.303, 0.704]$ \\
+  ghét & $[1.444, 1.530, 0.687]$ & $[0.765, 1.190, 0.986]$ \\
+  vừa & $[1.332, 1.224, 0.613]$ & $[0.993, 1.294, 0.532]$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Bước 2 — Câu (1) ``Tôi thích bạn'':}
+$q_{\text{Tôi}} \cdot k = [1.958, 2.139, 2.984]$; chia $\sqrt{3}$: $[1.130, 1.235, 1.723]$ \\
+$e^{(\cdot)} = [3.096, 3.438, 5.600]$, tổng $12.135$ $\Rightarrow \alpha = [0.255, 0.283, 0.462]$ \\
+$z_{\text{Tôi}} = 0.255\, v_{\text{Tôi}} + 0.283\, v_{\text{thích}} + 0.462\, v_{\text{bạn}} = \mathbf{[0.718,\; 1.061,\; 0.626]}$.
+
+\textbf{Câu (2) ``Tôi ghét bạn'':} điểm chia $\sqrt{3}$: $[1.130, 1.780, 1.723]$ $\Rightarrow \alpha = [0.212, 0.405, 0.383]$ $\Rightarrow z_{\text{Tôi}} = \mathbf{[0.802,\; 1.150,\; 0.814]}$.
+
+\textbf{Câu (3) ``Tôi vừa thích vừa ghét'':} điểm chia $\sqrt{3}$: $[1.130, 1.558, 1.235, 1.558, 1.780]$ $\Rightarrow \alpha = [0.141, 0.216, 0.157, 0.216, 0.270]$ $\Rightarrow z_{\text{Tôi}} = \mathbf{[0.804,\; 1.135,\; 0.662]}$.
+
+\textit{Nhận xét:} embedding tĩnh của ``Tôi'' (hàng $1$ của $W_E$) giống nhau ở cả $3$ câu, nhưng đầu ra self-attention khác nhau theo ngữ cảnh. Đây chính là \textbf{contextual embedding}, ý chính của BERT (Bài 4). Nếu không chia $\sqrt{3}$, câu (1) cho $[0.748, 1.106, 0.638]$.
+\end{solutionbox}
+
+% ======================================================================
+% PHẦN 6: CHECKLIST ÔN TẬP NHANH TRƯỚC GIỜ THI
+% ======================================================================
+\needspace{15\baselineskip}
+\partbanner{6}{CHECKLIST ÔN TẬP NHANH TRƯỚC GIỜ THI}{Rà soát lại 9 điểm cốt lõi và bảng giá trị xấp xỉ thường dùng khi tính tay}
+\label{sec:p5}
+
+\begin{tcolorbox}[
+  enhanced,
+  colback=white,
+  colframe=ruleDark,
+  boxrule=0.65pt,
+  arc=2.5pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt,
+  borderline west={2.8pt}{0pt}{inkBlack}
+]
+\begin{itemize}[label=\textcolor{inkBlack}{\faIcon[regular]{square}}, leftmargin=1.7em, itemsep=3.5pt]
+  \item Nhớ chính xác cơ số $\log_2$ trong TF-IDF, \textbf{ghi rõ tf thô hay tf chuẩn hóa} ($f/\max f$ như slide) và lý do từ xuất hiện mọi nơi có trọng số $0$.
+  \item Thành thạo tính tay tích vô hướng, hàm mũ $e^x$ và Softmax cho Word2Vec và Self-Attention.
+  \item \textbf{Loss dùng $\log_2$ như bài tập của thầy} (ghi rõ cơ số); one-hot $\times$ ma trận $=$ lấy cột; bài BERT dùng vector hàng $q = x W_Q$ (xem Phần 5).
+  \item Không quên bước chia cho $\sqrt{d_k}$ trong Scaled Dot-Product Attention, biết $3$ dạng \texttt{score} của Luong (\textit{dot/general/concat}) và cấu tạo khối Transformer (\textit{PE, FFN, Mask, Add\&Norm}).
+  \item Nhớ công thức tính kích thước/tham số \textbf{CNN \& Pooling}, \textbf{Perplexity}, \textbf{Add-1 Smoothing}, \textbf{Gradient Clipping} và $1$ bước \textbf{Backprop Logistic Regression} ($dz = \hat{y}-y$).
+  \item Phân biệt rõ $4$ dạng bài toán chuỗi (One-to-Many, Many-to-One, Many-to-Many cùng/khác độ dài) cùng dạng trích đoạn (Span QA) để vẽ đúng sơ đồ khối cho câu mở.
+  \item Ít nhãn, nhiều dữ liệu thô $\Rightarrow$ \textbf{pre-train + fine-tune}: ULMFiT $3$ bước hoặc BERT với $4$ kiểu đầu ra (\tok{[CLS]}, cặp câu, token, span).
+  \item Luôn gắn lý do lựa chọn mô hình với nhược điểm nó khắc phục (\textit{Bottleneck}, \textit{Vanishing Gradient}, mất thứ tự từ, từ phủ định, dữ liệu lệch nhãn).
+  \item Nêu rõ \textbf{Teacher Forcing} (lúc Train) khác gì \textbf{suy luận động} (lúc Test) nếu chọn kiến trúc Seq2Seq.
+\end{itemize}
+\end{tcolorbox}
+
+% ==================== MINI QUICK-REFERENCE CARD ====================
+\phantomsection\label{box:quickref}
+\begin{tcolorbox}[
+  enhanced,
+  colback=white,
+  colframe=ruleDark,
+  boxrule=0.6pt,
+  arc=2.5pt,
+  left=9pt, right=9pt, top=5pt, bottom=5pt,
+  colbacktitle=tintHeader,
+  coltitle=inkBlack,
+  fonttitle=\sffamily\bfseries\footnotesize,
+  title={\faCalculator\;\;BẢNG TRA NHANH KHI TÍNH TAY (GIÁ TRỊ XẤP XỈ THƯỜNG GẶP)},
+  before skip=5pt
+]
+\renewcommand{\arraystretch}{1.24}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}L{2.1cm} L{4.25cm} L{4.45cm} Y@{}}
+  $e^0 = 1$ & $e^1 \approx 2.7183$ & $e^2 \approx 7.3891$ & $e^{-1} \approx 0.3679$ \\
+  $\sigma(0) = 0.500$ & $\sigma(1) \approx 0.7311$ & $\sigma(-1) \approx 0.2689$ & $-\ln 0.731{\approx}0.313,\;-\log_2 0.731{\approx}0.452$ \\
+  $\log_2(1) = 0$ & $\log_2(2) = 1,\;\log_2(4) = 2$ & $\log_2(8) = 3,\;\log_2(16) = 4$ & $\log_2(64)=6,\;\log_2(1024)=10$ \\
+  $\log_2 3 \approx 1.585$ & $\log_2 5 \approx 2.322,\;\log_2 6 \approx 2.585$ & $\log_2 10 \approx 3.322,\;\log_2 40 \approx 5.322$ & $\log_2 x = \ln x / 0.6931$ \\
+  $e^{0.5} \approx 1.6487$ & $e^{-2} \approx 0.1353,\;e^{3} \approx 20.086$ & $\tanh(1) \approx 0.7616$ & $\sigma(2) \approx 0.8808,\;\sigma(-2) \approx 0.1192$
+\end{tabularx}
+\end{tcolorbox}
+
+% ======================================================================
+% PHẦN 7: TÓM TẮT BÀI TẬP LỚN (ASSIGNMENT — PHÒNG CÂU HỎI BONUS)
+% ======================================================================
+\newpage
+\partbanner{7}{TÓM TẮT BÀI TẬP LỚN (ASSIGNMENT) — PHÒNG CÂU HỎI BONUS}{Trả lời theo ý tưởng: bài toán gì, vì sao khó, tiếp cận thế nào, vì sao chọn, rút ra được gì. Chỉ dùng 1--2 con số chốt}
+\label{sec:p6}
+
+{\small\textbf{\sffamily Đề tài:} \textit{Ứng dụng Xử lý Ngôn ngữ Tự nhiên trong Ngành Bảo hiểm: Tự động hóa Xử lý Bồi thường và Trích xuất Điều khoản Hợp đồng} (HVTH: Nguyễn Văn Hoàng Khang -- MSHV: 2570754; GVHD: TS.\ Nguyễn Đức Dũng).}
+
+\begin{tipbox}
+  \tiplabel{Trả lời nhanh trong 5 ý (chép được ngay)}
+  \begin{enumerate}[label=\textbf{(\arabic*)}, topsep=1.5pt, itemsep=1.5pt, leftmargin=1.9em]
+    \item \textbf{Bài toán:} tự động hóa xử lý hồ sơ bồi thường bảo hiểm xe ô tô. Hệ thống đọc bộ quy tắc bảo hiểm và bản tường trình sự cố của khách hàng, rồi quyết định \tok{APPROVE} / \tok{DENY} / \tok{NEED\_REVIEW}, trích dẫn đúng Điều/Khoản và tính số tiền chi trả.
+    \item \textbf{Vì sao khó:} quy tắc pháp lý dài và tham chiếu chéo; tường trình viết bằng ngôn ngữ đời thường (đồng nghĩa, phủ định); pháp luật bắt buộc trích dẫn đúng điều khoản; tính sai một phép là mất tiền thật.
+    \item \textbf{Tiếp cận:} so sánh có đối chứng $2$ hướng dùng LLM: \textbf{(i) đưa quy tắc vào ngữ cảnh} (RAG truy xuất điều khoản liên quan, hoặc đưa toàn bộ quy tắc) để LLM tự suy luận; \textbf{(ii) kiến trúc lai}: LLM chỉ trích xuất dữ kiện thành JSON, còn luật và phép tính do chương trình (Rule Engine) thực hiện.
+    \item \textbf{Phát hiện chính:} có quy tắc trong ngữ cảnh thì \textbf{trích dẫn} tốt hơn rõ rệt; còn \textbf{quyết định} chỉ tốt hơn khi buộc LLM \textit{lập luận trước rồi mới chốt nhãn} (chốt nhãn trước thì có quy tắc vẫn sai như không có); LLM vẫn có thể tính nhẩm sai nên phép tính nên giao cho code.
+    \item \textbf{Đánh đổi:} RAG linh hoạt (đổi quy tắc chỉ cần đổi văn bản); Rule Engine chính xác, kiểm toán được nhưng phải sửa code mỗi khi quy tắc thay đổi.
+  \end{enumerate}
+\end{tipbox}
+
+% --- 7.1 BÀI TOÁN ---
+\nlpsec{7.1. Bài toán, thách thức \& ràng buộc}{7.1. Bài toán, thách thức \& ràng buộc}
+
+\begin{itemize}[itemsep=1.5pt]
+  \item \textbf{Bối cảnh:} hồ sơ bồi thường trộn $3$ loại ngôn ngữ: (i) \textit{ngôn ngữ pháp lý} trong quy tắc bảo hiểm (Điều, Khoản, Phụ lục tham chiếu chéo); (ii) \textit{dữ liệu bán cấu trúc} (giấy chứng nhận, đăng kiểm, báo giá gara); (iii) \textit{ngôn ngữ đời thường} trong tường trình. Thẩm định thủ công chậm và dễ sai khi hồ sơ tăng đột biến (mùa mưa ngập).
+  \item \textbf{Hai bài toán con:}
+  \textbf{(1) Hỏi đáp quy tắc có trích dẫn:} (câu hỏi, quy tắc) $\mapsto$ (câu trả lời, danh sách Điều/Khoản căn cứ).
+  \textbf{(2) Phân luồng bồi thường:} (đơn bảo hiểm, tường trình, quy tắc) $\mapsto$ (dữ kiện có cấu trúc, nhãn quyết định, trích dẫn, số tiền chi trả).
+  \item \textbf{Mục tiêu nghiệp vụ:} tự động xử lý xuyên suốt càng nhiều hồ sơ hợp lệ càng tốt (\textit{STP}), chuyển hồ sơ thiếu chứng từ cho người thẩm định, và giữ thấp nhất \textbf{FAR} (\textit{False Approval Rate}: tỷ lệ duyệt chi nhầm hồ sơ đáng lẽ bị từ chối).
+\end{itemize}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4.5pt}
+\small
+\begin{tabularx}{\linewidth}{@{}L{4.6cm} Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Thách thức NLP} & \textbf{\sffamily Ví dụ \& liên hệ môn học} \\
+  \midrule
+  Đồng nghĩa đời thường $\leftrightarrow$ thuật ngữ & \textit{``xe sặc nước tắt lịm''} $=$ \textit{``thủy kích''}: từ khóa / TF-IDF không bắt được (Bài 1--2), cần biểu diễn ngữ nghĩa. \\
+  \rowcolor{rowAlt}
+  Câu phủ định & \textit{``tuyệt đối không đề nổ lại máy''}: không được xóa stopword, cần mô hình đọc ngữ cảnh. \\
+  Văn bản dài & Quy tắc $12$ trang ($\sim$34K ký tự) vượt giới hạn $512$ token của BERT (Bài 4). \\
+  \rowcolor{rowAlt}
+  Bắt buộc trích dẫn đúng & Không được bịa điều khoản (\textit{hallucination}), giống nhánh sinh phản hồi ở Chuỗi 4. \\
+  Rủi ro tài chính & Ưu tiên không duyệt nhầm (FAR), tương tự ưu tiên Recall cho lớp nguy hiểm khi dữ liệu lệch nhãn. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Ràng buộc thực tế của học viên:} không có GPU, không có dữ liệu gán nhãn lớn, dữ liệu khách hàng chứa thông tin cá nhân (PII) nên dùng hồ sơ tự tổng hợp.
+
+% --- 7.2 HƯỚNG TIẾP CẬN ---
+\nlpsec{7.2. Hướng tiếp cận \& lý do chọn}{7.2. Hướng tiếp cận \& lý do chọn}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4.5pt}
+\small
+\begin{tabularx}{\linewidth}{@{}L{5.2cm} Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Hướng đã cân nhắc} & \textbf{\sffamily Quyết định \& lý do} \\
+  \midrule
+  TF-IDF + SVM / Regex (Bài 1) & \textbf{Loại:} gãy trước phủ định và đồng nghĩa tiếng Việt. \\
+  \rowcolor{rowAlt}
+  Fine-tune BERT / PhoBERT (Bài 4) & \textbf{Loại:} cần GPU và hàng nghìn mẫu gán nhãn, giới hạn $512$ token, đổi quy tắc là phải huấn luyện lại. \\
+  LLM + quy tắc trong ngữ cảnh (RAG / Full-Context) & \textbf{Chọn:} không cần nhãn, không cần GPU (gọi API), đổi quy tắc chỉ cần thay văn bản. \\
+  \rowcolor{rowAlt}
+  LLM trích xuất + Rule Engine (kiến trúc lai) & \textbf{Chọn để đối chứng:} phép tính tất định, kiểm toán được từng bước. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=4mm and 6mm,
+  box/.style={rectangle, rounded corners=2.5pt, draw=inkBlack, fill=white, line width=0.65pt,
+              font=\sffamily\scriptsize, align=center, minimum height=11mm, inner sep=3pt, text=inkBlack},
+  io/.style={box, fill=tintHeader, line width=0.85pt},
+  lbl/.style={font=\sffamily\scriptsize\bfseries, text=inkBlack},
+  arr/.style={-{Stealth[length=2mm]}, thick, color=inkBlack}
+]
+  \node[io, text width=2.3cm] (in) {\textbf{Hồ sơ}\\Đơn bảo hiểm\\+ Tường trình};
+  \node[box, right=9mm of in, yshift=10mm, text width=3.4cm] (ret) {\textbf{Truy xuất lai}\\BM25 + vector ngữ nghĩa\\$\to$ Top-5 điều khoản};
+  \node[box, right=of ret, text width=3.7cm] (llm) {\textbf{LLM đọc điều khoản}\\lập luận \textit{trước} $\to$ nhãn \textit{sau}\\+ trích dẫn Điều/Khoản};
+  \node[box, right=9mm of in, yshift=-10mm, text width=3.4cm] (ext) {\textbf{LLM trích xuất}\\$19$ trường dữ kiện JSON\\(thiếu thông tin $\to$ \tok{null})};
+  \node[box, right=of ext, text width=3.7cm, fill=tintLight, line width=0.9pt] (rule) {\textbf{Rule Engine (code Python)}\\loại trừ $\to$ thiếu chứng từ\\$\to$ tính tiền chi trả};
+  \node[io, right=9mm of llm, yshift=-10mm, text width=2.7cm] (out) {\textbf{Kết quả}\\\tok{APPROVE} / \tok{DENY} /\\\tok{NEED\_REVIEW}\\+ trích dẫn (+ số tiền)};
+  \node[lbl, anchor=south west] at ($(ret.north west)+(0,0.6mm)$) {Nhánh 1: Quy tắc trong ngữ cảnh (RAG; đối chứng: không quy tắc / toàn bộ quy tắc)};
+  \node[lbl, anchor=north west] at ($(ext.south west)+(0,-0.6mm)$) {Nhánh 2: Kiến trúc lai Neuro-Symbolic (không dùng RAG)};
+  \draw[arr] (in.east) -- ++(4mm,0) |- (ret.west);
+  \draw[arr] (in.east) -- ++(4mm,0) |- (ext.west);
+  \draw[arr] (ret) -- (llm);
+  \draw[arr] (ext) -- (rule);
+  \draw[arr] (llm.east) -- ++(4mm,0) |- (out.west);
+  \draw[arr] (rule.east) -- ++(4mm,0) |- (out.west);
+\end{tikzpicture}%
+}
+\end{center}
+
+\begin{formulabox}[Ý tưởng cốt lõi của từng nhánh]
+  \textbf{\sffamily\small Nhánh 1 — Đưa quy tắc vào ngữ cảnh LLM} (ý tưởng RAG của Lewis et al., 2020: tách tri thức ra khỏi trọng số mô hình thành \textit{bộ nhớ ngoài} có thể cập nhật):
+  \begin{itemize}[itemsep=1pt, topsep=1pt]
+    \item \textbf{Chia đoạn theo cấu trúc} Điều/Phụ lục và luôn gắn tiêu đề cha, thay vì cắt cứng theo số ký tự làm đoạn mất ngữ cảnh.
+    \item \textbf{Truy xuất lai:} BM25 (họ hàng của TF-IDF) bắt đúng từ khóa và mã phụ lục như \tok{03-BVVC}; vector ngữ nghĩa bắt đồng nghĩa \textit{``sặc nước''} $\leftrightarrow$ \textit{``thủy kích''}; gộp hai bảng xếp hạng bằng RRF.
+    \item \textbf{Đối chứng} với không đưa quy tắc (\textit{Closed-Book}) và đưa toàn bộ quy tắc (\textit{Full-Context}) để biết RAG có thật sự cần không.
+    \item \textbf{Thứ tự sinh JSON:} LLM sinh từng token từ trái sang phải ($P(x_t \mid x_{<t})$, như LM ở Bài 5). Nếu bắt xuất nhãn trước thì phần lập luận phía sau chỉ còn biện minh cho nhãn đã chốt $\Rightarrow$ đổi sang \textit{lập luận trước, nhãn sau} (\textit{Reasoning-first}).
+  \end{itemize}
+  \vspace{2pt}
+  \textbf{\sffamily\small Nhánh 2 — Kiến trúc lai Neuro-Symbolic: ``LLM hiểu ngôn ngữ, code thực thi luật và tính tiền''}
+  \begin{itemize}[itemsep=1pt, topsep=1pt]
+    \item \textbf{Tầng 1 — LLM trích xuất:} chỉ điền $19$ trường dữ kiện thô vào JSON (giống điền slot/NER ở chatbot); không tự tính, thiếu thông tin thì để \tok{null} (\textit{null-safe}).
+    \item \textbf{Tầng 2 — Rule Engine $3$ pha:} (1) kiểm tra các điều khoản loại trừ $\to$ \tok{DENY}; (2) thiếu chứng từ $\to$ \tok{NEED\_REVIEW} (\textit{Human-in-the-loop}); (3) áp giảm trừ, khấu trừ rồi tính tiền: $\hat{v} = \max\big(0,\, C_{\text{sửa chữa}}(1-\rho) - D\big)$.
+  \end{itemize}
+\end{formulabox}
+
+% --- 7.3 LIÊN HỆ MÔN HỌC ---
+\nlpsec{7.3. Liên hệ bài tập lớn với kiến thức môn học}{7.3. Liên hệ với kiến thức môn học}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4.5pt}
+\small
+\begin{tabularx}{\linewidth}{@{}L{5.2cm} Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Thành phần trong bài tập lớn} & \textbf{\sffamily Khái niệm trong môn học} \\
+  \midrule
+  Phân loại hồ sơ thành $3$ nhãn & Phân loại văn bản \badge{Many-to-One}; chọn thước đo khi lệch nhãn (Mục 2.2, Khối 5). \\
+  \rowcolor{rowAlt}
+  Trích xuất $19$ trường dữ kiện & Trích xuất thông tin / NER / điền slot (Mục 2.1, chatbot). \\
+  BM25 & Mở rộng của TF-IDF (Bài 1). \\
+  \rowcolor{rowAlt}
+  Vector ngữ nghĩa + cosine & Word embedding, độ tương đồng vector (Bài 2). \\
+  LLM (Gemini, Gemma) & Transformer, mô hình ngôn ngữ tiền huấn luyện (Bài 4); sinh tự hồi quy (Bài 5). \\
+  \rowcolor{rowAlt}
+  Đưa quy tắc dài vào ngữ cảnh & Self-Attention trên chuỗi dài; giới hạn $512$ token của BERT. \\
+  Chống bịa điều khoản, số tiền & Neo câu trả lời vào dữ liệu thật (RAG, slot-filling) như Chuỗi 4. \\
+  \rowcolor{rowAlt}
+  Nhãn \tok{NEED\_REVIEW} & Human-in-the-loop trong hậu xử lý. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+% --- 7.4 KẾT QUẢ, GIỚI HẠN, HƯỚNG PHÁT TRIỂN ---
+\nlpsec{7.4. Phát hiện chính, giới hạn \& hướng phát triển}{7.4. Phát hiện, giới hạn \& hướng phát triển}
+
+\textbf{Thực nghiệm (nói gọn):} $1$ bộ quy tắc bảo hiểm xe ô tô ($\sim$34K ký tự); $45$ hồ sơ tự tổng hợp, trong đó $20$ hồ sơ kiểm thử độc lập được viết \textit{sau khi} đã khóa code để tránh rò rỉ dữ liệu; $2$ LLM (\tok{gemini-3.5-flash-lite} thương mại, \tok{gemma-4-31b-it} trọng số mở).
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Có quy tắc trong ngữ cảnh tốt hơn hẳn không có} (so cùng kiểu lập luận trước): độ chính xác quyết định \textbf{85\% $\to$ 100\%}, trích dẫn đúng \textbf{15\% $\to$ 90\%} (tập độc lập $20$ hồ sơ). Kết quả này ủng hộ ý tưởng ``bộ nhớ ngoài'' của RAG. Nếu bắt chốt nhãn trước thì RAG vẫn chỉ đạt 85\%, bằng với khi không có quy tắc.
+  \item \textbf{Thứ tự sinh quan trọng:} chỉ đổi ``nhãn trước'' thành ``lập luận trước'' đã đưa tỷ lệ duyệt nhầm từ \textbf{28,6\% về 0\%} (trên Gemini).
+  \item \textbf{Với quy tắc ngắn ($\sim$34K ký tự), đưa toàn bộ vào ngữ cảnh tốt ngang RAG}; RAG chỉ thật sự cần khi kho văn bản lớn hàng trăm trang. Tuy vậy LLM nhẹ vẫn tính nhẩm sai tỷ lệ quá tải (56\% thành 36\%) và duyệt nhầm.
+  \item \textbf{Rule Engine đạt 20/20 nhưng chỉ hòa với RAG tốt nhất} nên không kết luận là chính xác hơn. Ưu thế thật của nó là tất định, tính tiền chính xác từng đồng và kiểm toán được; đổi lại phải sửa code khi quy tắc thay đổi.
+\end{enumerate}
+
+\begin{pitfallbox}
+  \pitlabel{Giới hạn (nói trung thực)} dữ liệu ít và tự tổng hợp ($45$ hồ sơ, chỉ $7$ ca \tok{DENY} trong tập độc lập) nên chưa đủ để kết luận cấu hình tốt nhất nào an toàn hơn; mới thử trên $1$ sản phẩm bảo hiểm; tập kiểm thử chưa có ca nằm ngoài các luật đã viết code (Rule Engine sẽ bó tay ở ca đó, còn RAG vẫn có thể xử lý).
+\end{pitfallbox}
+
+\begin{tipbox}
+  \tiplabel{Hướng phát triển}
+  \textbf{(1)} Gắn công cụ tính toán (\textit{calculator / code interpreter}) cho LLM để vừa linh hoạt vừa tính đúng;
+  \textbf{(2)} \textbf{GraphRAG} mô hình hóa tham chiếu chéo khi kho quy tắc lớn;
+  \textbf{(3)} Tự động chuyển quy tắc sang code/DSL kèm kiểm thử để giảm công bảo trì Rule Engine;
+  \textbf{(4)} Mở rộng dữ liệu thật cùng thẩm định viên;
+  \textbf{(5)} Fine-tune mô hình mở nhỏ bằng \textbf{QLoRA} chạy nội bộ (bảo mật dữ liệu), kết hợp \textbf{LayoutLMv3} để đọc hóa đơn gara.
+\end{tipbox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4.5pt}
+\small
+\begin{tabularx}{\linewidth}{@{}L{5.0cm} Y@{}}
+  \toprule
+  \rowcolor{tintHeader}
+  \textbf{\sffamily Câu hỏi có thể gặp} & \textbf{\sffamily Ý trả lời} \\
+  \midrule
+  Vì sao không fine-tune BERT/PhoBERT? & Không có GPU, ít nhãn, văn bản vượt $512$ token, mỗi lần đổi quy tắc phải huấn luyện lại. \\
+  \rowcolor{rowAlt}
+  Vì sao không để LLM làm hết? & LLM có thể bịa điều khoản và tính nhẩm sai; nghiệp vụ tài chính cần tất định nên giao phép tính cho code. \\
+  RAG khác gì đưa toàn bộ văn bản? & RAG chỉ lấy đoạn liên quan: rẻ, mở rộng được cho kho lớn. Full-Context đơn giản nhưng tốn token, chú ý có thể suy giảm khi ngữ cảnh quá dài. \\
+  \rowcolor{rowAlt}
+  Nếu quy tắc thay đổi thì sao? & RAG / Full-Context: chỉ thay văn bản. Rule Engine: phải sửa code và kiểm thử lại. \\
+  Đánh giá bằng gì? & Độ chính xác quyết định, \textbf{FAR} (quan trọng nhất), độ chính xác trích dẫn, độ trễ; tập kiểm thử độc lập viết sau khi khóa code. \\
+  \rowcolor{rowAlt}
+  Kết quả có ý nghĩa thống kê không? & Gộp $45$ hồ sơ: có quy tắc tốt hơn không có là có ý nghĩa ($p \approx 0{,}02$); giữa các cấu hình tốt nhất thì chưa đủ dữ liệu để phân hơn kém. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}
